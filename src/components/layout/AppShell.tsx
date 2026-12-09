@@ -7,6 +7,7 @@ import {
 } from 'lucide-react'
 import { STANDALONE, EMBEDDED } from '@/lib/env'
 import { Logo } from './Logo'
+import { Backdrop } from './Backdrop'
 import { useI18n, useToasts } from '@/hooks'
 import { useStore, useMe } from '@/store/useStore'
 import { UserAvatar } from '@/components/social/People'
@@ -104,6 +105,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-full flex-col md:flex-row">
+      {!isMap && <Backdrop />}
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-[3000] focus:m-2 focus:rounded-lg focus:bg-surface focus:p-2">{t('a11y.skip')}</a>
 
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-line bg-surface p-4 md:flex">

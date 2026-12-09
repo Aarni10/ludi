@@ -144,7 +144,17 @@ export function Avatar({ name, color, size = 36 }: { name: string; color: string
 }
 
 export function Empty({ children }: { children: ReactNode }) {
-  return <div className="rounded-2xl bg-ink/[0.04] p-6 text-center text-sm text-muted">{children}</div>
+  return (
+    <div className="rounded-2xl border border-dashed border-line bg-surface/70 p-6 text-center text-sm text-muted">
+      <svg aria-hidden viewBox="0 0 120 56" className="mx-auto mb-2 h-12 w-28">
+        <path d="M8 48c18-40 44-40 62 0" fill="none" stroke="currentColor" strokeOpacity=".35" strokeWidth="2.5" strokeDasharray="2 7" strokeLinecap="round" />
+        <path d="M70 48c10-22 24-22 34 0" fill="none" stroke="currentColor" strokeOpacity=".25" strokeWidth="2.5" strokeDasharray="2 7" strokeLinecap="round" />
+        <circle cx="104" cy="44" r="8" fill="var(--c-primary)" />
+        <path d="M2 52h116" stroke="currentColor" strokeOpacity=".2" strokeWidth="2" strokeLinecap="round" />
+      </svg>
+      {children}
+    </div>
+  )
 }
 
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {

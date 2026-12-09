@@ -48,8 +48,13 @@ html.dark .leaflet-control-attribution a { color: var(--c-link); }
 .glass { background: color-mix(in oklab, var(--c-surface) 78%, transparent); backdrop-filter: saturate(1.6) blur(20px); -webkit-backdrop-filter: saturate(1.6) blur(20px); }
 .app-grad { background: var(--c-bg); }
 
-.leaflet-container { font-family: var(--font-sans-brand); background: var(--c-bg); }
-.ludi-map-bright.leaflet-container { background: #f8f4f0; }
+.leaflet-container {
+  font-family: var(--font-sans-brand);
+  background:
+    radial-gradient(circle at 50% 50%, transparent 0 58px, color-mix(in oklab, var(--c-primary) 30%, transparent) 59px 61px, transparent 62px) center / 100% 100% no-repeat,
+    linear-gradient(90deg, transparent calc(50% - 1px), color-mix(in oklab, var(--c-primary) 30%, transparent) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)),
+    repeating-linear-gradient(90deg, color-mix(in oklab, var(--c-primary) 10%, var(--c-bg)) 0 56px, var(--c-bg) 56px 112px);
+}
 .ludi-map-bright .maplibregl-canvas { filter: saturate(1.25) contrast(1.06); }
 .ludi-raster-dark { filter: brightness(0.75) contrast(1.1) saturate(0.6) invert(0.92) hue-rotate(190deg); }
 .ludi-marker { background: transparent; border: 0; }
