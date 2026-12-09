@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { Link, useParams, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Calendar, MapPin, Megaphone, Trophy, Users } from 'lucide-react'
-import { PageHeader, Card, Badge, Button, Empty, SectionTitle, Tabs, Input, Avatar } from '@/components/ui'
+import { PageHeader, Card, Badge, Button, Empty, SectionTitle, Tabs, Input } from '@/components/ui'
 import { PriceTable } from '@/components/booking/BookingSheet'
 import { useI18n, toast } from '@/hooks'
 import { useStore, useMe } from '@/store/useStore'
 import { demoFacilities, getClub, getFacility } from '@/data'
 import { champion, standings } from '@/lib/bracket'
 import { eur, fmtDate, fmtTime } from '@/lib/utils'
+import { portraitUrl } from '@/lib/portrait'
 
 export function EventsPage() {
   const { t, lang } = useI18n()
@@ -115,7 +116,7 @@ export function EventDetailPage() {
       {e.registered.length ? (
         <div className="flex flex-wrap gap-2">
           {e.registered.map((id) => s.users.find((x) => x.id === id)).filter((u) => !!u).map((u) => (
-            <Link key={u.id} to={`/u/${u.id}`} className="flex items-center gap-2 rounded-full border border-line bg-surface py-1 pl-1 pr-3 text-sm hover:border-primary"><Avatar name={u.name} color={u.avatarColor} size={24} />{u.name}</Link>
+            <Link key={u.id} to={`/u/${u.id}`} className="flex items-center gap-2 rounded-full border border-line bg-surface py-1 pl-1 pr-3 text-sm hover:border-primary"><img src={portraitUrl(u.id, u.avatarColor)} alt="" width={24} height={24} className="rounded-full" />{u.name}</Link>
           ))}
         </div>
       ) : <Empty>{t('events.noParticipants')}</Empty>}

@@ -1,13 +1,14 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Award, Building2, Globe, MapPin, Star } from 'lucide-react'
-import { Avatar, Badge, Button, Card, Empty, SectionTitle } from '@/components/ui'
+import { Badge, Button, Card, Empty, SectionTitle } from '@/components/ui'
 import { BookingSheet } from '@/components/booking/BookingSheet'
 import { useI18n } from '@/hooks'
 import { useStore } from '@/store/useStore'
 import { coachSlots, getCoach, getFacility } from '@/data'
 import { eur, fmtDate, fmtTime } from '@/lib/utils'
 import type { Slot } from '@/types'
+import { portraitUrl } from '@/lib/portrait'
 
 export default function CoachDetailPage() {
   const { id = '' } = useParams()
@@ -26,7 +27,7 @@ export default function CoachDetailPage() {
       <Button variant="ghost" size="sm" onClick={() => nav(-1)} className="mb-3"><ArrowLeft className="h-4 w-4" />{t('common.back')}</Button>
       <Card className="p-5">
         <div className="flex flex-wrap items-center gap-4">
-          <Avatar name={c.name} color={c.avatarColor} size={72} />
+          <img src={portraitUrl(c.userId, c.avatarColor)} alt="" width={72} height={72} className="shrink-0 rounded-full" />
           <div>
             <h1 className="text-2xl font-bold">{c.name}</h1>
             <p className="text-sm text-muted">{c.headline}</p>

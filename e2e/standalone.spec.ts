@@ -26,7 +26,7 @@ test('LUDI.html shows the app inside a phone frame on a wide screen', async ({ p
   await page.goto(url)
   const app = page.frameLocator('iframe')
   await app.getByRole('button', { name: 'Ohita' }).click()
-  await expect(app.getByPlaceholder('Löydä liikuntaa läheltäsi')).toBeVisible()
+  await expect(app.getByRole('heading', { name: 'Pelit', level: 1 })).toBeVisible()
   await page.getByRole('button', { name: 'Avaa koko näytön työpöytänäkymä' }).click()
   await expect(page.locator('iframe')).toHaveCount(0)
 })

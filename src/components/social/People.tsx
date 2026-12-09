@@ -4,14 +4,14 @@ import { useStore, useMe } from '@/store/useStore'
 import { displayName } from '@/lib/social'
 import { cn } from '@/lib/utils'
 import type { DemoUser } from '@/types'
+import { portraitUrl } from '@/lib/portrait'
 
 export function UserAvatar({ user, size = 36, className }: { user: DemoUser | undefined; size?: number; className?: string }) {
-  const viewer = useMe()
   if (user?.photo) {
     return <img src={user.photo} alt="" width={size} height={size} className={cn('shrink-0 rounded-full object-cover', className)} style={{ width: size, height: size }} />
   }
-  const label = user ? displayName(user, viewer).replace(/^@/, '') : '?'
-  return <span className={cn('inline-flex shrink-0 rounded-full', className)}><Avatar name={label} color={user?.avatarColor ?? '#9ca3af'} size={size} /></span>
+  if (user) return <img src={portraitUrl(user.id, user.avatarColor)} alt="" width={size} height={size} className={cn('shrink-0 rounded-full', className)} style={{ width: size, height: size }} />
+  return <span className={cn('inline-flex shrink-0 rounded-full', className)}><Avatar name="?" color="#9ca3af" size={size} /></span>
 }
 
 export function useUser(id: string | undefined) {

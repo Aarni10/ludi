@@ -98,3 +98,13 @@ test('developer mode shows applications and records decisions', async ({ page })
   await page.getByRole('button', { name: 'Hyväksy', exact: true }).click()
   await expect(page.getByRole('cell', { name: 'Hyväksytty' }).first()).toBeVisible()
 })
+
+test('profile photo can be uploaded from the profile page', async ({ page }) => {
+  await skipSplash(page)
+  await page.goto('/login')
+  await page.getByTestId('switch-aino.padel').click()
+  await page.goto('/profile')
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFklEQVR42mP8z8Dwn4EIwDiqkL4KAQB3+QH/pTOV/QAAAABJRU5ErkJggg==', 'base64')
+  await page.getByTestId('profile-photo').locator('input[type=file]').setInputFiles({ name: 'me.png', mimeType: 'image/png', buffer: png })
+  await expect(page.getByTestId('profile-photo').locator('img')).toHaveAttribute('src', /^data:image\/jpeg/)
+})

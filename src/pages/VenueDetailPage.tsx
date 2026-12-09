@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Clock, Euro, ExternalLink, Heart, Accessibility, Navigation, Phone, Share2, Star, Users, Flag, Swords } from 'lucide-react'
-import { Button, Card, Empty, SectionTitle, Avatar } from '@/components/ui'
+import { Button, Card, Empty, SectionTitle } from '@/components/ui'
 import { Weather } from '@/components/facility/Weather'
 import { BookingSheet } from '@/components/booking/BookingSheet'
 import { VenueGames } from '@/components/games/VenueGames'
@@ -17,6 +17,7 @@ import { openState } from '@/lib/hours'
 import { cn, eur, fmtDate, fmtTime, safeExternalUrl } from '@/lib/utils'
 import type { Slot } from '@/types'
 import { appUrl } from '@/lib/env'
+import { portraitUrl } from '@/lib/portrait'
 
 const DAYS = { fi: ['Ma', 'Ti', 'Ke', 'To', 'Pe', 'La', 'Su'], sv: ['Mån', 'Tis', 'Ons', 'Tor', 'Fre', 'Lör', 'Sön'], en: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] }
 
@@ -179,7 +180,7 @@ export default function VenueDetailPage() {
             <p className="mb-2 text-sm font-semibold">{t('venue.coaches')}</p>
             {coaches.map((c) => (
               <Link key={c.id} to={`/coaches/${c.id}`} className="flex items-center gap-3 rounded-xl p-2 hover:bg-ink/5">
-                <Avatar name={c.name} color={c.avatarColor} />
+                <img src={portraitUrl(c.userId, c.avatarColor)} alt="" width={36} height={36} className="shrink-0 rounded-full" />
                 <span className="text-sm"><span className="block font-semibold">{c.name}</span><span className="text-xs text-muted">{c.headline}</span></span>
               </Link>
             ))}

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, Navigate, NavLink, useParams } from 'react-router-dom'
-import { BarChart3, Bell, Building2, CalendarCheck, ChevronRight, CreditCard, Heart, Settings, Swords, User, Users, UsersRound, Dumbbell, ClipboardList, Shield } from 'lucide-react'
+import { BarChart3, Bell, Camera, Building2, CalendarCheck, ChevronRight, CreditCard, Heart, Settings, Swords, User, Users, UsersRound, Dumbbell, ClipboardList, Shield } from 'lucide-react'
 import { Badge, Button, Card, Empty, PageHeader, SectionTitle, Tabs, Input, Sheet, Field, Textarea, Switch } from '@/components/ui'
 import { FacilityCard } from '@/components/facility/FacilityCard'
 import { GameCard } from '@/components/games/GameCard'
@@ -16,6 +16,7 @@ import { displayName, friendIdsOf, incomingRequests } from '@/lib/social'
 import { cn, eur, fmtDate, fmtDateTime, fmtNum, fmtTime } from '@/lib/utils'
 import type { TKey } from '@/i18n'
 import type { Booking } from '@/types'
+import { shrinkImage } from '@/lib/image'
 
 const SECTIONS: { id: string; key: TKey; Icon: typeof User }[] = [
   { id: '', key: 'profile.title', Icon: User },
@@ -46,7 +47,12 @@ function Overview() {
   return (
     <div className="space-y-4">
       <Card className="flex items-center gap-4 p-5">
-        <UserAvatar user={u} size={64} />
+        <label className="relative shrink-0 cursor-pointer" data-testid="profile-photo">
+          <UserAvatar user={u} size={72} />
+          <span className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full bg-primary text-primary-fg ring-2 ring-surface"><Camera className="h-3.5 w-3.5" /></span>
+          <span className="sr-only">{t('settings.photo')}</span>
+          <input type="file" accept="image/*" className="sr-only" onChange={async (e) => { const file = e.target.files?.[0]; if (file) { s.updateMyUser({ photo: await shrinkImage(file) }); toast(t('profile.photoSaved')) } }} />
+        </label>
         <div className="min-w-0">
           <h2 className="truncate text-xl font-bold">{displayName(u, me)}</h2>
           <p className="text-sm text-muted">@{u?.username} · {u?.isPublic ? t('settings.publicProfile') : t('common.private')}</p>

@@ -8,6 +8,7 @@ import { useStore, useMe, ME } from '@/store/useStore'
 import type { Lang, ThemeMode } from '@/types'
 import type { TKey } from '@/i18n'
 import { InstallCard } from '@/components/layout/InstallPrompt'
+import { shrinkImage } from '@/lib/image'
 
 export default function SettingsPage() {
   const { t } = useI18n()
@@ -124,24 +125,4 @@ export default function SettingsPage() {
       <p className="pt-2 text-xs text-muted"><Link to="/legal" className="text-link">{t('nav.legal')}</Link></p>
     </div>
   )
-}
-
-function shrinkImage(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const img = new Image()
-    img.onload = () => {
-      const size = 192
-      const c = document.createElement('canvas')
-      c.width = size
-      c.height = size
-      const scale = Math.max(size / img.width, size / img.height)
-      const w = img.width * scale
-      const h = img.height * scale
-      c.getContext('2d')!.drawImage(img, (size - w) / 2, (size - h) / 2, w, h)
-      URL.revokeObjectURL(img.src)
-      resolve(c.toDataURL('image/jpeg', 0.85))
-    }
-    img.onerror = reject
-    img.src = URL.createObjectURL(file)
-  })
 }
