@@ -105,7 +105,7 @@ export function MapPanel({ tab, setTab, open, setOpen, children }: { tab: PanelT
         </button>
       </div>
       {open && (
-        <motion.div key={tab} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18 }} className="max-h-[42vh] overflow-y-auto px-1 pb-3 md:max-h-[60vh]">
+        <motion.div key={tab} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18 }} className="max-h-[42vh] overflow-y-auto px-1 pb-3 md:max-h-[calc(100vh-380px)]">
           {children}
         </motion.div>
       )}

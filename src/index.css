@@ -47,6 +47,7 @@ html.dark .leaflet-control-attribution a { color: var(--c-link); }
 @media (max-width: 767px) { .ludi-map .leaflet-bottom { bottom: calc(env(safe-area-inset-bottom) + 62px); } }
 .glass { background: color-mix(in oklab, var(--c-surface) 78%, transparent); backdrop-filter: saturate(1.6) blur(20px); -webkit-backdrop-filter: saturate(1.6) blur(20px); }
 .app-grad { background: var(--c-bg); }
+@layer components {
 .deco-bar {
   background-color: var(--c-surface);
   background-image:
@@ -63,6 +64,7 @@ html.dark .leaflet-control-attribution a { color: var(--c-link); }
   background-image: linear-gradient(180deg, color-mix(in oklab, var(--c-primary) 14%, transparent), transparent 40%);
 }
 html.dark .deco-bar { background-image: linear-gradient(90deg, color-mix(in oklab, var(--c-primary) 18%, transparent), transparent 55%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='56' viewBox='0 0 160 56'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.07' stroke-width='1.5'%3E%3Cpath d='M0 28h160M80 0v56'/%3E%3Ccircle cx='80' cy='28' r='14'/%3E%3C/g%3E%3C/svg%3E"); }
+}
 
 .leaflet-container {
   font-family: var(--font-sans-brand);
