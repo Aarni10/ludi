@@ -19,7 +19,7 @@ export function EventsPage() {
         {[...events].sort((a, b) => Number(!!b.sponsored) - Number(!!a.sponsored) || a.start.localeCompare(b.start)).map((e) => (
           <Card key={e.id} className="relative p-4">
             <div className="flex flex-wrap gap-1">
-              <Badge tone="primary">{e.kind}</Badge>
+              <Badge tone="primary">{t(`eventKind.${e.kind}` as never)}</Badge>
               <Badge>{t(`sport.${e.sport}` as never)}</Badge>
               {e.sponsored && <Badge tone="amber"><Megaphone className="h-3 w-3" />{t('label.sponsored')}</Badge>}
             </div>
@@ -54,7 +54,7 @@ export function EventDetailPage() {
     <div className="pb-24">
       <Button variant="ghost" size="sm" onClick={() => nav(-1)} className="mb-3"><ArrowLeft className="h-4 w-4" />{t('common.back')}</Button>
       <Card className="p-5">
-        <div className="flex flex-wrap gap-1"><Badge tone="primary">{e.kind}</Badge>{e.sponsored && <Badge tone="amber">{t('label.sponsored')}</Badge>}</div>
+        <div className="flex flex-wrap gap-1"><Badge tone="primary">{t(`eventKind.${e.kind}` as never)}</Badge>{e.sponsored && <Badge tone="amber">{t('label.sponsored')}</Badge>}</div>
         <h1 className="mt-2 text-2xl font-bold">{e.title}</h1>
         <p className="mt-1 text-sm text-muted">{e.description}</p>
         <div className="mt-3 grid gap-2 text-sm sm:grid-cols-2">

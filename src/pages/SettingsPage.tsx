@@ -43,7 +43,7 @@ export default function SettingsPage() {
   return (
     <div className="space-y-2">
       <PageHeader title={t('settings.title')} />
-      <SectionTitle>{t('settings.language')} & {t('settings.theme')}</SectionTitle>
+      <SectionTitle>{t('settings.appearance')}</SectionTitle>
       <Card className="space-y-3 p-4">
         <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t('settings.language')}>
           {([['fi', 'Suomi'], ['sv', 'Svenska'], ['en', 'English']] as [Lang, string][]).map(([l, n]) => <Chip key={l} role="radio" aria-checked={s.lang === l} active={s.lang === l} onClick={() => s.setLang(l)}>{n}</Chip>)}
@@ -72,7 +72,6 @@ export default function SettingsPage() {
           </label>
           {user?.photo && <Button size="sm" variant="ghost" onClick={() => s.updateMyUser({ photo: undefined })}>{t('common.remove')}</Button>}
         </div>
-        <p className="text-xs text-muted">{t('settings.photoNote')}</p>
         <div className="grid gap-3 sm:grid-cols-2">
           {me === ME && <Field label={t('auth.name')} htmlFor="st-name"><Input id="st-name" value={s.profile.name} onChange={(e) => s.updateProfile({ name: e.target.value })} maxLength={60} /></Field>}
           {me === ME && <Field label={t('auth.email')} htmlFor="st-email"><Input id="st-email" type="email" value={s.profile.email} onChange={(e) => s.updateProfile({ email: e.target.value })} /></Field>}

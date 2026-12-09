@@ -74,11 +74,12 @@ export default function LoginPage() {
       <div className="mb-6 text-center"><Logo size={44} /><p className="mt-2 text-sm text-muted">{t('app.slogan')}</p></div>
       <Card className="space-y-4 p-5">
         <Tabs value={mode} onChange={setMode} items={[{ value: 'login', label: t('nav.login') }, { value: 'register', label: t('auth.register') }]} />
-        <div className="grid gap-2">
-          <Button variant="outline" disabled={!isSupabaseConfigured || !googleEnabled} onClick={() => oauth('google')} title={!isSupabaseConfigured || !googleEnabled ? t('auth.notConfigured') : undefined}>{t('auth.google')}</Button>
-          <Button variant="outline" disabled={!isSupabaseConfigured || !appleEnabled} onClick={() => oauth('apple')} title={!isSupabaseConfigured || !appleEnabled ? t('auth.notConfigured') : undefined}>{t('auth.apple')}</Button>
-          {(!isSupabaseConfigured || !googleEnabled || !appleEnabled) && <p className="text-center text-[11px] text-muted">Google / Apple: {t('auth.notConfigured')}</p>}
-        </div>
+        {isSupabaseConfigured && (googleEnabled || appleEnabled) && (
+          <div className="grid gap-2">
+            {googleEnabled && <Button variant="outline" onClick={() => oauth('google')}>{t('auth.google')}</Button>}
+            {appleEnabled && <Button variant="outline" onClick={() => oauth('apple')}>{t('auth.apple')}</Button>}
+          </div>
+        )}
         <form onSubmit={submit} className="space-y-3" noValidate>
           {mode === 'register' && <Field label={t('auth.name')} htmlFor="au-name" error={errors.name}><Input id="au-name" value={name} onChange={(e) => setName(e.target.value)} aria-invalid={!!errors.name} autoComplete="name" /></Field>}
           <Field label={t('auth.email')} htmlFor="au-email" error={errors.email}><Input id="au-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={!!errors.email} autoComplete="email" /></Field>
@@ -98,7 +99,6 @@ export default function LoginPage() {
         {!isSupabaseConfigured && (
           <div className="border-t border-line pt-4">
             <Button variant="dark" className="w-full" onClick={() => { s.login(); nav(back ?? '/') }}>{t('auth.demo')}</Button>
-            <p className="mt-2 text-center text-[11px] text-muted">{t('auth.demoNote')}</p>
           </div>
         )}
         {!isSupabaseConfigured && (
@@ -109,7 +109,7 @@ export default function LoginPage() {
               {s.users.map((u) => (
                 <button key={u.id} type="button" onClick={() => { if (u.id === ME) s.login(); else s.switchUser(u.id); nav(back ?? '/friends') }}
                   className={cn('flex items-center gap-2 rounded-2xl border p-2 text-left text-xs', s.sessionUserId === u.id ? 'border-primary bg-primary/10' : 'border-line hover:bg-ink/5')} data-testid={`switch-${u.username}`}>
-                  <UserAvatar user={u} size={28} /><span className="min-w-0"><span className="block truncate font-semibold">{u.id === ME ? t('auth.myDemoAccount') : u.name}</span><span className="block truncate text-muted">@{u.username}</span></span>
+                  <UserAvatar user={u} size={28} /><span className="min-w-0"><span className="block truncate font-semibold">{u.name}</span><span className="block truncate text-muted">@{u.username}</span></span>
                 </button>
               ))}
             </div>

@@ -1,5 +1,5 @@
 export const socialEn = {
-  'auth.switchUser': 'Switch demo user', 'auth.switchUserNote': 'Testing only: act as another fictional demo user in this tab. Open a second tab as another user to try friend requests, invitations and messages between two people.', 'auth.myDemoAccount': 'My demo account',
+  'auth.switchUser': 'Switch demo user', 'auth.switchUserNote': 'Try the app as another user. Open a second tab for a second user.', 'auth.myDemoAccount': 'My demo account',
 
   'venueGames.title': 'Games', 'venueGames.create': 'Create game', 'venueGames.public': 'Public games', 'venueGames.private': 'Private games',
   'venueGames.emptyPublic': 'No public games here yet.', 'venueGames.emptyPrivate': 'Private games are only shown to their host and the invited players. You have no private games here.',
@@ -21,8 +21,8 @@ export const socialEn = {
   'games.privateTitle': 'Private game', 'games.privateLocked': 'The details of this game are visible only to its host and invited players.', 'games.requestAccess': 'Ask the host to join',
   'games.request.requested': 'Request sent to the host', 'games.request.already': 'You have already asked', 'games.request.blocked': 'Not available', 'games.request.notFound': 'Game not found', 'games.request.login': 'Sign in first',
   'games.terms': 'Cancellation terms: free cancellation until {h} h before the start, after that 50 % is refunded, nothing after the start.',
-  'games.joinPay': 'Join and pay {amount}', 'games.refundPreview': 'Refund if you leave now: {amount} (simulated)', 'games.leaveConfirm': 'Leave the game',
-  'games.left': 'You left the game', 'games.leftRefund': 'You left the game, {amount} refunded (simulated)',
+  'games.joinPay': 'Join and pay {amount}', 'games.refundPreview': 'Refund if you leave now: {amount}', 'games.leaveConfirm': 'Leave the game',
+  'games.left': 'You left the game', 'games.leftRefund': 'You left the game. {amount} refunded.',
   'games.blocker.cancelled': 'The game is not open any more.', 'games.blocker.removed': 'The game was removed.', 'games.blocker.started': 'The game has already started.',
   'games.blocker.age': 'Your age is outside the game’s age range.', 'games.blocker.blocked': 'You cannot join this game.', 'games.blocker.already': 'You are already in the game.',
 
@@ -114,7 +114,7 @@ export const socialEn = {
 export type SocialKey = keyof typeof socialEn
 
 export const socialFi: Record<SocialKey, string> = {
-  'auth.switchUser': 'Vaihda demokäyttäjää', 'auth.switchUserNote': 'Vain testaukseen: toimi tässä välilehdessä toisena kuvitteellisena demokäyttäjänä. Avaa toinen välilehti eri käyttäjänä, niin voit kokeilla kaveripyyntöjä, kutsuja ja viestejä kahden ihmisen välillä.', 'auth.myDemoAccount': 'Oma demotili',
+  'auth.switchUser': 'Vaihda demokäyttäjää', 'auth.switchUserNote': 'Kokeile sovellusta toisena käyttäjänä. Avaa toinen välilehti toiselle käyttäjälle.', 'auth.myDemoAccount': 'Oma demotili',
 
   'venueGames.title': 'Pelit', 'venueGames.create': 'Luo peli', 'venueGames.public': 'Julkiset pelit', 'venueGames.private': 'Yksityiset pelit',
   'venueGames.emptyPublic': 'Täällä ei ole vielä julkisia pelejä.', 'venueGames.emptyPrivate': 'Yksityiset pelit näkyvät vain järjestäjälle ja kutsutuille pelaajille. Sinulla ei ole täällä yksityisiä pelejä.',
@@ -136,8 +136,8 @@ export const socialFi: Record<SocialKey, string> = {
   'games.privateTitle': 'Yksityinen peli', 'games.privateLocked': 'Tämän pelin tiedot näkyvät vain järjestäjälle ja kutsutuille pelaajille.', 'games.requestAccess': 'Pyydä järjestäjältä pääsyä',
   'games.request.requested': 'Pyyntö lähetetty järjestäjälle', 'games.request.already': 'Olet jo pyytänyt pääsyä', 'games.request.blocked': 'Ei käytettävissä', 'games.request.notFound': 'Peliä ei löytynyt', 'games.request.login': 'Kirjaudu ensin',
   'games.terms': 'Peruutusehdot: maksuton peruutus {h} h ennen alkua, sen jälkeen palautetaan 50 %, pelin alettua ei palautusta.',
-  'games.joinPay': 'Liity ja maksa {amount}', 'games.refundPreview': 'Palautus, jos lähdet nyt: {amount} (simuloitu)', 'games.leaveConfirm': 'Poistu pelistä',
-  'games.left': 'Poistuit pelistä', 'games.leftRefund': 'Poistuit pelistä, {amount} palautettu (simuloitu)',
+  'games.joinPay': 'Liity ja maksa {amount}', 'games.refundPreview': 'Palautus, jos lähdet nyt: {amount}', 'games.leaveConfirm': 'Poistu pelistä',
+  'games.left': 'Poistuit pelistä', 'games.leftRefund': 'Poistuit pelistä. {amount} palautettu.',
   'games.blocker.cancelled': 'Peli ei ole enää avoinna.', 'games.blocker.removed': 'Peli on poistettu.', 'games.blocker.started': 'Peli on jo alkanut.',
   'games.blocker.age': 'Ikäsi ei ole pelin ikärajojen sisällä.', 'games.blocker.blocked': 'Et voi liittyä tähän peliin.', 'games.blocker.already': 'Olet jo mukana pelissä.',
 
@@ -228,7 +228,7 @@ export const socialFi: Record<SocialKey, string> = {
 }
 
 export const socialSv: Record<SocialKey, string> = {
-  'auth.switchUser': 'Byt demoanvändare', 'auth.switchUserNote': 'Endast för test: agera som en annan fiktiv demoanvändare i den här fliken. Öppna en andra flik som en annan användare för att prova vänförfrågningar, inbjudningar och meddelanden mellan två personer.', 'auth.myDemoAccount': 'Mitt demokonto',
+  'auth.switchUser': 'Byt demoanvändare', 'auth.switchUserNote': 'Prova appen som en annan användare. Öppna en andra flik för en andra användare.', 'auth.myDemoAccount': 'Mitt demokonto',
 
   'venueGames.title': 'Matcher', 'venueGames.create': 'Skapa match', 'venueGames.public': 'Offentliga matcher', 'venueGames.private': 'Privata matcher',
   'venueGames.emptyPublic': 'Inga offentliga matcher här ännu.', 'venueGames.emptyPrivate': 'Privata matcher visas bara för arrangören och de inbjudna. Du har inga privata matcher här.',
@@ -250,8 +250,8 @@ export const socialSv: Record<SocialKey, string> = {
   'games.privateTitle': 'Privat match', 'games.privateLocked': 'Matchens uppgifter syns bara för arrangören och inbjudna spelare.', 'games.requestAccess': 'Be arrangören om att få delta',
   'games.request.requested': 'Förfrågan skickad till arrangören', 'games.request.already': 'Du har redan frågat', 'games.request.blocked': 'Inte tillgängligt', 'games.request.notFound': 'Matchen hittades inte', 'games.request.login': 'Logga in först',
   'games.terms': 'Avbokningsvillkor: kostnadsfri avbokning fram till {h} h före start, därefter återbetalas 50 %, inget efter start.',
-  'games.joinPay': 'Gå med och betala {amount}', 'games.refundPreview': 'Återbetalning om du lämnar nu: {amount} (simulerat)', 'games.leaveConfirm': 'Lämna matchen',
-  'games.left': 'Du lämnade matchen', 'games.leftRefund': 'Du lämnade matchen, {amount} återbetalat (simulerat)',
+  'games.joinPay': 'Gå med och betala {amount}', 'games.refundPreview': 'Återbetalning om du lämnar nu: {amount}', 'games.leaveConfirm': 'Lämna matchen',
+  'games.left': 'Du lämnade matchen', 'games.leftRefund': 'Du lämnade matchen. {amount} återbetalat.',
   'games.blocker.cancelled': 'Matchen är inte längre öppen.', 'games.blocker.removed': 'Matchen har tagits bort.', 'games.blocker.started': 'Matchen har redan börjat.',
   'games.blocker.age': 'Din ålder är utanför matchens åldersgräns.', 'games.blocker.blocked': 'Du kan inte gå med i matchen.', 'games.blocker.already': 'Du är redan med i matchen.',
 
