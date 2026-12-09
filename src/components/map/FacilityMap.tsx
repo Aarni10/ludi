@@ -7,23 +7,42 @@ import { baseMap } from '@/lib/mapProvider'
 import { useI18n, useIsDark } from '@/hooks'
 import { TAMPERE, type LatLng } from '@/lib/geo'
 import { getFacility } from '@/data'
-import { FREE_TYPES } from '@/data/facilities'
+import { primarySport, sportSvg } from '@/lib/sportIcons'
 import { useStore } from '@/store/useStore'
 import { cn, fmtTime } from '@/lib/utils'
 
 const VectorBaseLayer = lazy(() => import('./VectorBaseLayer').then((m) => ({ default: m.VectorBaseLayer })))
 
+export const PUBLIC_FILL = '#2b2b2b'
+export const PRIVATE_FILL = '#c99a06'
+
 const iconCache = new Map<string, L.DivIcon>()
 export function facilityIcon(f: Facility, selected = false) {
   const n = f.units?.length ?? 0
-  const key = `${selected}|${n}`
+  const sport = primarySport(f)
+  const priv = f.ownership === 'private'
+  const indoor = f.units ? f.units.every((u) => u.indoor) : f.indoor
+  const key = `${sport}|${priv}|${indoor}|${selected}|${n}`
   if (iconCache.has(key)) return iconCache.get(key)!
-  const w = selected ? 34 : 26, h = Math.round(w * 1.3)
-  const fill = selected ? '#141414' : '#0a8754'
-  const badge = n ? `<span style="position:absolute;left:${w - 9}px;top:-5px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:#fff;color:#141414;font:800 10px/16px Figtree,sans-serif;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.35)">${n}</span>` : ''
-  const html = `<div style="position:relative;width:${w}px;height:${h}px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))"><svg width="${w}" height="${h}" viewBox="0 0 26 34"><path d="M13 33C13 33 25 20.5 25 12.5A12 12 0 0 0 1 12.5C1 20.5 13 33 13 33Z" fill="${fill}" stroke="#fff" stroke-width="2"/><circle cx="13" cy="12.5" r="4.5" fill="#fff"/></svg>${badge}</div>`
-  const icon = L.divIcon({ html, className: 'ludi-marker', iconSize: [w, h], iconAnchor: [w / 2, h] })
+  const size = selected ? 40 : 30
+  const fill = priv ? PRIVATE_FILL : PUBLIC_FILL
+  const fg = priv ? '#141414' : '#ffffff'
+  const radius = indoor ? Math.round(size * 0.28) + 'px' : '99px'
+  const ring = selected ? `0 0 0 3px #fff,0 0 0 5px ${PRIVATE_FILL}` : '0 0 0 2px #fff'
+  const badge = n ? `<span style="position:absolute;right:-7px;top:-7px;min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:#fff;color:#141414;font:800 10px/17px Figtree,sans-serif;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.35)">${n}</span>` : ''
+  const html = `<div style="position:relative;width:${size}px;height:${size}px;border-radius:${radius};background:${fill};box-shadow:${ring},0 3px 8px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center">${sportSvg(sport, Math.round(size * 0.56), fg, 2.1)}${badge}</div>`
+  const icon = L.divIcon({ html, className: 'ludi-marker', iconSize: [size, size], iconAnchor: [size / 2, size / 2] })
   iconCache.set(key, icon)
+  return icon
+}
+
+const clusterCache = new Map<number, L.DivIcon>()
+function clusterIcon(n: number) {
+  if (clusterCache.has(n)) return clusterCache.get(n)!
+  const size = n < 10 ? 34 : n < 50 ? 40 : 48
+  const html = `<div style="width:${size}px;height:${size}px;border-radius:99px;background:#fff;color:#141414;box-shadow:0 0 0 3px ${PRIVATE_FILL},0 0 0 7px rgba(201,154,6,.25),0 3px 10px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;font:800 13px/1 Figtree,sans-serif">${n}</div>`
+  const icon = L.divIcon({ html, className: 'ludi-marker', iconSize: [size, size], iconAnchor: [size / 2, size / 2] })
+  clusterCache.set(n, icon)
   return icon
 }
 
@@ -32,12 +51,15 @@ const gameIcon = L.divIcon({
   className: 'ludi-marker', iconSize: [24, 24], iconAnchor: [12, 12],
 })
 
-const MAX_MARKERS = 100
-const rank = (f: Facility) => (f.isDemo ? 0 : f.units ? 1 : FREE_TYPES.has(f.type) ? 3 : f.type === 'sports_hall' || f.type === 'gym' ? 2 : 1)
+const CLUSTER_PX = 72
+const CLUSTER_BELOW_ZOOM = 15
 
-function Viewport({ onChange }: { onChange: (b: L.LatLngBounds) => void }) {
-  const map = useMapEvents({ moveend: () => onChange(map.getBounds().pad(0.2)) })
-  useEffect(() => { onChange(map.getBounds().pad(0.2)) }, [map, onChange])
+type View = { bounds: L.LatLngBounds; zoom: number; map: L.Map }
+type Item = { kind: 'one'; f: Facility } | { kind: 'many'; id: string; lat: number; lng: number; n: number }
+
+function Viewport({ onChange }: { onChange: (v: View) => void }) {
+  const map = useMapEvents({ moveend: () => onChange({ bounds: map.getBounds().pad(0.2), zoom: map.getZoom(), map }) })
+  useEffect(() => { onChange({ bounds: map.getBounds().pad(0.2), zoom: map.getZoom(), map }) }, [map, onChange])
   return null
 }
 
@@ -58,15 +80,27 @@ export function FacilityMap({ facilities, games = [], events = [], userPos, focu
   const base = useMemo(() => baseMap(darkMap), [darkMap])
   const [tilesOk, setTilesOk] = useState(true)
   const onStatus = useCallback((ok: boolean) => setTilesOk(ok), [])
-  const [bounds, setBounds] = useState<L.LatLngBounds | null>(null)
-  const shown = useMemo(() => {
-    if (!bounds) return []
-    let v = facilities.filter((f) => bounds.contains([f.lat, f.lng]))
-    if (v.length <= MAX_MARKERS) return v
-    const top = [...v].sort((x, y) => rank(x) - rank(y)).slice(0, MAX_MARKERS)
-    const sel = v.find((f) => f.id === selectedId)
-    return sel && !top.includes(sel) ? [...top, sel] : top
-  }, [facilities, bounds, selectedId])
+  const [view, setView] = useState<View | null>(null)
+  const items = useMemo<Item[]>(() => {
+    if (!view) return []
+    const inView = facilities.filter((f) => view.bounds.contains([f.lat, f.lng]))
+    if (view.zoom >= CLUSTER_BELOW_ZOOM || inView.length < 40) return inView.map((f) => ({ kind: 'one', f }))
+    const cells = new Map<string, Facility[]>()
+    for (const f of inView) {
+      if (f.id === selectedId) continue
+      const p = view.map.project([f.lat, f.lng], view.zoom)
+      const k = `${Math.floor(p.x / CLUSTER_PX)}:${Math.floor(p.y / CLUSTER_PX)}`
+      cells.set(k, [...(cells.get(k) ?? []), f])
+    }
+    const out: Item[] = []
+    for (const [k, fs] of cells) {
+      if (fs.length === 1) out.push({ kind: 'one', f: fs[0] })
+      else out.push({ kind: 'many', id: k, n: fs.length, lat: fs.reduce((a, x) => a + x.lat, 0) / fs.length, lng: fs.reduce((a, x) => a + x.lng, 0) / fs.length })
+    }
+    const sel = inView.find((f) => f.id === selectedId)
+    if (sel) out.push({ kind: 'one', f: sel })
+    return out
+  }, [facilities, view, selectedId])
   return (
     <div className="relative h-full w-full">
     {!tilesOk && (
@@ -79,11 +113,14 @@ export function FacilityMap({ facilities, games = [], events = [], userPos, focu
         ? <Suspense fallback={null}><VectorBaseLayer style={base.style} attribution={base.attribution} dark={darkMap} onStatus={onStatus} /></Suspense>
         : <TileLayer url={base.url} attribution={base.attribution} maxZoom={base.maxZoom} tileSize={base.tileSize ?? 256} zoomOffset={base.zoomOffset ?? 0} className={darkMap ? 'ludi-raster-tiles ludi-raster-dark' : 'ludi-raster-tiles'} />}
       <Recenter center={focus} />
-      <Viewport onChange={setBounds} />
+      <Viewport onChange={setView} />
       {userPos && <CircleMarker center={[userPos.lat, userPos.lng]} radius={8} pathOptions={{ color: '#fff', weight: 3, fillColor: '#3b82f6', fillOpacity: 1 }} />}
-      {shown.map((f) => (
-        <Marker key={f.id} position={[f.lat, f.lng]} icon={facilityIcon(f, f.id === selectedId)} title={f.name} alt={f.name}
-          eventHandlers={{ click: () => onSelect?.(f), keypress: () => onSelect?.(f) }} keyboard />
+      {items.map((it) => it.kind === 'one' ? (
+        <Marker key={it.f.id} position={[it.f.lat, it.f.lng]} icon={facilityIcon(it.f, it.f.id === selectedId)} title={it.f.name} alt={it.f.name}
+          eventHandlers={{ click: () => onSelect?.(it.f), keypress: () => onSelect?.(it.f) }} keyboard zIndexOffset={it.f.id === selectedId ? 1000 : 0} />
+      ) : (
+        <Marker key={it.id} position={[it.lat, it.lng]} icon={clusterIcon(it.n)} title={t('map.clusterTitle', { n: it.n })}
+          eventHandlers={{ click: () => view?.map.flyTo([it.lat, it.lng], Math.min(view.zoom + 2, CLUSTER_BELOW_ZOOM), { duration: 0.6 }) }} />
       ))}
       {[...games.map((g) => ({ id: g.id, title: g.title, start: g.start, facilityId: g.facilityId, link: `/games/${g.id}` })),
         ...events.map((e) => ({ id: e.id, title: e.title, start: e.start, facilityId: e.facilityId, link: `/events/${e.id}` }))].map((item) => {

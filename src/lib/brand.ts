@@ -1,12 +1,12 @@
 import type { BrandSettings, BrandTheme } from '@/types'
 
 export const LIGHT: BrandTheme = {
-  primary: '#0a8754', primaryFg: '#ffffff', accent: '#141414', accentFg: '#ffffff',
-  bg: '#f5f5f5', surface: '#ffffff', text: '#141414', muted: '#6b6b6b', border: '#e8e8e8', button: '#141414', buttonFg: '#ffffff', link: '#0a8754',
+  primary: '#c99a06', primaryFg: '#141414', accent: '#141414', accentFg: '#ffffff',
+  bg: '#f6f5f1', surface: '#ffffff', text: '#141414', muted: '#6b6860', border: '#e7e4dc', button: '#141414', buttonFg: '#ffffff', link: '#8a6800',
 }
 export const DARK: BrandTheme = {
-  primary: '#2bb673', primaryFg: '#05170e', accent: '#f2f2f2', accentFg: '#111111',
-  bg: '#0e0e0e', surface: '#1a1a1a', text: '#f2f2f2', muted: '#9a9a9a', border: '#2a2a2a', button: '#f2f2f2', buttonFg: '#111111', link: '#3ccf87',
+  primary: '#e0b020', primaryFg: '#141414', accent: '#f2f2f2', accentFg: '#111111',
+  bg: '#0f0e0c', surface: '#1b1a17', text: '#f2f1ec', muted: '#a09c92', border: '#2d2b26', button: '#f2f1ec', buttonFg: '#111111', link: '#e8c04a',
 }
 
 export const DEFAULT_BRAND: BrandSettings = {

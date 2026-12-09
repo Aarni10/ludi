@@ -5,9 +5,9 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --c-primary: #0a8754; --c-primary-fg: #fff; --c-accent: #141414; --c-accent-fg: #fff;
-  --c-bg: #f5f5f5; --c-surface: #fff; --c-text: #141414; --c-muted: #6b6b6b; --c-border: #e8e8e8;
-  --c-button: #141414; --c-button-fg: #fff; --c-link: #0a8754;
+  --c-primary: #c99a06; --c-primary-fg: #141414; --c-accent: #141414; --c-accent-fg: #fff;
+  --c-bg: #f6f5f1; --c-surface: #fff; --c-text: #141414; --c-muted: #6b6860; --c-border: #e7e4dc;
+  --c-button: #141414; --c-button-fg: #fff; --c-link: #8a6800;
   --font-sans-brand: "Figtree", ui-sans-serif, system-ui, sans-serif;
   --font-display-brand: "Figtree", ui-sans-serif, system-ui, sans-serif;
 }

@@ -36,11 +36,11 @@ export function makeDemoUsers(): DemoUser[] {
 export const demoUsers: DemoUser[] = makeDemoUsers()
 
 export const demoFacilities: Facility[] = [
-  ['demo-b1', 'Volt Padel Club', 'padel_hall', ['padel'], 61.4875, 23.775, 'b-volt'],
-  ['demo-b2', 'Pohjolan Mailahalli', 'racket_centre', ['tennis', 'badminton'], 61.512, 23.74, 'b-northfield'],
-  ['demo-b3', 'Pulssi Kuntokeskus', 'gym', ['gym', 'group_training'], 61.497, 23.762, 'b-pulse'],
-  ['demo-b4', 'Rantasalin Liikuntahalli', 'sports_hall', ['basketball', 'floorball', 'futsal', 'volleyball'], 61.476, 23.81, 'b-lakeside'],
-  ['demo-b5', 'Areena 5 Jalkapallohalli', 'football_hall', ['football', 'futsal'], 61.46, 23.76, 'b-arena5'],
+  ['demo-b1', 'Volt Padel Club', 'padel_hall', ['padel'], 61.488392, 23.777782, 'b-volt'],
+  ['demo-b2', 'Pohjolan Mailahalli', 'racket_centre', ['tennis', 'badminton'], 61.507787, 23.620655, 'b-northfield'],
+  ['demo-b3', 'Pulssi Kuntokeskus', 'gym', ['gym', 'group_training'], 61.496842, 23.761642, 'b-pulse'],
+  ['demo-b4', 'Rantasalin Liikuntahalli', 'sports_hall', ['basketball', 'floorball', 'futsal', 'volleyball'], 61.476099, 23.809936, 'b-lakeside'],
+  ['demo-b5', 'Areena 5 Jalkapallohalli', 'football_hall', ['football', 'futsal'], 61.459925, 23.764764, 'b-arena5'],
 ].map(([id, name, type, sports, lat, lng, businessId]) => ({
   id: id as string,
   name: name as string,

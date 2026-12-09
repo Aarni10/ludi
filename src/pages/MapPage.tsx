@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { CalendarClock, ChevronDown, ChevronUp, Crosshair, List, Map as MapIcon, Search, SlidersHorizontal, Swords, Trophy, X, Layers, MapPin } from 'lucide-react'
-import { FacilityMap } from '@/components/map/FacilityMap'
+import { FacilityMap, PUBLIC_FILL, PRIVATE_FILL } from '@/components/map/FacilityMap'
 import { FacilityCard } from '@/components/facility/FacilityCard'
 import { FilterPanel } from '@/components/facility/FilterPanel'
 import { Button, Chip, Badge } from '@/components/ui'
@@ -17,16 +17,19 @@ import type { Facility, SportId } from '@/types'
 
 const QUICK: SportId[] = ['padel', 'football', 'floorball', 'tennis', 'basketball', 'swimming', 'ice_hockey', 'badminton', 'climbing']
 
-const PIN = <svg width="16" height="21" viewBox="0 0 26 34" aria-hidden><path d="M13 33C13 33 25 20.5 25 12.5A12 12 0 0 0 1 12.5C1 20.5 13 33 13 33Z" fill="#0a8754" stroke="#fff" stroke-width="2"/><circle cx="13" cy="12.5" r="4.5" fill="#fff"/></svg>
-
 export function Legend() {
   const { t } = useI18n()
-  const row = (el: React.ReactNode, label: string) => <li className="flex items-center gap-2">{el}<span>{label}</span></li>
+  const row = (el: React.ReactNode, label: string) => <li className="flex items-center gap-2.5">{el}<span>{label}</span></li>
+  const mark = (bg: string, round: boolean) => <span className={cn('inline-block h-4 w-4 shrink-0 ring-2 ring-white', round ? 'rounded-full' : 'rounded-[5px]')} style={{ background: bg }} />
   return (
     <ul className="space-y-2 text-xs">
-      {row(PIN, t('map.legendPlace'))}
-      {row(<span className="relative">{PIN}<span className="absolute -right-2 -top-1 rounded-full bg-surface px-1 text-[9px] font-bold shadow">3</span></span>, t('map.legendArea'))}
-      {row(<span className="inline-flex h-3.5 w-3.5 items-center justify-center rounded bg-[#141414] text-[10px] font-bold text-white">+</span>, t('map.legendGame'))}
+      {row(mark(PUBLIC_FILL, true), t('map.legendPublic'))}
+      {row(mark(PRIVATE_FILL, true), t('map.legendPrivate'))}
+      {row(mark('#8a8a8a', false), t('map.legendIndoor'))}
+      {row(mark('#8a8a8a', true), t('map.legendOutdoor'))}
+      {row(<span className="relative">{mark(PUBLIC_FILL, true)}<span className="absolute -right-2 -top-1.5 rounded-full bg-surface px-1 text-[9px] font-bold shadow">3</span></span>, t('map.legendArea'))}
+      {row(<span className="inline-flex h-4 w-4 items-center justify-center rounded-full text-[8px] font-bold text-[#141414]" style={{ background: '#fff', boxShadow: `0 0 0 2px ${PRIVATE_FILL}` }}>12</span>, t('map.legendCluster'))}
+      {row(<span className="inline-flex h-4 w-4 items-center justify-center rounded bg-[#141414] text-[10px] font-bold text-white">+</span>, t('map.legendGame'))}
     </ul>
   )
 }
@@ -169,7 +172,7 @@ export default function MapPage() {
         <Button variant="ghost" size="icon" className="map-ctl rounded-xl" onClick={locate} aria-label={t('map.myLocation')}>
           <Crosshair className={cn('h-5 w-5', loc.status === 'granted' && 'text-sky-400')} />
         </Button>
-        <Button variant="ghost" size="icon" className={cn('map-ctl rounded-xl', showEvents && '!text-[#3ccf87]')} onClick={() => setShowEvents((v) => !v)} aria-pressed={showEvents} aria-label={t('map.showGames')}>
+        <Button variant="ghost" size="icon" className={cn('map-ctl rounded-xl', showEvents && '!text-[#e0b020]')} onClick={() => setShowEvents((v) => !v)} aria-pressed={showEvents} aria-label={t('map.showGames')}>
           <Swords className="h-5 w-5" />
         </Button>
         <Button variant="ghost" size="icon" className="map-ctl rounded-xl" onClick={() => setLegendOpen((v) => !v)} aria-expanded={legendOpen} aria-label={t('map.legend')}>
