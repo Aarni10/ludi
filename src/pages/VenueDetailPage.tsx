@@ -75,11 +75,11 @@ export default function VenueDetailPage() {
         {state !== 'unknown' && <span className={cn('ml-2 font-semibold', state === 'open' ? 'text-emerald-600' : 'text-red-600')}>{state === 'open' ? t('common.open') : t('common.closed')}</span>}
       </p>
 
-      <div className="mt-4 flex flex-wrap gap-2 [&>*]:flex-1">
+      <div className="mt-4 flex flex-wrap gap-2 [&>*]:flex-1 [&>*]:min-w-[30%]">
         {f.booking === 'ludi' ? (
-          <Button size="lg" className="basis-full" onClick={() => { setInitialSlot(undefined); setBookOpen(true) }}>{t('venue.book')}</Button>
+          <Button size="lg" className="!basis-full" onClick={() => { setInitialSlot(undefined); setBookOpen(true) }}>{t('venue.book')}</Button>
         ) : website ? (
-          <Button size="lg" className="basis-full" onClick={() => setExtOpen(true)}><ExternalLink className="h-5 w-5" />{t('venue.bookExternal')}</Button>
+          <Button size="lg" className="!basis-full" onClick={() => setExtOpen(true)}><ExternalLink className="h-5 w-5" />{t('venue.bookExternal')}</Button>
         ) : null}
         <Link to={`/venues/${f.id}/new-game`} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-line bg-surface text-sm font-semibold" data-testid="venue-create-game"><Swords className="h-4 w-4" />{t('venueGames.create')}</Link>
         <a href={directionsUrl(f)} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-line bg-surface text-sm font-semibold"><Navigation className="h-4 w-4" />{t('venue.directions')}</a>
