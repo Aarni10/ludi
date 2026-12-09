@@ -11,6 +11,7 @@ import { useStore } from '@/store/useStore'
 import { areaOf, demoCoaches, getFacility, servicesFor, slotsForFacility } from '@/data'
 import { AreaView } from '@/components/facility/AreaView'
 import { FREE_TYPES } from '@/data/facilities'
+import { seasonMonths } from '@/lib/season'
 import { directionsUrl } from '@/lib/geo'
 import { openState } from '@/lib/hours'
 import { cn, eur, fmtDate, fmtTime, safeExternalUrl } from '@/lib/utils'
@@ -74,6 +75,8 @@ export default function VenueDetailPage() {
 
       {area && <Link to={`/venues/${area.id}`} className="mb-1 inline-block text-sm font-semibold text-link">{area.name}</Link>}
       <h1 className="text-3xl font-bold leading-tight">{f.name}</h1>
+      {f.closedNow && <p className="mt-2 rounded-xl bg-red-600/10 px-3 py-2 text-sm font-semibold text-red-700 dark:text-red-300" data-testid="season-closed">{t(seasonMonths(f) === 'winter' ? 'season.closedWinterLong' : 'season.closedSummerLong')}</p>}
+      {!f.closedNow && seasonMonths(f) && <p className="mt-2 text-sm text-muted">{t(seasonMonths(f) === 'winter' ? 'season.winterOnly' : 'season.summerOnly')}</p>}
       <p className="mt-1 text-sm text-muted">{f.address ? `${f.address}, ${f.postalCode} ${f.city}` : f.city}</p>
       <p className="mt-1 text-sm text-muted">
         {[t(`type.${f.type}` as never), f.indoor ? t('common.indoor') : t('common.outdoor'), ownerLabel].join(' · ')}
@@ -111,7 +114,7 @@ export default function VenueDetailPage() {
             {(f.phone || website) && (
               <Row icon={Phone} title={t('venue.contact')}>
                 {f.phone && <a className="font-medium text-link" href={`tel:${f.phone.replace(/\s/g, '')}`}>{f.phone}</a>}
-                {website && <p><button className="font-medium text-link underline-offset-2 hover:underline" onClick={() => openBrowser(website, f.name)}>{website.replace(/^https?:\/\//, '').replace(/\/$/, '')}</button></p>}
+                {website && <p><button className="inline-flex items-center gap-1 text-left font-semibold text-link underline-offset-2 hover:underline" onClick={() => openBrowser(website, f.name)} data-testid="venue-website">{f.name}<ExternalLink className="h-3.5 w-3.5 shrink-0" /></button><span className="block text-xs">{new URL(website).hostname.replace(/^www\./, '')}</span></p>}
               </Row>
             )}
           </Card>

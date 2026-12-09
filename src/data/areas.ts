@@ -85,6 +85,7 @@ export function buildAreas(list: Facility[]): { areas: Facility[]; areaOf: Map<s
       accessibility: null,
       booking: 'none',
       units,
+      closedNow: units.every((u) => u.closedNow),
     })
     for (const u of units) areaOf.set(u.id, id)
   }

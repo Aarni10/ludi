@@ -6,8 +6,10 @@ const RETRIEVED = '2026-12-09'
 type Row = [
   lipasId: string, name: string, type: FacilityType, sports: SportId[], ownerCategory: string,
   address: string, postalCode: string, city: string, lat: number, lng: number,
-  website: string | null, phone: string | null, indoor: boolean,
+  website: string | null, phone: string | null, indoor: boolean, season?: SeasonFlag,
 ]
+
+export type SeasonFlag = '' | 'W' | 'WH' | 'S' | 'H' | 'F' | 'R'
 
 export const FREE_TYPES = new Set<FacilityType>(['ball_field', 'outdoor_rink', 'outdoor_gym', 'court', 'beach', 'trail'])
 
@@ -71,7 +73,7 @@ const curated = new Set(rows.map((r) => r[0]))
 const all: Row[] = [...rows, ...(lipas as unknown as Row[]).filter((r) => !curated.has(r[0]))]
 
 export const realFacilities: Facility[] = all.map(
-  ([lipasId, name, type, sports, ownerCategory, address, postalCode, city, lat, lng, website, phone, indoor]) => ({
+  ([lipasId, name, type, sports, ownerCategory, address, postalCode, city, lat, lng, website, phone, indoor, season]) => ({
     id: `lipas-${lipasId}`,
     name,
     type,
@@ -93,5 +95,6 @@ export const realFacilities: Facility[] = all.map(
     priceNote: null,
     accessibility: null,
     booking: FREE_TYPES.has(type) ? 'none' : website ? 'external' : 'none',
+    ...(season ? { seasonFlag: season } : {}),
   }),
 )

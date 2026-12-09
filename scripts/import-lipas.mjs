@@ -49,6 +49,23 @@ const TYPES = {
   4720: ['climbing', ['climbing'], false],
 }
 
+const WINTER_TYPES = new Set([1510, 1520, 1530, 1550])
+const SUMMER_TYPES = new Set([1330, 1370, 1390, 3210, 3220])
+const RINK_TYPES = new Set([1510, 1520, 1530])
+const FIELD_TYPES = new Set([1120, 1310, 1320, 1340, 1360])
+
+function season(s) {
+  const code = s.type['type-code']
+  const c = (s.comment ?? '').toLowerCase()
+  if (FIELD_TYPES.has(code) && /jäädyt|talvisin (luistelu|jää|kaukalo)|talvella (kentällä )?(jää|luistelu|kaukalo)|talvisin luistelukenttä/.test(c)) return 'F'
+  if (RINK_TYPES.has(code) && /kesällä|kesäisin/.test(c) && /kenttä|jalkapallo|pesäpallo/.test(c)) return 'R'
+  if (/vain talvi|talvikäytössä|vain talvikäyt/.test(c)) return 'W'
+  if (/vain kesä|kesällä käytössä|vain kesäkäyt/.test(c)) return 'S'
+  if (WINTER_TYPES.has(code)) return 'W'
+  if (SUMMER_TYPES.has(code)) return 'S'
+  return ''
+}
+
 const PRO_ONLY = /Ratinan stadion|Tampereen stadion|Tammelan stadion|Monitoimiareena|Nokia Arena|messukeskuksen A-halli/i
 
 const CITY = { '020': 'Akaa', '108': 'Hämeenkyrö', '143': 'Ikaalinen', '177': 'Juupajoki', '211': 'Kangasala', '250': 'Kihniö', '418': 'Lempäälä', '508': 'Mänttä-Vilppula', '536': 'Nokia', '562': 'Orivesi', '581': 'Parkano', '604': 'Pirkkala', '619': 'Punkalaidun', '635': 'Pälkäne', '702': 'Ruovesi', '790': 'Sastamala', '837': 'Tampere', '887': 'Urjala', '908': 'Valkeakoski', '922': 'Vesilahti', '936': 'Virrat', '980': 'Ylöjärvi' }
@@ -83,8 +100,16 @@ for (const s of sites) {
   const p = point(s)
   if (!p) continue
   const code = String(s.location.city['city-code']).padStart(3, '0')
-  rows.push([String(s['lipas-id']), s.name.trim(), m[0], m[1], s.owner ?? 'unknown', s.location.address ?? null, s.location['postal-code'] ?? null, CITY[code] ?? s.location['postal-office'] ?? '', +p[1].toFixed(6), +p[0].toFixed(6), s.www ?? null, s['phone-number'] ?? null, m[2]])
+  rows.push([String(s['lipas-id']), s.name.trim(), m[0], m[1], s.owner ?? 'unknown', s.location.address ?? null, s.location['postal-code'] ?? null, CITY[code] ?? s.location['postal-office'] ?? '', +p[1].toFixed(6), +p[0].toFixed(6), s.www ?? null, s['phone-number'] ?? null, m[2], season(s), s.type['type-code']])
 }
+const near = (a, b) => Math.hypot((a[9] - b[9]) * 111320 * Math.cos((a[8] * Math.PI) / 180), (a[8] - b[8]) * 110540)
+const rinks = rows.filter((r) => RINK_TYPES.has(r[14]))
+for (const r of rows) {
+  if (FIELD_TYPES.has(r[14]) && !r[13] && rinks.some((k) => near(r, k) < 45)) r[13] = 'H'
+}
+const fields = rows.filter((r) => r[13] === 'H')
+for (const r of rinks) if (r[13] === 'W' && fields.some((k) => near(r, k) < 45)) r[13] = 'WH'
+for (const r of rows) r.pop()
 rows.sort((a, b) => a[7].localeCompare(b[7], 'fi') || a[1].localeCompare(b[1], 'fi'))
 writeFileSync(new URL('../src/data/lipas-pirkanmaa.json', import.meta.url), '[\n' + rows.map((r) => JSON.stringify(r)).join(',\n') + '\n]\n')
 console.log(`Wrote ${rows.length} facilities`)

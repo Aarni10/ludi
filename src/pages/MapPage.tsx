@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { CalendarClock, ChevronDown, ChevronUp, Crosshair, List, Map as MapIcon, Search, SlidersHorizontal, Swords, Trophy, X, Layers, MapPin } from 'lucide-react'
-import { FacilityMap, PUBLIC_FILL, PRIVATE_FILL } from '@/components/map/FacilityMap'
+import { FacilityMap, PUBLIC_FILL, PRIVATE_FILL, CLOSED_FILL } from '@/components/map/FacilityMap'
 import { FacilityCard } from '@/components/facility/FacilityCard'
 import { FilterPanel } from '@/components/facility/FilterPanel'
 import { Button, Chip, Badge } from '@/components/ui'
@@ -25,6 +25,7 @@ export function Legend() {
     <ul className="space-y-2 text-xs">
       {row(mark(PUBLIC_FILL, true), t('map.legendPublic'))}
       {row(mark(PRIVATE_FILL, true), t('map.legendPrivate'))}
+      {row(mark(CLOSED_FILL, true), t('map.legendClosedSeason'))}
       {row(mark('#8a8a8a', false), t('map.legendIndoor'))}
       {row(mark('#8a8a8a', true), t('map.legendOutdoor'))}
       {row(<span className="relative">{mark(PUBLIC_FILL, true)}<span className="absolute -right-2 -top-1.5 rounded-full bg-surface px-1 text-[9px] font-bold shadow">3</span></span>, t('map.legendArea'))}

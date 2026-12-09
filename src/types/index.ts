@@ -50,6 +50,9 @@ export interface Facility {
   businessId?: string
   photos?: string[]
   units?: Facility[]
+  seasonFlag?: '' | 'W' | 'WH' | 'S' | 'H' | 'F' | 'R'
+  closedNow?: boolean
+  hiddenNow?: boolean
 }
 
 export interface Service {

@@ -1,15 +1,18 @@
 import { realFacilities } from './facilities'
 import { buildAreas } from './areas'
+import { applySeason } from '@/lib/season'
 import { demoCoaches, demoFacilities, demoServices, demoClubs } from './demo'
 import { simulatedCoachSlots, simulatedSlots } from '@/lib/slots'
 import { courtConflict } from '@/lib/games'
 import type { Booking, Facility, Slot } from '@/types'
 
-const built = buildAreas(realFacilities)
+const seasonal = realFacilities.map((f) => applySeason(f))
+const live = seasonal.filter((f) => !f.hiddenNow)
+const built = buildAreas(live)
 export const areaOf = built.areaOf
-export const allFacilities: Facility[] = [...realFacilities, ...demoFacilities, ...built.areas]
-export const browseFacilities: Facility[] = [...built.areas, ...realFacilities.filter((f) => !areaOf.has(f.id)), ...demoFacilities]
-export const venueFacilities: Facility[] = [...realFacilities, ...demoFacilities]
+export const allFacilities: Facility[] = [...seasonal, ...demoFacilities, ...built.areas]
+export const browseFacilities: Facility[] = [...built.areas, ...live.filter((f) => !areaOf.has(f.id)), ...demoFacilities]
+export const venueFacilities: Facility[] = [...live.filter((f) => !f.closedNow), ...demoFacilities]
 export const facilityById = new Map(allFacilities.map((f) => [f.id, f]))
 export const getFacility = (id: string) => facilityById.get(id)
 export const servicesFor = (facilityId: string) => demoServices.filter((s) => s.facilityId === facilityId)

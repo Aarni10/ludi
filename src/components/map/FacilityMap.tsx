@@ -15,6 +15,7 @@ const VectorBaseLayer = lazy(() => import('./VectorBaseLayer').then((m) => ({ de
 
 export const PUBLIC_FILL = '#2b2b2b'
 export const PRIVATE_FILL = '#c99a06'
+export const CLOSED_FILL = '#d0392b'
 
 const iconCache = new Map<string, L.DivIcon>()
 export function facilityIcon(f: Facility, selected = false) {
@@ -22,11 +23,12 @@ export function facilityIcon(f: Facility, selected = false) {
   const sport = primarySport(f)
   const priv = f.ownership === 'private'
   const indoor = f.units ? f.units.every((u) => u.indoor) : f.indoor
-  const key = `${sport}|${priv}|${indoor}|${selected}|${n}`
+  const closed = !!f.closedNow
+  const key = `${sport}|${priv}|${indoor}|${selected}|${n}|${closed}`
   if (iconCache.has(key)) return iconCache.get(key)!
   const size = selected ? 40 : 30
-  const fill = priv ? PRIVATE_FILL : PUBLIC_FILL
-  const fg = priv ? '#141414' : '#ffffff'
+  const fill = closed ? CLOSED_FILL : priv ? PRIVATE_FILL : PUBLIC_FILL
+  const fg = priv && !closed ? '#141414' : '#ffffff'
   const radius = indoor ? Math.round(size * 0.28) + 'px' : '99px'
   const ring = selected ? `0 0 0 3px #fff,0 0 0 5px ${PRIVATE_FILL}` : '0 0 0 2px #fff'
   const badge = n ? `<span style="position:absolute;right:-7px;top:-7px;min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:#fff;color:#141414;font:800 10px/17px Figtree,sans-serif;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.35)">${n}</span>` : ''

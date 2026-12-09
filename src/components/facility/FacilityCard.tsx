@@ -8,6 +8,7 @@ import { sportMeta } from '@/data/sports'
 import { SportIcon, primarySport } from '@/lib/sportIcons'
 import { minPrice, avgRating } from '@/lib/filters'
 import { openState } from '@/lib/hours'
+import { seasonMonths } from '@/lib/season'
 
 export function FacilityCard({ f, distance }: { f: Facility; distance?: number }) {
   const { t, lang } = useI18n()
@@ -26,6 +27,7 @@ export function FacilityCard({ f, distance }: { f: Facility; distance?: number }
         <p className="truncate text-sm text-muted">{sports}</p>
         <p className="mt-0.5 flex items-center gap-2 text-xs text-muted">
           {distance != null && <span>{distance.toFixed(1)} {t('common.km')}</span>}
+          {f.closedNow && <span className="font-semibold text-red-600">{t(seasonMonths(f) === 'winter' ? 'season.closedWinterOnly' : 'season.closedSummerOnly')}</span>}
           {state !== 'unknown' && <span className={cn('font-medium', state === 'open' ? 'text-emerald-600' : 'text-red-600')}>{t(state === 'open' ? 'common.open' : 'common.closed')}</span>}
           {price != null && <span className="font-semibold text-ink">{eur(price, lang)}/h</span>}
           {rating != null && <span className="inline-flex items-center gap-0.5 font-semibold text-ink"><Star className="h-3 w-3 fill-amber-400 text-amber-400" />{rating.toFixed(1)}</span>}
