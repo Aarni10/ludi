@@ -1,11 +1,10 @@
 import { useState } from 'react'
 import { Link, Navigate, NavLink, useParams } from 'react-router-dom'
-import { BarChart3, Bell, Building2, CalendarCheck, ChevronRight, CreditCard, Heart, MessageCircle, Settings, Swords, User, Users, UsersRound, Dumbbell, ClipboardList, Shield } from 'lucide-react'
+import { BarChart3, Bell, Building2, CalendarCheck, ChevronRight, CreditCard, Heart, Settings, Swords, User, Users, UsersRound, Dumbbell, ClipboardList, Shield } from 'lucide-react'
 import { Badge, Button, Card, Empty, PageHeader, SectionTitle, Tabs, Input, Sheet, Field, Textarea, Switch } from '@/components/ui'
 import { FacilityCard } from '@/components/facility/FacilityCard'
 import { GameCard } from '@/components/games/GameCard'
 import { UserAvatar, AvatarStack } from '@/components/social/People'
-import { useUnreadMessages } from '@/components/social/useThreads'
 import { ReviewSheet } from '@/components/ReviewSheet'
 import { DataLabel } from '@/components/facility/DataLabel'
 import { useI18n, toast } from '@/hooks'
@@ -20,12 +19,12 @@ import type { Booking } from '@/types'
 
 const SECTIONS: { id: string; key: TKey; Icon: typeof User }[] = [
   { id: '', key: 'profile.title', Icon: User },
-  { id: 'bookings', key: 'profile.bookings', Icon: CalendarCheck },
   { id: 'games', key: 'profile.games', Icon: Swords },
+  { id: 'bookings', key: 'profile.bookings', Icon: CalendarCheck },
+  { id: 'notifications', key: 'profile.notifications', Icon: Bell },
   { id: 'coaching', key: 'profile.coaching', Icon: Dumbbell },
   { id: 'payments', key: 'profile.payments', Icon: CreditCard },
   { id: 'squads', key: 'profile.squads', Icon: UsersRound },
-  { id: 'notifications', key: 'profile.notifications', Icon: Bell },
   { id: 'applications', key: 'profile.applications', Icon: ClipboardList },
   { id: 'businesses', key: 'profile.businesses', Icon: Building2 },
   { id: 'clubs', key: 'profile.clubs', Icon: Users },
@@ -40,10 +39,8 @@ function Overview() {
   const st = computeStats(me, s.games)
   const friends = friendIdsOf(s.friendRequests, me)
   const incoming = incomingRequests(s.friendRequests, me).length
-  const unread = useUnreadMessages()
   const links: { to: string; key: TKey; sub: string; Icon: typeof User; badge?: number; testId: string }[] = [
     { to: '/friends', key: 'friends.title', sub: t('profile.friendsSub', { n: friends.length }), Icon: Users, badge: incoming, testId: 'link-friends' },
-    { to: '/messages', key: 'nav.messages', sub: unread ? t('chat.unread', { n: unread }) : t('chat.subtitle'), Icon: MessageCircle, badge: unread, testId: 'link-messages' },
     { to: '/stats', key: 'stats.title', sub: t('profile.statsSub', { n: st.played }), Icon: BarChart3, testId: 'link-stats' },
   ]
   return (
@@ -57,7 +54,7 @@ function Overview() {
         </div>
         <Link to="/settings" className="ml-auto"><Button variant="outline" size="icon" aria-label={t('nav.settings')}><Settings className="h-5 w-5" /></Button></Link>
       </Card>
-      <div className="grid gap-2 sm:grid-cols-3">
+      <div className="grid gap-2 sm:grid-cols-2">
         {links.map(({ to, key, sub, Icon, badge, testId }) => (
           <Link key={to} to={to} data-testid={testId}>
             <Card className="flex items-center gap-3 p-4 transition hover:border-primary">
@@ -76,9 +73,6 @@ function Overview() {
       {st.partners.length > 0 && (
         <Link to="/stats"><Card className="flex items-center gap-3 p-4 hover:border-primary"><span className="text-sm font-semibold">{t('stats.partners')}</span><AvatarStack ids={st.partners.slice(0, 6).map((p) => p.userId)} max={6} /><ChevronRight className="ml-auto h-4 w-4 text-muted" /></Card></Link>
       )}
-      <div>
-        <Link to="/apply"><Card className="p-4 text-sm font-semibold hover:border-primary">{t('profile.applyRole')}</Card></Link>
-      </div>
     </div>
   )
 }
@@ -170,7 +164,7 @@ function Payments() {
   )
 }
 
-function Squads() {
+export function Squads() {
   const { t } = useI18n()
   const s = useStore()
   const [open, setOpen] = useState(false)
@@ -303,7 +297,7 @@ export default function ProfilePage() {
       <PageHeader title={t(SECTIONS.find((x) => x.id === section)?.key ?? 'profile.title')} />
       <div className="grid gap-4 md:grid-cols-[200px_1fr]">
         <nav className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-2 scrollbar-none md:mx-0 md:flex-col md:px-0" aria-label={t('profile.title')}>
-          {SECTIONS.map(({ id, key, Icon }) => (
+          {SECTIONS.slice(0, 4).map(({ id, key, Icon }) => (
             <NavLink key={id} to={`/profile${id ? `/${id}` : ''}`} end className={({ isActive }) => cn('flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium', isActive ? 'bg-btn text-btn-fg' : 'text-muted hover:bg-ink/5')}>
               <Icon className="h-4 w-4" />{t(key)}
             </NavLink>
@@ -316,7 +310,7 @@ export default function ProfilePage() {
           {section === 'games' && (games.length ? <div className="grid gap-3 md:grid-cols-2">{games.map((g) => <GameCard key={g.id} g={g} />)}</div> : <Empty>{t('common.none')}</Empty>)}
           {section === 'payments' && <Payments />}
           {section === 'friends' && <Navigate to="/friends" replace />}
-          {section === 'squads' && <Squads />}
+          {section === 'squads' && <Navigate to="/squads" replace />}
           {section === 'messages' && <Navigate to="/messages" replace />}
           {section === 'stats' && <Navigate to="/stats" replace />}
           {section === 'notifications' && <Notifications />}

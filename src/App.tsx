@@ -16,6 +16,7 @@ const VenuesPage = lazy(() => import('@/pages/VenuesPage'))
 const VenueDetailPage = lazy(() => import('@/pages/VenueDetailPage'))
 const SlotsPage = lazy(() => import('@/pages/SlotsPage'))
 const GamesPage = lazy(() => import('@/pages/GamesPage'))
+const SquadsPage = lazy(() => import('@/pages/SquadsPage'))
 const CreateGamePage = lazy(() => import('@/pages/CreateGamePage'))
 const GameDetailPage = lazy(() => import('@/pages/GameDetailPage'))
 const CoachDetailPage = lazy(() => import('@/pages/CoachDetailPage'))
@@ -68,7 +69,9 @@ export default function App() {
       <AppShell>
         <Suspense fallback={<div className="p-8 text-center text-sm text-muted">…</div>}>
           <Routes>
-            <Route path="/" element={<MapPage />} />
+            <Route path="/" element={<GamesPage />} />
+            <Route path="/map" element={<MapPage />} />
+            <Route path="/squads" element={<SquadsPage />} />
             <Route path="/venues" element={<VenuesPage />} />
             <Route path="/venues/:id" element={<VenueDetailPage />} />
             <Route path="/venues/:id/new-game" element={<CreateGamePage />} />

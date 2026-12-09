@@ -2,8 +2,8 @@ import { useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation as useRoute, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  Bell, Building2, CalendarClock, Code2, LogIn, LogOut, Map as MapIcon, MapPin, MessageCircle,
-  Settings, Shield, Trophy, User, Users, Swords, BriefcaseBusiness, Smartphone, BarChart3, UserRound, Repeat2,
+  Bell, LogIn, LogOut, Map as MapIcon, MessageCircle,
+  Settings, Shield, Trophy, User, Swords, Smartphone, UserRound, UsersRound, Repeat2,
 } from 'lucide-react'
 import { STANDALONE, EMBEDDED } from '@/lib/env'
 import { Logo } from './Logo'
@@ -17,10 +17,10 @@ import { backendMode } from '@/lib/supabase'
 import type { TKey } from '@/i18n'
 
 const NAV: { to: string; key: TKey; Icon: typeof MapIcon }[] = [
-  { to: '/', key: 'nav.map', Icon: MapIcon },
-  { to: '/venues', key: 'nav.venues', Icon: MapPin },
-  { to: '/slots', key: 'nav.slots', Icon: CalendarClock },
-  { to: '/games', key: 'nav.games', Icon: Swords },
+  { to: '/', key: 'nav.games', Icon: Swords },
+  { to: '/map', key: 'nav.map', Icon: MapIcon },
+  { to: '/squads', key: 'profile.squads', Icon: UsersRound },
+  { to: '/messages', key: 'nav.messages', Icon: MessageCircle },
 ]
 
 function ProfileMenu({ onClose }: { onClose: () => void }) {
@@ -28,19 +28,12 @@ function ProfileMenu({ onClose }: { onClose: () => void }) {
   const s = useStore()
   const me = useMe()
   const nav = useNavigate()
-  const unread = useUnreadMessages()
   const requests = incomingRequests(s.friendRequests, me).length
   const user = s.users.find((u) => u.id === me)
   const items: { to: string; key: TKey; Icon: typeof MapIcon; show?: boolean; badge?: number }[] = [
     { to: '/profile', key: 'nav.profile', Icon: User },
     { to: '/friends', key: 'friends.title', Icon: UserRound, badge: requests },
-    { to: '/messages', key: 'nav.messages', Icon: MessageCircle, badge: unread },
-    { to: '/stats', key: 'stats.title', Icon: BarChart3 },
     { to: '/events', key: 'nav.events', Icon: Trophy },
-    { to: '/clubs', key: 'nav.clubs', Icon: Users },
-    { to: '/apply', key: 'nav.apply', Icon: BriefcaseBusiness },
-    { to: '/business', key: 'nav.business', Icon: Building2, show: s.roles.includes('business') },
-    { to: '/dev', key: 'nav.dev', Icon: Code2 },
     { to: '/settings', key: 'nav.settings', Icon: Settings },
   ]
   return (
@@ -88,7 +81,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const session = useStore((s) => s.sessionUserId)
   const user = useStore((s) => s.users.find((u) => u.id === me))
   const route = useRoute()
-  const isMap = route.pathname === '/'
+  const isMap = route.pathname === '/map'
   const toasts = useToasts((s) => s.toasts)
 
   return (
@@ -100,13 +93,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         <nav className="mt-6 flex flex-col gap-1" aria-label={t('nav.primary')}>
           {NAV.map(({ to, key, Icon }) => (
             <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => cn('flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition', isActive ? 'bg-ink/[0.07] text-ink' : 'text-muted hover:bg-ink/5 hover:text-ink')}>
-              <Icon className="h-5 w-5" /> {t(key)}
+              <Icon className="h-5 w-5" /> <span className="flex-1">{t(key)}</span>{to === '/messages' && unreadMessages > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1.5 text-[10px] font-bold text-white">{unreadMessages}</span>}
             </NavLink>
           ))}
-          <div className="my-3 border-t border-line" />
-          <NavLink to="/events" className={({ isActive }) => cn('flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium', isActive ? 'text-ink' : 'text-muted hover:text-ink')}><Trophy className="h-4 w-4" /> {t('nav.events')}</NavLink>
-          <NavLink to="/clubs" className={({ isActive }) => cn('flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium', isActive ? 'text-ink' : 'text-muted hover:text-ink')}><Users className="h-4 w-4" /> {t('nav.clubs')}</NavLink>
-          <NavLink to="/apply" className={({ isActive }) => cn('flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium', isActive ? 'text-ink' : 'text-muted hover:text-ink')}><BriefcaseBusiness className="h-4 w-4" /> {t('nav.apply')}</NavLink>
         </nav>
         {STANDALONE && !EMBEDDED && (
           <button onClick={() => { localStorage.setItem('ludi-view', 'phone'); window.location.reload() }} className="mt-auto mb-2 flex items-center gap-2 rounded-xl border border-line px-3 py-2 text-xs font-semibold hover:bg-ink/5">
@@ -122,12 +111,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Link to="/" className="md:hidden" aria-label="LUDI home"><Logo size={28} /></Link>
           {devMode && <Link to="/dev" className="ml-1 inline-flex items-center gap-1 rounded-full bg-amber-400/25 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-800 dark:text-amber-300 md:pointer-events-auto"><Shield className="h-3 w-3" /> Dev</Link>}
           <div className="ml-auto flex items-center gap-1 md:pointer-events-auto md:rounded-2xl md:bg-surface/90 md:p-1 md:shadow-sm md:backdrop-blur">
-            {session && (
-              <Link to="/messages" className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl hover:bg-ink/5" aria-label={`${t('nav.messages')} (${unreadMessages})`} data-testid="header-messages">
-                <MessageCircle className="h-5 w-5" />
-                {unreadMessages > 0 && <span className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">{unreadMessages}</span>}
-              </Link>
-            )}
             <Link to="/profile/notifications" className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl hover:bg-ink/5" aria-label={`${t('nav.notifications')} (${unread})`}>
               <Bell className="h-5 w-5" />
               {unread > 0 && <span className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">{unread}</span>}
@@ -155,8 +138,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           {NAV.map(({ to, key, Icon }) => (
             <NavLink key={to} to={to} end={to === '/'} className="flex flex-col items-center gap-1 pb-2 pt-2.5 text-[11px] font-semibold">
               {({ isActive }) => (<>
-                <Icon className={cn('h-6 w-6', isActive ? 'text-ink' : 'text-muted')} strokeWidth={isActive ? 2.3 : 1.8} />
-                <span className={cn('whitespace-nowrap leading-none', isActive ? 'text-ink' : 'text-muted')}>{t(key === 'nav.slots' ? 'nav.slotsTab' : key)}</span>
+                <span className="relative"><Icon className={cn('h-6 w-6', isActive ? 'text-ink' : 'text-muted')} strokeWidth={isActive ? 2.3 : 1.8} />{to === '/messages' && unreadMessages > 0 && <span className="absolute -right-2 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">{unreadMessages}</span>}</span>
+                <span className={cn('whitespace-nowrap leading-none', isActive ? 'text-ink' : 'text-muted')}>{t(key)}</span>
               </>)}
             </NavLink>
           ))}

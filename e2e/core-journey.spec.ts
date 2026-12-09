@@ -14,7 +14,7 @@ test.beforeEach(async ({ page }) => {
 test('opening animation shows slogan and can be skipped', async ({ page }) => {
   await expect(page.getByRole('dialog', { name: 'LUDI' }).getByText('Kaikki urheilu samassa apissa.')).toBeVisible()
   await skipSplash(page)
-  await expect(page.getByText('Mitä tänään tapahtuu?')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Pelit', level: 1 })).toBeVisible()
 })
 
 test('discover a real facility', async ({ page }) => {

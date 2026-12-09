@@ -13,7 +13,7 @@ test('LUDI.html opens from disk and navigates with hash routes', async ({ page }
   await page.goto(url)
   await page.getByRole('dialog', { name: 'LUDI' }).getByRole('button', { name: 'Ohita' }).click()
   await page.getByRole('navigation', { name: 'Päävalikko' }).getByRole('link', { name: 'Pelit' }).click()
-  await expect(page).toHaveURL(/#\/games$/)
+  await expect(page).toHaveURL(/#\/$/)
   await expect(page.getByRole('heading', { name: 'Pelit', level: 1 })).toBeVisible()
   await page.goto(`${url}#/venues/demo-b1`)
   await page.reload()

@@ -1,17 +1,16 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Camera, Download, Trash2 } from 'lucide-react'
+import { Camera, ChevronRight, Download, Trash2 } from 'lucide-react'
 import { PageHeader, Card, Chip, Field, Input, Switch, Button, SectionTitle, Textarea } from '@/components/ui'
 import { UserAvatar } from '@/components/social/People'
 import { useI18n, useLocation, toast } from '@/hooks'
 import { useStore, useMe, ME } from '@/store/useStore'
-import { isSupabaseConfigured } from '@/lib/supabase'
-import { fmtDateTime } from '@/lib/utils'
 import type { Lang, ThemeMode } from '@/types'
+import type { TKey } from '@/i18n'
 import { InstallCard } from '@/components/layout/InstallPrompt'
 
 export default function SettingsPage() {
-  const { t, lang } = useI18n()
+  const { t } = useI18n()
   const s = useStore()
   const loc = useLocation()
   const me = useMe()
@@ -40,6 +39,16 @@ export default function SettingsPage() {
     a.click()
     URL.revokeObjectURL(a.href)
   }
+  const MORE: { to: string; key: TKey; show?: boolean }[] = [
+    { to: '/stats', key: 'stats.title' },
+    { to: '/events', key: 'nav.events' },
+    { to: '/clubs', key: 'nav.clubs' },
+    { to: '/profile/favourites', key: 'profile.favVenues' },
+    { to: '/profile/payments', key: 'profile.payments' },
+    { to: '/apply', key: 'nav.apply' },
+    { to: '/business', key: 'nav.business', show: s.roles.includes('business') },
+    { to: '/dev', key: 'nav.dev' },
+  ]
   return (
     <div className="space-y-2">
       <PageHeader title={t('settings.title')} />
@@ -102,18 +111,12 @@ export default function SettingsPage() {
         <Button size="sm" variant="outline" onClick={loc.request}>{t('map.myLocation')}</Button>
       </Card>
 
-      <SectionTitle>{t('settings.security')}</SectionTitle>
-      <Card className="p-4 text-sm text-muted">{t('settings.securityNote')} {isSupabaseConfigured ? '✓ Supabase' : ''}</Card>
-
-      <SectionTitle>{t('settings.payments')}</SectionTitle>
-      <Card className="p-4 text-sm text-muted">{t('settings.paymentsNote')} <Link to="/profile/payments" className="text-link">{t('profile.payments')}</Link></Card>
-
-      <SectionTitle>{t('settings.consents')}</SectionTitle>
-      <Card className="p-4 text-xs text-muted">
-        {s.consents.length ? s.consents.map((c) => <p key={c.id}>{fmtDateTime(c.at, lang)} · {c.doc} {c.version} · {c.accepted ? '✓' : '✗'}</p>) : t('common.none')}
+      <SectionTitle>{t('settings.more')}</SectionTitle>
+      <Card className="divide-y divide-line">
+        {MORE.filter((m) => m.show !== false).map((m) => <Link key={m.to} to={m.to} className="flex items-center justify-between p-4 text-sm font-medium hover:bg-ink/5">{t(m.key)}<ChevronRight className="h-4 w-4 text-muted" /></Link>)}
       </Card>
 
-      <SectionTitle>GDPR</SectionTitle>
+      <SectionTitle>{t('settings.yourData')}</SectionTitle>
       <Card className="flex flex-wrap gap-2 p-4">
         <Button variant="outline" onClick={exportData}><Download className="h-4 w-4" />{t('settings.export')}</Button>
         <Button variant="danger" onClick={() => { if (confirm(t('settings.deleteConfirm'))) { s.deleteAccount(); toast(t('settings.delete')) } }}><Trash2 className="h-4 w-4" />{t('settings.delete')}</Button>
