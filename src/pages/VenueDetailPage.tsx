@@ -9,6 +9,7 @@ import { ExternalBookingSheet } from '@/components/booking/ExternalBookingSheet'
 import { useBrowser, useI18n, toast } from '@/hooks'
 import { useStore } from '@/store/useStore'
 import { demoCoaches, getFacility, servicesFor, slotsForFacility } from '@/data'
+import { FREE_TYPES } from '@/data/facilities'
 import { directionsUrl } from '@/lib/geo'
 import { openState } from '@/lib/hours'
 import { cn, eur, fmtDate, fmtTime, safeExternalUrl } from '@/lib/utils'
@@ -99,9 +100,10 @@ export default function VenueDetailPage() {
               </Row>
             )}
             {f.priceNote && <Row icon={Euro} title={t('venue.prices')}>{f.priceNote}</Row>}
+            {FREE_TYPES.has(f.type) && <Row icon={Euro} title={t('venue.prices')}>{t('venue.freeUse')}</Row>}
             {f.accessibility && <Row icon={Accessibility} title={t('venue.accessibility')}>{f.accessibility}</Row>}
             {f.booking === 'ludi' && services[0]?.conditions && <Row icon={Flag} title={t('venue.bookingReq')}>{services[0].conditions}</Row>}
-            {f.booking !== 'ludi' && (!f.openingHours || !f.priceNote) && <p className="border-b border-line py-3 text-sm text-muted last:border-0">{t('venue.notVerified')}</p>}
+            {f.booking !== 'ludi' && !FREE_TYPES.has(f.type) && (!f.openingHours || !f.priceNote) && <p className="border-b border-line py-3 text-sm text-muted last:border-0">{t('venue.notVerified')}</p>}
             {(f.phone || website) && (
               <Row icon={Phone} title={t('venue.contact')}>
                 {f.phone && <a className="font-medium text-link" href={`tel:${f.phone.replace(/\s/g, '')}`}>{f.phone}</a>}

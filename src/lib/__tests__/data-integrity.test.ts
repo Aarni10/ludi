@@ -13,7 +13,7 @@ describe('real facility data rules', () => {
       expect(f.isDemo).toBe(false)
       expect(f.source.name).toBe('LIPAS')
       expect(f.source.recordId).toMatch(/^\d+$/)
-      expect(f.lat).toBeGreaterThan(61.0); expect(f.lat).toBeLessThan(62.4)
+      expect(f.lat).toBeGreaterThan(61.0); expect(f.lat).toBeLessThan(62.6)
       expect(f.lng).toBeGreaterThan(22.5); expect(f.lng).toBeLessThan(25.0)
       expect(f.address).toBeTruthy()
     }

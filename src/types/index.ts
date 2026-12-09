@@ -9,7 +9,7 @@ export type SportId =
 export type FacilityType =
   | 'swimming_hall' | 'outdoor_pool' | 'ice_rink' | 'padel_hall' | 'tennis' | 'racket_centre'
   | 'sports_hall' | 'football_hall' | 'multi_arena' | 'climbing' | 'stadium' | 'athletics_field'
-  | 'gym' | 'beach_hall'
+  | 'gym' | 'beach_hall' | 'ball_field' | 'outdoor_rink' | 'outdoor_gym' | 'court' | 'beach' | 'trail'
 
 export type Ownership = 'public' | 'private'
 

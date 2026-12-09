@@ -21,7 +21,7 @@ test('discover a real facility', async ({ page }) => {
   await skipSplash(page)
   await page.goto('/venues')
   await page.getByPlaceholder('Hae').fill('Hervannan uimahalli')
-  await page.getByRole('link', { name: 'Hervannan uimahalli' }).click()
+  await page.getByRole('link', { name: 'Hervannan uimahalli', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Hervannan uimahalli' })).toBeVisible()
   await expect(page.getByText('Torisevanraitti 7, 33720 Tampere')).toBeVisible()
   await expect(page.getByText('Aukioloajat ja hinnat löytyvät ylläpitäjän sivuilta.')).toBeVisible()

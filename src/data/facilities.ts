@@ -1,4 +1,5 @@
 import type { Facility, FacilityType, SportId } from '@/types'
+import lipas from './lipas-pirkanmaa.json'
 
 const RETRIEVED = '2026-12-09'
 
@@ -7,6 +8,8 @@ type Row = [
   address: string, postalCode: string, city: string, lat: number, lng: number,
   website: string | null, phone: string | null, indoor: boolean,
 ]
+
+export const FREE_TYPES = new Set<FacilityType>(['ball_field', 'outdoor_rink', 'outdoor_gym', 'court', 'beach', 'trail'])
 
 const PUBLIC_OWNERS = new Set(['city', 'city-main-owner', 'municipal-consortium', 'state'])
 
@@ -61,13 +64,13 @@ const rows: Row[] = [
   ['510805', 'Tampereen kiipeilykeskus Nekala', 'climbing', ['climbing'], 'company-ltd', 'Mäntyhaantie 2b', '33800', 'Tampere', 61.4806401911901, 23.7842298932258, 'https://www.tampereenkiipeilykeskus.fi', '010 420 4422', true],
   ['603068', 'Tampereen kiipeilykeskus Lielahti', 'climbing', ['climbing'], 'company-ltd', 'Harjuntausta 4', '33400', 'Tampere', 61.51489389147687, 23.67131494577741, 'https://www.tampereenkiipeilykeskus.fi/', '010 420 4421', true],
 
-  ['522417', 'Tampereen stadion (Ratina)', 'stadium', ['football', 'athletics'], 'city', 'Ratinan rantatie 1', '33100', 'Tampere', 61.492792, 23.764548, 'https://www.tampere.fi/kulttuuri-ja-vapaa-aika/liikunta.html', '040 575 6840', false],
-  ['613331', 'Tammelan stadion', 'stadium', ['football'], 'city', 'Tammelankatu 25', '33500', 'Tampere', 61.50033268282081, 23.78537412637055, 'https://www.tampere.fi/liikunta/liikuntapaikat/tammelan-stadion', null, false],
-  ['87613', 'Kaupin pesäpallostadion', 'stadium', ['pesapallo'], 'city', 'Kuntokatu 5', '33520', 'Tampere', 61.5086617106807, 23.8113147996539, 'https://www.tampere.fi/liikunta', '03 5653 4300', false],
   ['76149', 'Hervannan keskusurheilukenttä', 'athletics_field', ['athletics', 'football', 'running'], 'city', 'Lindforsinkatu 15', '33720', 'Tampere', 61.4492130705854, 23.8387310344211, 'https://www.tampere.fi/liikunta', '040 753 0694', false],
 ]
 
-export const realFacilities: Facility[] = rows.map(
+const curated = new Set(rows.map((r) => r[0]))
+const all: Row[] = [...rows, ...(lipas as unknown as Row[]).filter((r) => !curated.has(r[0]))]
+
+export const realFacilities: Facility[] = all.map(
   ([lipasId, name, type, sports, ownerCategory, address, postalCode, city, lat, lng, website, phone, indoor]) => ({
     id: `lipas-${lipasId}`,
     name,
@@ -89,6 +92,6 @@ export const realFacilities: Facility[] = rows.map(
     epassi: null,
     priceNote: null,
     accessibility: null,
-    booking: website ? 'external' : 'none',
+    booking: FREE_TYPES.has(type) ? 'none' : website ? 'external' : 'none',
   }),
 )

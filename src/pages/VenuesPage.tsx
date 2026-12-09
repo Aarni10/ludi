@@ -12,12 +12,14 @@ import { TAMPERE, distanceKm } from '@/lib/geo'
 import type { FacilityType } from '@/types'
 
 const CATS: { key: string; types: FacilityType[] }[] = [
+  { key: 'type.ball_field', types: ['ball_field', 'court', 'athletics_field'] },
+  { key: 'type.outdoor_rink', types: ['outdoor_rink'] },
   { key: 'type.padel_hall', types: ['padel_hall'] },
   { key: 'type.racket_centre', types: ['racket_centre', 'tennis'] },
   { key: 'type.swimming_hall', types: ['swimming_hall', 'outdoor_pool'] },
   { key: 'type.ice_rink', types: ['ice_rink', 'multi_arena'] },
   { key: 'type.sports_hall', types: ['sports_hall', 'football_hall', 'beach_hall'] },
-  { key: 'type.gym', types: ['gym'] },
+  { key: 'type.gym', types: ['gym', 'outdoor_gym'] },
 ]
 
 export default function VenuesPage() {
@@ -29,6 +31,7 @@ export default function VenuesPage() {
   const origin = loc.pos ?? TAMPERE
   const [onlyFav, setOnlyFav] = useState(false)
   const [open, setOpen] = useState(false)
+  const [limit, setLimit] = useState(60)
   const results = useMemo(() => {
     const base = onlyFav ? allFacilities.filter((f) => favourites.includes(f.id)) : allFacilities
     return sortFacilities(filterFacilities(base, filters, origin, new Date(), (s) => t(`sport.${s}` as never)), 'distance', origin, reviews)
@@ -56,8 +59,9 @@ export default function VenuesPage() {
       </div>
       <div className="mt-4">
         {results.length ? (
-          <div className="grid grid-cols-1 gap-x-6 rounded-2xl border border-line bg-surface px-4 md:grid-cols-2">{results.map((f) => <FacilityCard key={f.id} f={f} distance={distanceKm(origin, f)} />)}</div>
+          <div className="grid grid-cols-1 gap-x-6 rounded-2xl border border-line bg-surface px-4 md:grid-cols-2">{results.slice(0, limit).map((f) => <FacilityCard key={f.id} f={f} distance={distanceKm(origin, f)} />)}</div>
         ) : <Empty>{t('slots.empty')}</Empty>}
+        {results.length > limit && <Button variant="outline" className="mt-3 w-full" onClick={() => setLimit((n) => n + 60)}>{t('common.showMore')} ({results.length - limit})</Button>}
       </div>
       <FilterPanel open={open} onClose={() => setOpen(false)} count={results.length} />
     </div>

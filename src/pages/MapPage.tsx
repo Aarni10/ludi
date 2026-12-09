@@ -90,6 +90,7 @@ export default function MapPage() {
   const [todayOpen, setTodayOpen] = useState(() => typeof window === 'undefined' || window.innerWidth >= 768)
   const [legendOpen, setLegendOpen] = useState(false)
 
+  const [listLimit, setListLimit] = useState(60)
   const results = useMemo(
     () => sortFacilities(filterFacilities(allFacilities, filters, origin, new Date(), (s) => t(`sport.${s}` as never)), sort, origin, reviews),
     [filters, origin, sort, reviews, t],
@@ -138,8 +139,9 @@ export default function MapPage() {
         <div className="absolute inset-0 z-0 overflow-y-auto bg-bg px-3 pb-44 pt-32 md:pb-6 md:pl-4 md:pr-[380px] md:pt-28">
           <p className="mb-2 text-xs font-semibold text-muted">{t('map.results', { n: results.length })}</p>
           <div className="grid gap-x-6 rounded-2xl border border-line bg-surface px-4 lg:grid-cols-2">
-            {results.map((f) => <FacilityCard key={f.id} f={f} distance={distanceKm(origin, f)} />)}
+            {results.slice(0, listLimit).map((f) => <FacilityCard key={f.id} f={f} distance={distanceKm(origin, f)} />)}
           </div>
+          {results.length > listLimit && <Button variant="outline" className="mt-3 w-full" onClick={() => setListLimit((n) => n + 60)}>{t('common.showMore')} ({results.length - listLimit})</Button>}
         </div>
       )}
 

@@ -6,7 +6,7 @@ import { SPORTS } from '@/data/sports'
 import { allFacilities } from '@/data'
 import type { FacilityType } from '@/types'
 
-const TYPES: FacilityType[] = ['swimming_hall', 'outdoor_pool', 'ice_rink', 'padel_hall', 'tennis', 'racket_centre', 'sports_hall', 'football_hall', 'multi_arena', 'climbing', 'stadium', 'athletics_field', 'gym', 'beach_hall']
+const TYPES: FacilityType[] = ['swimming_hall', 'outdoor_pool', 'ice_rink', 'padel_hall', 'tennis', 'racket_centre', 'sports_hall', 'football_hall', 'multi_arena', 'climbing', 'stadium', 'athletics_field', 'gym', 'beach_hall', 'ball_field', 'court', 'outdoor_rink', 'outdoor_gym', 'beach', 'trail']
 const CITIES = [...new Set(allFacilities.filter((f) => !f.isDemo).map((f) => f.city))].sort()
 
 export function FilterPanel({ open, onClose, count }: { open: boolean; onClose: () => void; count: number }) {

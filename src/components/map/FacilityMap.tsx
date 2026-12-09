@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
-import { MapContainer, Marker, Popup, TileLayer, useMap, CircleMarker } from 'react-leaflet'
+import { MapContainer, Marker, Popup, TileLayer, useMap, useMapEvents, CircleMarker } from 'react-leaflet'
 import L from 'leaflet'
 import { Link } from 'react-router-dom'
 import type { Facility, Game, SportEvent } from '@/types'
@@ -8,6 +8,7 @@ import { useI18n, useIsDark } from '@/hooks'
 import { openState } from '@/lib/hours'
 import { TAMPERE, type LatLng } from '@/lib/geo'
 import { getFacility } from '@/data'
+import { FREE_TYPES } from '@/data/facilities'
 import { useStore } from '@/store/useStore'
 import { cn, fmtTime } from '@/lib/utils'
 import { primarySport, sportSvg } from '@/lib/sportIcons'
@@ -36,6 +37,15 @@ const gameIcon = L.divIcon({
   className: 'ludi-marker', iconSize: [24, 24], iconAnchor: [12, 12],
 })
 
+const MAX_MARKERS = 150
+const rank = (f: Facility) => (f.isDemo ? 0 : FREE_TYPES.has(f.type) ? 3 : f.type === 'sports_hall' || f.type === 'gym' ? 2 : 1)
+
+function Viewport({ onChange }: { onChange: (b: L.LatLngBounds) => void }) {
+  const map = useMapEvents({ moveend: () => onChange(map.getBounds().pad(0.2)) })
+  useEffect(() => { onChange(map.getBounds().pad(0.2)) }, [map, onChange])
+  return null
+}
+
 function Recenter({ center }: { center: LatLng | null }) {
   const map = useMap()
   useEffect(() => { if (center) map.flyTo([center.lat, center.lng], Math.max(map.getZoom(), 13), { duration: 0.8 }) }, [center, map])
@@ -53,6 +63,15 @@ export function FacilityMap({ facilities, games = [], events = [], userPos, focu
   const base = useMemo(() => baseMap(darkMap), [darkMap])
   const [tilesOk, setTilesOk] = useState(true)
   const onStatus = useCallback((ok: boolean) => setTilesOk(ok), [])
+  const [bounds, setBounds] = useState<L.LatLngBounds | null>(null)
+  const shown = useMemo(() => {
+    if (!bounds) return []
+    let v = facilities.filter((f) => bounds.contains([f.lat, f.lng]))
+    if (v.length <= MAX_MARKERS) return v
+    const top = [...v].sort((x, y) => rank(x) - rank(y)).slice(0, MAX_MARKERS)
+    const sel = v.find((f) => f.id === selectedId)
+    return sel && !top.includes(sel) ? [...top, sel] : top
+  }, [facilities, bounds, selectedId])
   return (
     <div className="relative h-full w-full">
     {!tilesOk && (
@@ -65,8 +84,9 @@ export function FacilityMap({ facilities, games = [], events = [], userPos, focu
         ? <Suspense fallback={null}><VectorBaseLayer style={base.style} attribution={base.attribution} dark={darkMap} onStatus={onStatus} /></Suspense>
         : <TileLayer url={base.url} attribution={base.attribution} maxZoom={base.maxZoom} tileSize={base.tileSize ?? 256} zoomOffset={base.zoomOffset ?? 0} className={darkMap ? 'ludi-raster-tiles ludi-raster-dark' : 'ludi-raster-tiles'} />}
       <Recenter center={focus} />
+      <Viewport onChange={setBounds} />
       {userPos && <CircleMarker center={[userPos.lat, userPos.lng]} radius={8} pathOptions={{ color: '#fff', weight: 3, fillColor: '#3b82f6', fillOpacity: 1 }} />}
-      {facilities.map((f) => (
+      {shown.map((f) => (
         <Marker key={f.id} position={[f.lat, f.lng]} icon={facilityIcon(f, f.id === selectedId)} title={f.name} alt={f.name}
           eventHandlers={{ click: () => onSelect?.(f), keypress: () => onSelect?.(f) }} keyboard />
       ))}
