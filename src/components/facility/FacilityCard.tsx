@@ -5,6 +5,7 @@ import { useI18n } from '@/hooks'
 import { useStore } from '@/store/useStore'
 import { cn, eur } from '@/lib/utils'
 import { sportMeta } from '@/data/sports'
+import { SportIcon, primarySport } from '@/lib/sportIcons'
 import { minPrice, avgRating } from '@/lib/filters'
 import { openState } from '@/lib/hours'
 
@@ -15,10 +16,11 @@ export function FacilityCard({ f, distance }: { f: Facility; distance?: number }
   const rating = useStore((s) => avgRating(s.reviews, 'facility', f.id))
   const price = minPrice(f)
   const state = openState(f)
+  const sport = primarySport(f)
   const sports = [...new Set(f.sports)].slice(0, 3).map((s) => t(`sport.${s}` as never)).join(', ')
   return (
     <div className="relative flex items-center gap-3 border-b border-line py-3 last:border-0">
-      <span className="h-12 w-1 shrink-0 rounded-full" style={{ background: sportMeta(f.sports[0]).color }} aria-hidden />
+      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl" style={{ background: `${sportMeta(sport).color}1a`, color: sportMeta(sport).color }} aria-hidden><SportIcon sport={sport} className="h-6 w-6" /></span>
       <div className="min-w-0 flex-1">
         <Link to={`/venues/${f.id}`} className="line-clamp-1 font-semibold after:absolute after:inset-0">{f.name}</Link>
         <p className="truncate text-sm text-muted">{sports}</p>

@@ -5,7 +5,7 @@ import { useStore } from '@/store/useStore'
 import type { BrandTheme } from '@/types'
 
 const KEYS: (keyof BrandTheme)[] = ['primary', 'primaryFg', 'accent', 'accentFg', 'bg', 'surface', 'text', 'muted', 'border', 'button', 'buttonFg', 'link']
-const FONTS = ['"Inter", ui-sans-serif, system-ui, sans-serif', '"Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif', 'ui-serif, Georgia, serif', 'ui-monospace, SFMono-Regular, monospace', 'system-ui, sans-serif']
+const FONTS = ['"Figtree", ui-sans-serif, system-ui, sans-serif', 'ui-serif, Georgia, serif', 'ui-monospace, SFMono-Regular, monospace', 'system-ui, sans-serif']
 
 function Preview({ theme, name }: { theme: BrandTheme; name: string }) {
   return (

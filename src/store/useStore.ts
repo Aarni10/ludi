@@ -732,7 +732,7 @@ export const useStore = create<State>()(
     },
     {
       name: 'ludi-demo-v1',
-      version: 4,
+      version: 5,
 
       partialize: (s) => { const { sessionUserId: _omit, ...rest } = s; return rest as State },
       merge: (persisted, current) => {
@@ -755,6 +755,7 @@ export const useStore = create<State>()(
           const events = (p.events as SportEvent[] | undefined) ?? []
           p = { ...p, events: [...events, ...makeDemoEvents().filter((e) => !events.some((x) => x.id === e.id))] }
         }
+        if (version < 5) p = { ...p, brand: DEFAULT_BRAND }
         return p as unknown as State
       },
     },

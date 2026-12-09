@@ -100,7 +100,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Link to="/" aria-label="LUDI home"><Logo size={34} /></Link>
         <nav className="mt-6 flex flex-col gap-1" aria-label="Primary">
           {NAV.map(({ to, key, Icon }) => (
-            <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => cn('flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition', isActive ? 'bg-btn text-btn-fg' : 'text-muted hover:bg-ink/5 hover:text-ink')}>
+            <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => cn('flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition', isActive ? 'bg-ink/[0.07] text-ink' : 'text-muted hover:bg-ink/5 hover:text-ink')}>
               <Icon className="h-5 w-5" /> {t(key)}
             </NavLink>
           ))}
@@ -119,7 +119,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
 
-        <header className={cn('glass sticky top-0 flex', menu ? 'z-[1100]' : 'z-[900]', 'h-[calc(3.5rem+env(safe-area-inset-top))] items-center gap-2 border-b border-line/60 px-4 pt-[env(safe-area-inset-top)]', isMap && 'md:border-b-0 md:bg-transparent md:backdrop-blur-none md:pointer-events-none')}>
+        <header className={cn('sticky top-0 flex bg-surface', menu ? 'z-[1100]' : 'z-[900]', 'h-[calc(3.5rem+env(safe-area-inset-top))] items-center gap-2 border-b border-line px-4 pt-[env(safe-area-inset-top)]', isMap && 'md:border-b-0 md:bg-transparent md:backdrop-blur-none md:pointer-events-none')}>
           <Link to="/" className="md:hidden" aria-label="LUDI home"><Logo size={28} /></Link>
           {devMode && <Link to="/dev" className="ml-1 inline-flex items-center gap-1 rounded-full bg-amber-400/25 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-800 dark:text-amber-300 md:pointer-events-auto"><Shield className="h-3 w-3" /> Dev</Link>}
           <div className="ml-auto flex items-center gap-1 md:pointer-events-auto md:rounded-2xl md:bg-surface/90 md:p-1 md:shadow-sm md:backdrop-blur">
@@ -144,28 +144,27 @@ export function AppShell({ children }: { children: ReactNode }) {
         </header>
         {menu && <div className="fixed inset-0 z-[1050]" onClick={() => setMenu(false)} aria-hidden />}
 
-        <main id="main" className={cn('flex-1', isMap ? 'md:-mt-14' : 'mx-auto w-full max-w-5xl px-4 pb-36 pt-5 md:pb-10')}>
-          <motion.div key={route.pathname} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22, ease: 'easeOut' }}>
+        <main id="main" className={cn('flex-1', isMap ? 'md:-mt-14' : 'mx-auto w-full max-w-5xl px-4 pb-28 pt-5 md:pb-10')}>
+          <motion.div key={route.pathname} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.15 }}>
             {children}
           </motion.div>
         </main>
       </div>
 
-      <nav className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+10px)] z-[950] md:hidden" aria-label="Primary">
-        <div className="glass-strong grid grid-cols-5 gap-1 rounded-[28px] border border-line/70 p-1.5 shadow-[0_16px_40px_-14px_rgba(0,0,0,0.45)]">
+      <nav className="fixed inset-x-0 bottom-0 z-[950] border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden" aria-label="Primary">
+        <div className="grid grid-cols-4">
           {NAV.map(({ to, key, Icon }) => (
-            <NavLink key={to} to={to} end={to === '/'} className="relative flex flex-col items-center gap-0.5 rounded-[22px] py-2 text-[10px] font-semibold active:scale-95 transition">
+            <NavLink key={to} to={to} end={to === '/'} className="flex flex-col items-center gap-1 pb-2 pt-2.5 text-[11px] font-semibold">
               {({ isActive }) => (<>
-                {isActive && <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-[22px] bg-primary shadow-[0_6px_18px_-6px_rgba(255,208,0,0.9)]" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
-                <Icon className={cn('relative h-5 w-5', isActive ? 'text-primary-fg' : 'text-muted')} strokeWidth={isActive ? 2.4 : 2} />
-                <span className={cn('relative whitespace-nowrap leading-none', isActive ? 'text-primary-fg' : 'text-muted')}>{t(key === 'nav.slots' ? 'nav.slotsTab' : key)}</span>
+                <Icon className={cn('h-6 w-6', isActive ? 'text-ink' : 'text-muted')} strokeWidth={isActive ? 2.3 : 1.8} />
+                <span className={cn('whitespace-nowrap leading-none', isActive ? 'text-ink' : 'text-muted')}>{t(key === 'nav.slots' ? 'nav.slotsTab' : key)}</span>
               </>)}
             </NavLink>
           ))}
         </div>
       </nav>
 
-      <div className="pointer-events-none fixed inset-x-0 bottom-28 z-[2500] flex flex-col items-center gap-2 px-4 md:bottom-6" aria-live="polite">
+      <div className="pointer-events-none fixed inset-x-0 bottom-24 z-[2500] flex flex-col items-center gap-2 px-4 md:bottom-6" aria-live="polite">
         <AnimatePresence>
           {toasts.map((x) => (
             <motion.div key={x.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}

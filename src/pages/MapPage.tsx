@@ -14,22 +14,23 @@ import { activeFilterCount, filterFacilities, sortFacilities } from '@/lib/filte
 import { TAMPERE, distanceKm, type LatLng } from '@/lib/geo'
 import { cn, fmtTime, isSameDay, eur } from '@/lib/utils'
 import type { Facility, SportId } from '@/types'
+import { SportIcon } from '@/lib/sportIcons'
+import { sportMeta } from '@/data/sports'
 
+const LEGEND_SPORTS: SportId[] = ['ice_hockey', 'swimming', 'padel', 'tennis', 'football', 'basketball', 'gym', 'climbing']
 const QUICK: SportId[] = ['padel', 'football', 'floorball', 'tennis', 'basketball', 'swimming', 'ice_hockey', 'badminton', 'climbing']
 
 export function Legend() {
   const { t } = useI18n()
   const row = (el: React.ReactNode, label: string) => <li className="flex items-center gap-2">{el}<span>{label}</span></li>
-  const dot = (fill: string, ring = '#fff') => <span className="inline-block h-3.5 w-3.5 rounded-full" style={{ background: fill, border: `2px solid ${ring}`, boxShadow: '0 0 0 1px rgba(0,0,0,.15)' }} />
+  const dot = (fill: string) => <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: fill }} />
   return (
     <ul className="space-y-1.5 text-xs">
-      {row(dot('#2563eb'), t('map.legendPublic'))}
-      {row(dot('#7c3aed'), t('map.legendPrivate'))}
-      {row(dot('#94a3b8', '#22c55e'), t('map.legendOpen'))}
-      {row(dot('#94a3b8', '#ef4444'), t('map.legendClosed'))}
-      {row(dot('#94a3b8', '#fff'), t('map.legendUnknown'))}
-      {row(<span className="inline-flex h-3.5 w-3.5 items-center justify-center rounded-full bg-yellow-400 text-[8px] font-bold text-black">E</span>, t('map.legendEpassi'))}
-      {row(<span className="inline-block h-3 w-3 rotate-45 rounded-[3px] border-2 border-[#ffd000] bg-[#0a0a0a]" />, t('map.legendGame'))}
+      <li className="flex flex-wrap gap-1.5 pb-1">{LEGEND_SPORTS.map((s) => <span key={s} className="flex h-6 w-6 items-center justify-center rounded-full text-white" style={{ background: sportMeta(s).color }} title={t(`sport.${s}` as never)}><SportIcon sport={s} className="h-3.5 w-3.5" /></span>)}</li>
+      {row(dot('#1f9d55'), t('map.legendOpen'))}
+      {row(dot('#d84a3a'), t('map.legendClosed'))}
+      {row(<span className="inline-flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#141414] text-[8px] font-bold text-white">E</span>, t('map.legendEpassi'))}
+      {row(<span className="inline-flex h-3.5 w-3.5 items-center justify-center rounded bg-[#141414] text-[10px] font-bold text-white">+</span>, t('map.legendGame'))}
     </ul>
   )
 }
@@ -169,7 +170,7 @@ export default function MapPage() {
       <AnimatePresence>
         {selected && view === 'map' && (
           <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 30, opacity: 0 }}
-            className="absolute inset-x-3 bottom-[102px] z-[850] md:bottom-4 md:left-4 md:right-auto md:w-[440px]">
+            className="absolute inset-x-3 bottom-[74px] z-[850] md:bottom-4 md:left-4 md:right-auto md:w-[440px]">
             <div className="relative rounded-2xl border border-line bg-surface px-4 shadow-2xl">
               <FacilityCard f={selected} distance={distanceKm(origin, selected)} />
               <button onClick={() => setSelected(null)} className="absolute -top-3 right-2 z-20 rounded-full border border-line bg-surface p-1 shadow" aria-label={t('common.close')}><X className="h-4 w-4" /></button>
@@ -179,7 +180,7 @@ export default function MapPage() {
       </AnimatePresence>
 
       {!selected && (
-        <div className={cn('glass-strong absolute inset-x-3 bottom-[102px] z-[820] rounded-[24px] border border-line/70 shadow-[0_16px_40px_-14px_rgba(0,0,0,0.4)] md:bottom-4 md:left-auto md:right-4 md:top-auto md:w-[360px]')}>
+        <div className={cn('glass-strong absolute inset-x-3 bottom-[74px] z-[820] rounded-[24px] border border-line/70 shadow-[0_16px_40px_-14px_rgba(0,0,0,0.4)] md:bottom-4 md:left-auto md:right-4 md:top-auto md:w-[360px]')}>
           <button onClick={() => setTodayOpen((v) => !v)} className="flex w-full items-center justify-between px-4 py-3" aria-expanded={todayOpen}>
             <span className="flex items-center gap-2 font-display text-base font-bold"><span className="relative flex h-2.5 w-2.5"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" /><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-primary" /></span>{t('map.happeningToday')}</span>
             {todayOpen ? <ChevronDown className="h-5 w-5" /> : <ChevronUp className="h-5 w-5" />}

@@ -5,11 +5,11 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --c-primary: #ffd000; --c-primary-fg: #0a0a0a; --c-accent: #0a0a0a; --c-accent-fg: #ffd000;
-  --c-bg: #f4f4f1; --c-surface: #fff; --c-text: #0a0a0a; --c-muted: #5f6168; --c-border: #e7e6e1;
-  --c-button: #0a0a0a; --c-button-fg: #ffd000; --c-link: #8a6400;
-  --font-sans-brand: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display-brand: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --c-primary: #0a8754; --c-primary-fg: #fff; --c-accent: #141414; --c-accent-fg: #fff;
+  --c-bg: #f5f5f5; --c-surface: #fff; --c-text: #141414; --c-muted: #6b6b6b; --c-border: #e8e8e8;
+  --c-button: #141414; --c-button-fg: #fff; --c-link: #0a8754;
+  --font-sans-brand: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-display-brand: "Figtree", ui-sans-serif, system-ui, sans-serif;
 }
 
 @theme inline {
@@ -34,7 +34,8 @@ body {
   @apply bg-bg text-ink font-sans antialiased;
   -webkit-tap-highlight-color: transparent;
 }
-h1, h2, h3, .font-display { font-family: var(--font-display-brand); letter-spacing: -0.02em; }
+h1, h2, h3, .font-display { font-family: var(--font-display-brand); letter-spacing: -0.025em; font-weight: 800; }
+body { font-feature-settings: "ss01", "cv11"; }
 
 :focus-visible { outline: 2px solid var(--c-link); outline-offset: 2px; border-radius: 6px; }
 .press { transition: transform .15s ease; }
@@ -42,15 +43,12 @@ h1, h2, h3, .font-display { font-family: var(--font-display-brand); letter-spaci
 .glass-strong { background: color-mix(in oklab, var(--c-surface) 95%, transparent); backdrop-filter: saturate(1.8) blur(24px); -webkit-backdrop-filter: saturate(1.8) blur(24px); }
 .select-chevron { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238a8a90' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.7rem center; }
 html.dark .leaflet-control-attribution { background: rgba(22, 22, 24, 0.82); color: #9c9da4; }
-html.dark .leaflet-control-attribution a { color: #ffd000; }
-/* Keep the OpenStreetMap attribution visible above the floating mobile tab bar */
-@media (max-width: 767px) { .ludi-map .leaflet-bottom { bottom: calc(env(safe-area-inset-bottom) + 78px); } }
+html.dark .leaflet-control-attribution a { color: var(--c-link); }
+@media (max-width: 767px) { .ludi-map .leaflet-bottom { bottom: calc(env(safe-area-inset-bottom) + 62px); } }
 .glass { background: color-mix(in oklab, var(--c-surface) 78%, transparent); backdrop-filter: saturate(1.6) blur(20px); -webkit-backdrop-filter: saturate(1.6) blur(20px); }
-.app-grad { background: radial-gradient(120% 80% at 100% 0%, color-mix(in oklab, var(--c-primary) 22%, transparent), transparent 60%), var(--c-bg); }
+.app-grad { background: var(--c-bg); }
 
-/* Leaflet tweaks */
 .leaflet-container { font-family: var(--font-sans-brand); background: var(--c-bg); }
-/* Bright base map in every theme: light backdrop while tiles load, a little extra colour and contrast */
 .ludi-map-bright.leaflet-container { background: #f8f4f0; }
 .ludi-map-bright .maplibregl-canvas { filter: saturate(1.25) contrast(1.06); }
 .ludi-raster-dark { filter: brightness(0.75) contrast(1.1) saturate(0.6) invert(0.92) hue-rotate(190deg); }
@@ -64,7 +62,6 @@ html.dark .leaflet-control-attribution a { color: #ffd000; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
-/* Data visualisation tokens (validated with the dataviz palette checks: lightness band + 3:1 contrast). */
 .ludi-viz {
   --viz-bar: #b8860b; --viz-grid: #e7e7e7; --viz-axis: #c2c2c2; --viz-other: #8b8b8b;
   --viz-1: #257de0; --viz-2: #f47230; --viz-3: #00b894; --viz-4: #f2a600; --viz-5: #ee7fac; --viz-6: #008a17;

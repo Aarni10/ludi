@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { BatteryFull, Monitor, SignalHigh, Wifi } from 'lucide-react'
-import { LogoMark } from './Logo'
+import { LogoMark, Wordmark } from './Logo'
 import { useI18n } from '@/hooks'
 import { useStore } from '@/store/useStore'
 
@@ -21,20 +21,19 @@ export function DeviceFrame({ onDesktop }: { onDesktop: () => void }) {
   }, [])
   const src = `${window.location.pathname}?embed=1${window.location.hash || '#/'}`
   return (
-    <div className="flex min-h-screen items-center justify-center gap-16 overflow-hidden bg-[#0a0a0a] px-10 text-white"
-      style={{ background: 'radial-gradient(60% 70% at 75% 40%, rgba(255,208,0,0.22), transparent 70%), radial-gradient(40% 50% at 10% 90%, rgba(255,208,0,0.10), transparent 70%), #0a0a0a' }}>
+    <div className="flex min-h-screen items-center justify-center gap-16 overflow-hidden bg-[#111] px-10 text-white">
       <section className="hidden max-w-md lg:block">
-        <div className="flex items-center gap-3"><LogoMark size={56} /><span className="font-display text-5xl font-bold tracking-tight">{brand.appName}</span></div>
+        <div className="flex items-center gap-3"><LogoMark size={52} /><Wordmark size={48} /></div>
         <h1 className="mt-8 font-display text-[44px] font-bold leading-[1.05] tracking-tight">{t('app.frameTitle')}</h1>
-        <p className="mt-3 text-xl font-semibold text-[#ffd000]">{t('app.slogan')}</p>
+        <p className="mt-3 text-xl font-semibold text-white/60">{t('app.slogan')}</p>
         <p className="mt-4 text-base leading-relaxed text-white/70">{t('app.frameBody')}</p>
         <p className="mt-6 text-sm font-semibold text-white/85">{t('app.frameFeatures')}</p>
-        <button onClick={onDesktop} className="mt-10 inline-flex items-center gap-2 rounded-2xl border border-white/20 px-4 py-2.5 text-sm font-semibold text-white/85 transition hover:bg-white/10">
+        <button onClick={onDesktop} className="mt-10 inline-flex items-center gap-2 rounded-xl bg-white/10 px-4 py-2.5 text-sm font-semibold text-white/85 transition hover:bg-white/15">
           <Monitor className="h-4 w-4" /> {t('app.desktopView')}
         </button>
       </section>
       <div style={{ width: 414 * scale, height: 884 * scale }} className="shrink-0">
-        <div className="relative origin-top-left rounded-[62px] bg-[#1c1c1f] p-3 shadow-[0_40px_120px_-30px_rgba(255,208,0,0.35),0_30px_80px_-20px_rgba(0,0,0,0.9),inset_0_0_0_2px_rgba(255,255,255,0.08)]"
+        <div className="relative origin-top-left rounded-[62px] bg-[#1c1c1f] p-3 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9),inset_0_0_0_2px_rgba(255,255,255,0.08)]"
           style={{ width: 414, height: 884, transform: `scale(${scale})` }}>
           <div className="flex h-full w-full flex-col overflow-hidden rounded-[50px] bg-surface">
 

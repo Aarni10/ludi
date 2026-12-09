@@ -10,30 +10,30 @@ import { TAMPERE, type LatLng } from '@/lib/geo'
 import { getFacility } from '@/data'
 import { useStore } from '@/store/useStore'
 import { cn, fmtTime } from '@/lib/utils'
+import { primarySport, sportSvg } from '@/lib/sportIcons'
+import { sportMeta } from '@/data/sports'
 
 const VectorBaseLayer = lazy(() => import('./VectorBaseLayer').then((m) => ({ default: m.VectorBaseLayer })))
 
 const iconCache = new Map<string, L.DivIcon>()
 export function facilityIcon(f: Facility, selected = false) {
   const state = openState(f)
-  const key = `${f.ownership}|${state}|${f.epassi}|${selected}`
+  const sport = primarySport(f)
+  const key = `${sport}|${state}|${f.epassi}|${selected}`
   if (iconCache.has(key)) return iconCache.get(key)!
-  const fill = f.ownership === 'public' ? '#2563eb' : '#7c3aed'
-  const ring = state === 'open' ? '#22c55e' : state === 'closed' ? '#ef4444' : '#ffffff'
-  const size = selected ? 34 : 26
-  const epassi = f.epassi === true
-    ? '<span style="position:absolute;right:-6px;top:-6px;width:16px;height:16px;border-radius:999px;background:#facc15;color:#111;font:700 10px/16px sans-serif;text-align:center;box-shadow:0 0 0 2px #fff">E</span>'
-    : ''
-  const html = `<div style="position:relative;width:${size}px;height:${size}px;border-radius:999px;background:${fill};border:3px solid ${ring};box-shadow:0 2px 8px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center">
-      <span style="width:6px;height:6px;border-radius:99px;background:#fff"></span>${epassi}</div>`
+  const color = sportMeta(sport).color
+  const size = selected ? 42 : 32
+  const status = state === 'unknown' ? '' : `<span style="position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:99px;background:${state === 'open' ? '#1f9d55' : '#d84a3a'};box-shadow:0 0 0 2px #fff"></span>`
+  const epassi = f.epassi === true ? '<span style="position:absolute;left:-5px;top:-5px;width:15px;height:15px;border-radius:99px;background:#141414;color:#fff;font:800 9px/15px Figtree,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff">E</span>' : ''
+  const html = `<div style="position:relative;width:${size}px;height:${size}px;border-radius:99px;background:${color};box-shadow:0 0 0 2.5px #fff,0 3px 10px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center">${sportSvg(sport, Math.round(size * 0.56), '#fff', 2.2)}${status}${epassi}</div>`
   const icon = L.divIcon({ html, className: 'ludi-marker', iconSize: [size, size], iconAnchor: [size / 2, size / 2] })
   iconCache.set(key, icon)
   return icon
 }
 
 const gameIcon = L.divIcon({
-  html: '<div style="width:22px;height:22px;border-radius:7px;background:#0a0a0a;border:3px solid #ffd000;transform:rotate(45deg);box-shadow:0 2px 6px rgba(0,0,0,.35)"></div>',
-  className: 'ludi-marker', iconSize: [22, 22], iconAnchor: [11, 11],
+  html: '<div style="width:24px;height:24px;border-radius:8px;background:#141414;box-shadow:0 0 0 2px #fff,0 2px 6px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;color:#fff;font:800 12px/1 Figtree,sans-serif">+</div>',
+  className: 'ludi-marker', iconSize: [24, 24], iconAnchor: [12, 12],
 })
 
 function Recenter({ center }: { center: LatLng | null }) {
