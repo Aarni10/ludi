@@ -19,11 +19,11 @@ export const fmtKm = (km: number) => (km < 1 ? `${Math.round(km * 1000)} m` : `$
 export function ProviderCTA({ compact }: { compact?: boolean }) {
   const { t } = useI18n()
   return (
-    <Link to="/apply" data-testid="provider-cta" className={cn('group flex items-center gap-3 rounded-2xl bg-[#141414] text-white', compact ? 'p-3' : 'p-4')}>
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-fg"><Store className="h-5 w-5" /></span>
+    <Link to="/apply" data-testid="provider-cta" className={cn('group flex items-center gap-3 rounded-2xl bg-primary text-primary-fg', compact ? 'p-3' : 'p-4')}>
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#141414]"><Store className="h-5 w-5" /></span>
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-bold">{t('nav.apply')}</span>
-        <span className="block text-xs text-white/70">{t('provider.pitch')}</span>
+        <span className="block text-xs opacity-75">{t('provider.pitch')}</span>
       </span>
       <ArrowRight className="h-4 w-4 shrink-0 transition group-hover:translate-x-0.5" />
     </Link>

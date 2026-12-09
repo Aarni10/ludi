@@ -22,7 +22,7 @@ const QUICK: SportId[] = ['gym', 'football', 'padel', 'floorball', 'tennis', 'ba
 export function Legend() {
   const { t } = useI18n()
   const row = (el: React.ReactNode, label: string) => <li className="flex items-center gap-2.5">{el}<span>{label}</span></li>
-  const mark = (bg: string, round: boolean) => <span className={cn('inline-block h-4 w-4 shrink-0 ring-2 ring-white', round ? 'rounded-full' : 'rounded-[5px]')} style={{ background: bg }} />
+  const mark = (bg: string, round: boolean) => <span className={cn('inline-block h-4 w-4 shrink-0 border border-ink/20', round ? 'rounded-full' : 'rounded-[5px]')} style={{ background: bg }} />
   return (
     <ul className="space-y-2 text-xs">
       {row(mark(PUBLIC_FILL, true), t('map.legendPublic'))}
@@ -32,7 +32,7 @@ export function Legend() {
       {row(mark('#8a8a8a', true), t('map.legendOutdoor'))}
       {row(<span className="relative">{mark(PUBLIC_FILL, true)}<span className="absolute -right-2 -top-1.5 rounded-full bg-surface px-1 text-[9px] font-bold shadow">3</span></span>, t('map.legendArea'))}
       {row(<span className="inline-flex h-4 w-4 items-center justify-center rounded-full text-[8px] font-bold text-[#141414]" style={{ background: '#fff', boxShadow: `0 0 0 2px ${PRIVATE_FILL}` }}>12</span>, t('map.legendCluster'))}
-      {row(<span className="inline-flex h-4 w-4 items-center justify-center rounded bg-[#141414] text-[10px] font-bold text-white">+</span>, t('map.legendGame'))}
+      {row(<span className="inline-flex h-4 w-4 items-center justify-center rounded bg-[#c99a06] text-[10px] font-bold text-[#141414]">+</span>, t('map.legendGame'))}
     </ul>
   )
 }
@@ -134,10 +134,10 @@ export default function MapPage() {
       <div className={cn("absolute inset-x-0 top-0 space-y-2 p-3 md:left-0 md:right-auto md:w-[440px] md:pt-4", searching && searchOpen ? "z-[860]" : "z-[800]")}>
         <div className="flex gap-2">
           <label className="map-ctl flex h-12 flex-1 items-center gap-2 rounded-2xl px-3.5">
-            <Search className="h-5 w-5 text-white/70" aria-hidden />
+            <Search className="h-5 w-5 text-muted" aria-hidden />
             <span className="sr-only">{t('common.search')}</span>
-            <input value={filters.query} onChange={(e) => onType(e.target.value)} onFocus={() => setSearchOpen(true)} onKeyDown={(e) => { if (e.key === 'Enter' && results[0]) { pick(results[0]); (e.target as HTMLInputElement).blur() } }} enterKeyHint="search" placeholder={t('map.title')} className="h-full min-w-0 flex-1 bg-transparent text-[15px] text-white outline-none placeholder:text-white/60" />
-            {filters.query && <button onClick={() => { set({ query: '' }); setSearchOpen(false) }} aria-label={t('common.clear')}><X className="h-4 w-4 text-white/70" /></button>}
+            <input value={filters.query} onChange={(e) => onType(e.target.value)} onFocus={() => setSearchOpen(true)} onKeyDown={(e) => { if (e.key === 'Enter' && results[0]) { pick(results[0]); (e.target as HTMLInputElement).blur() } }} enterKeyHint="search" placeholder={t('map.title')} className="h-full min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-muted" />
+            {filters.query && <button onClick={() => { set({ query: '' }); setSearchOpen(false) }} aria-label={t('common.clear')}><X className="h-4 w-4 text-muted" /></button>}
           </label>
           <Button variant="ghost" className="map-ctl relative h-12 w-12 rounded-2xl p-0" onClick={() => setFilterOpen(true)} aria-label={t('common.filters')}>
             <SlidersHorizontal className="h-5 w-5" />
@@ -150,7 +150,7 @@ export default function MapPage() {
           {QUICK.map((sp) => (
             <Chip key={sp} active={filters.sports.includes(sp)} onClick={() => toggleSport(sp)} className={chipCls(filters.sports.includes(sp))}><SportIcon sport={sp} className="h-4 w-4" />{t(`sport.${sp}` as never)}</Chip>
           ))}
-          <span className="mx-1 w-px shrink-0 bg-white/20" aria-hidden />
+          <span className="mx-1 w-px shrink-0 bg-ink/15" aria-hidden />
           <Chip active={filters.ownership === 'public'} onClick={() => set({ ownership: filters.ownership === 'public' ? 'all' : 'public' })} className={chipCls(filters.ownership === 'public')}>{t('common.public')}</Chip>
           <Chip active={filters.ownership === 'private'} onClick={() => set({ ownership: filters.ownership === 'private' ? 'all' : 'private' })} className={chipCls(filters.ownership === 'private')}>{t('common.private')}</Chip>
         </div>
@@ -190,7 +190,7 @@ export default function MapPage() {
         <Button variant="ghost" size="icon" className="map-ctl rounded-xl" onClick={locate} aria-label={t('map.myLocation')}>
           <Crosshair className={cn('h-5 w-5', loc.status === 'granted' && 'text-sky-400')} />
         </Button>
-        <Button variant="ghost" size="icon" className={cn('map-ctl rounded-xl', showEvents && '!text-[#e0b020]')} onClick={() => setShowEvents((v) => !v)} aria-pressed={showEvents} aria-label={t('map.showGames')}>
+        <Button variant="ghost" size="icon" className={cn('map-ctl rounded-xl', showEvents && '!bg-primary !text-primary-fg')} onClick={() => setShowEvents((v) => !v)} aria-pressed={showEvents} aria-label={t('map.showGames')}>
           <Swords className="h-5 w-5" />
         </Button>
         <Button variant="ghost" size="icon" className="map-ctl rounded-xl" onClick={() => setLegendOpen((v) => !v)} aria-expanded={legendOpen} aria-label={t('map.legend')}>

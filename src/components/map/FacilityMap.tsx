@@ -13,7 +13,7 @@ import { cn, fmtTime } from '@/lib/utils'
 
 const VectorBaseLayer = lazy(() => import('./VectorBaseLayer').then((m) => ({ default: m.VectorBaseLayer })))
 
-export const PUBLIC_FILL = '#2b2b2b'
+export const PUBLIC_FILL = '#ffffff'
 export const PRIVATE_FILL = '#c99a06'
 export const CLOSED_FILL = '#d0392b'
 
@@ -28,9 +28,9 @@ export function facilityIcon(f: Facility, selected = false) {
   if (iconCache.has(key)) return iconCache.get(key)!
   const size = selected ? 40 : 30
   const fill = closed ? CLOSED_FILL : priv ? PRIVATE_FILL : PUBLIC_FILL
-  const fg = priv && !closed ? '#141414' : '#ffffff'
+  const fg = closed ? '#ffffff' : '#141414'
   const radius = indoor ? Math.round(size * 0.28) + 'px' : '99px'
-  const ring = selected ? `0 0 0 3px #fff,0 0 0 5px ${PRIVATE_FILL}` : '0 0 0 2px #fff'
+  const ring = selected ? `0 0 0 3px #fff,0 0 0 5px ${PRIVATE_FILL}` : priv || closed ? '0 0 0 2px #fff' : '0 0 0 2px rgba(20,20,20,.12)'
   const badge = n ? `<span style="position:absolute;right:-7px;top:-7px;min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:#fff;color:#141414;font:800 10px/17px Figtree,sans-serif;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.35)">${n}</span>` : ''
   const html = `<div style="position:relative;width:${size}px;height:${size}px;border-radius:${radius};background:${fill};box-shadow:${ring},0 3px 8px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center">${sportSvg(sport, Math.round(size * 0.56), fg, 2.1)}${badge}</div>`
   const icon = L.divIcon({ html, className: 'ludi-marker', iconSize: [size, size], iconAnchor: [size / 2, size / 2] })
@@ -49,7 +49,7 @@ function clusterIcon(n: number) {
 }
 
 const gameIcon = L.divIcon({
-  html: '<div style="width:24px;height:24px;border-radius:8px;background:#141414;box-shadow:0 0 0 2px #fff,0 2px 6px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;color:#fff;font:800 12px/1 Figtree,sans-serif">+</div>',
+  html: '<div style="width:24px;height:24px;border-radius:8px;background:#c99a06;box-shadow:0 0 0 2px #fff,0 2px 6px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;color:#141414;font:800 12px/1 Figtree,sans-serif">+</div>',
   className: 'ludi-marker', iconSize: [24, 24], iconAnchor: [12, 12],
 })
 

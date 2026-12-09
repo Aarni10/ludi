@@ -21,14 +21,14 @@ export function DeviceFrame({ onDesktop }: { onDesktop: () => void }) {
   }, [])
   const src = `${window.location.pathname}?embed=1${window.location.hash || '#/'}`
   return (
-    <div className="flex min-h-screen items-center justify-center gap-16 overflow-hidden bg-[#111] px-10 text-white">
+    <div className="flex min-h-screen items-center justify-center gap-16 overflow-hidden bg-[#f6f5f1] px-10 text-[#141414]">
       <section className="hidden max-w-md lg:block">
         <div className="flex items-center gap-3"><LogoMark size={52} /><Wordmark size={48} /></div>
         <h1 className="mt-8 font-display text-[44px] font-bold leading-[1.05] tracking-tight">{t('app.frameTitle')}</h1>
-        <p className="mt-3 text-xl font-semibold text-white/60">{t('app.slogan')}</p>
-        <p className="mt-4 text-base leading-relaxed text-white/70">{t('app.frameBody')}</p>
-        <p className="mt-6 text-sm font-semibold text-white/85">{t('app.frameFeatures')}</p>
-        <button onClick={onDesktop} className="mt-10 inline-flex items-center gap-2 rounded-xl bg-white/10 px-4 py-2.5 text-sm font-semibold text-white/85 transition hover:bg-white/15">
+        <p className="mt-3 text-xl font-semibold text-[#6b6860]">{t('app.slogan')}</p>
+        <p className="mt-4 text-base leading-relaxed text-[#6b6860]">{t('app.frameBody')}</p>
+        <p className="mt-6 text-sm font-semibold text-[#141414]">{t('app.frameFeatures')}</p>
+        <button onClick={onDesktop} className="mt-10 inline-flex items-center gap-2 rounded-xl bg-[#c99a06] px-4 py-2.5 text-sm font-semibold text-[#141414] transition hover:bg-[#b88c05]">
           <Monitor className="h-4 w-4" /> {t('app.desktopView')}
         </button>
       </section>

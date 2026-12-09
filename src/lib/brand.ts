@@ -1,8 +1,8 @@
 import type { BrandSettings, BrandTheme } from '@/types'
 
 export const LIGHT: BrandTheme = {
-  primary: '#c99a06', primaryFg: '#141414', accent: '#141414', accentFg: '#ffffff',
-  bg: '#f6f5f1', surface: '#ffffff', text: '#141414', muted: '#6b6860', border: '#e7e4dc', button: '#141414', buttonFg: '#ffffff', link: '#8a6800',
+  primary: '#c99a06', primaryFg: '#141414', accent: '#c99a06', accentFg: '#141414',
+  bg: '#f6f5f1', surface: '#ffffff', text: '#141414', muted: '#6b6860', border: '#e7e4dc', button: '#c99a06', buttonFg: '#141414', link: '#8a6800',
 }
 export const DARK: BrandTheme = {
   primary: '#e0b020', primaryFg: '#141414', accent: '#f2f2f2', accentFg: '#111111',
