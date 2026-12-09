@@ -1,12 +1,9 @@
 # LUDI – Implementation plan
 
-Starting point (2026-12-09): empty folder – no existing code, no Sportly references to migrate, no backend configured.
-Decision: build a React + TypeScript web app (mobile-first, responsive) that runs fully in a labelled local demo mode,
-with a Supabase schema ready for production.
+Started 2026-12-09 from an empty folder. Mobile-first React + TypeScript web app that runs in a labelled local demo mode, with a Supabase schema ready for production.
 
 ## Phase 0 – Inspection ✅
-* Environment: Node 22, npm 10, Git 2.43. No repository content. No Supabase credentials.
-* Acceptance: findings recorded in `PROJECT_STATUS.md`.
+No existing code, no backend credentials.
 
 ## Phase 1 – Foundation ✅
 Tasks: Vite + React + TS (strict) + Tailwind v4; design system (`src/components/ui`); LUDI brand (logo mark, palette, Space Grotesk + Inter);

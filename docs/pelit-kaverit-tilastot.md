@@ -1,13 +1,13 @@
 # Pelit, kaverit, viestit ja statistiikka
 
-_Päivitetty 9.12.2026. Toteutettu olemassa olevaan LUDI-sovellukseen: arkkitehtuuri (React + Zustand + Supabase-skeema) säilyi ennallaan._
+_Päivitetty 9.12.2026._
 
-## Mitä tehtiin
+## Toiminnot
 
 | Osa | Mitä toimii nyt | Missä |
 | --- | --- | --- |
 | **Paikan Pelit-osio** | Liikuntapaikan sivulla omat välilehdet julkisille ja yksityisille peleille. Pelikortissa laji, aika, kenttä, järjestäjä, osallistujien kuvat, määrä ja vapaat paikat, hinta pelaajaa kohden, taso ja tila (avoin, täynnä, käynnissä, päättynyt, peruttu, poistettu). | `components/games/VenueGames.tsx`, `GameCard.tsx` |
-| **Pelin sivu** | Toiminnot: liity (maksullisessa pelissä hinnat ja ehdot ensin), poistu (palautus ehtojen mukaan), jonotuslista, profiilit, viesti järjestäjälle, kutsu kavereita, jaa, lisää kalenteriin (.ics) ja pelin chat. Järjestäjän työkalut: liittymispyynnöt, kutsulinkki, merkitse pelatuksi (kuka oikeasti pelasi) ja peru. | `pages/GameDetailPage.tsx` |
+| **Pelin sivu** | Toiminnot: liity (maksullisessa pelissä hinnat ja ehdot ensin), poistu (palautus ehtojen mukaan), jonotuslista, profiilit, viesti järjestäjälle, kutsu kavereita, jaa, lisää kalenteriin (.ics) ja pelin chat. Järjestäjän työkalut: liittymispyynnöt, kutsulinkki, merkitse pelatuksi (kuka pelasi) ja peru. | `pages/GameDetailPage.tsx` |
 | **Yksityiset pelit** | Eivät näy listoissa, kartalla, haussa eivätkä ulkopuolisille. Peliin pääsee kutsulla, järjestäjän kytkemällä kutsulinkillä tai järjestäjän hyväksymällä pyynnöllä. Ulkopuolinen näkee vain lukitun näkymän. | `lib/games.ts` (`canSeeGame`, `joinBlocker`) |
 | **Luo peli (10 vaihetta)** | Vaiheet: paikka ja kenttä, aika, näkyvyys, laji, otsikko, pelaajamäärä, taso, maksu, kutsut ja vahvistus. LUDI-kumppanipaikoissa kenttä varataan samalla (varaus ja peli on linkitetty), eikä samaa kenttää voi varata päällekkäin. Muissa paikoissa peli näyttää "varaa paikan omasta järjestelmästä", eikä LUDI koskaan väitä varausta vahvistetuksi. | `pages/CreateGamePage.tsx`, `lib/games.ts` (`courtConflict`) |
 | **Yrityksen pelit** | Yrityksen hallintapaneelissa on Pelit-välilehti: tulevat ja menneet pelit omissa paikoissa, määrät ja yrityksen omat pelit. Yritys voi piilottaa tai poistaa julkisen pelin (syy kirjataan). Yksityisiä pelejä ja keskusteluja yritys ei voi muuttaa. | `pages/business/BusinessGames.tsx` |
@@ -66,23 +66,3 @@ Tiedosto `supabase/migrations/20261209100000_social_games_stats.sql` sisältää
 | Tietokannan RLS ja palvelinfunktiot | `supabase/tests/social_games.test.sql` | 56/56 läpi |
 
 Ajo: `npm test`, `npm run test:e2e`, `bash supabase/tests/run-local.sh`, `npm run lint` ja `npm run typecheck`.
-
-## Tiedostot
-
-**Uudet:**
-
-* `src/lib/games.ts`, `src/lib/social.ts`
-* `src/components/games/VenueGames.tsx`
-* `src/components/social/*`, `src/components/stats/Charts.tsx`
-* `src/pages/social/*` (Kaverit, Viestit, Profiili, Statistiikka), `src/pages/business/BusinessGames.tsx`
-* `src/i18n/social.ts` (fi/sv/en)
-* `supabase/migrations/20261209100000_social_games_stats.sql`, `supabase/tests/*`
-* `e2e/social.spec.ts`, yksikkötestit
-
-**Muutetut:**
-
-* `useStore.ts` (monikäyttäjädemo, säännöt) ja tyypit
-* demodata (pelihistoria, kaverisuhteet ja kutsut)
-* `CreateGamePage`, `GameDetailPage`, `GamesPage`, `VenueDetailPage`, `ProfilePage`, `SettingsPage`, `LoginPage`, `BusinessPage` ja `AppShell`
-* `lib/stats.ts`
-* `Sheet` (saavutettava nimi ruudunlukijoille)

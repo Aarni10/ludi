@@ -2,13 +2,9 @@
 
 **Kaikki urheilu samassa apissa. · All sports in one app. · All sport i en och samma app.**
 
-LUDI is a sports discovery, booking and community platform. Launch area: Pirkanmaa, Finland.
-The map is the centre of discovery, the booking marketplace is the core business, and coaches,
-clubs, games and social features complete the ecosystem.
+LUDI helps you find sports venues, book courts, join games and find coaches. Launch area: Pirkanmaa, Finland.
 
-> **Status:** working web application in **local demo mode** (no backend connected).
-> See [`PROJECT_STATUS.md`](PROJECT_STATUS.md) for what is done and what is missing, and
-> [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md) for the phased plan.
+Status: runs in local demo mode, no backend connected. [`PROJECT_STATUS.md`](PROJECT_STATUS.md) lists what works and what's missing. [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md) has the phases.
 
 ## Puhelinsovellus (asennettava)
 
@@ -108,17 +104,14 @@ docs/              pelit-kaverit-tilastot.md – games, friends, messages & stat
 e2e/               Playwright tests
 ```
 
-## Data honesty rules
+## Data rules
 
-* **Real facilities** (47, Pirkanmaa) come from **LIPAS**, Finland's national sports facility register
-  (University of Jyväskylä, `api.lipas.fi`), retrieved 2026-12-09: name, owner category, address, coordinates, website and phone.
-  Opening hours, prices, Epassi acceptance, accessibility and reviews are **not** invented – they show *Awaiting verification*.
-* **Demo content** (15 users, 5 businesses, 5 coaches, 3 clubs, games, events) is fictional and labelled *Demo* everywhere.
-  Demo businesses have no street address.
-* **Availability** is shown only for demo partners and labelled *Simulated demo availability*.
-* **External bookings** open the operator's own site in the in-app browser and are labelled *External – not confirmed by LUDI*.
-* **Payments** are simulated. No card details are collected. The base price, service fee, discount and total are always shown first.
-* **Weather** is live from Open-Meteo (no key). If it fails, LUDI says "Weather unavailable" – never sample data.
+* **Real facilities:** 47 in Pirkanmaa from LIPAS (`api.lipas.fi`), fetched 2026-12-09. Name, owner category, address, coordinates, website, phone. Hours, prices, Epassi, accessibility and reviews show *Awaiting verification*.
+* **Demo content:** 15 users, 5 businesses, 5 coaches, 3 clubs, games and events. All fictional, all labelled *Demo*. Demo businesses have no street address.
+* **Availability:** demo partners only, labelled *Simulated demo availability*.
+* **External bookings:** open the operator's site in the in-app browser, labelled *External – not confirmed by LUDI*.
+* **Payments:** simulated. No card details collected. Price breakdown comes before confirmation.
+* **Weather:** live from Open-Meteo. On failure the app shows "Weather unavailable".
 
 ## Supabase
 
