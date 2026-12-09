@@ -13,11 +13,10 @@ export type FacilityType =
 
 export type Ownership = 'public' | 'private'
 
-/** How trustworthy a given piece of information is. Always shown next to the data. */
 export type DataLabel = 'verified' | 'awaiting' | 'external' | 'simulated'
 
 export interface DayHours { open: string; close: string }
-/** 0 = Monday ... 6 = Sunday. `null` for a day means closed. */
+
 export type WeeklyHours = (DayHours | null)[]
 
 export interface Facility {
@@ -26,7 +25,7 @@ export interface Facility {
   type: FacilityType
   sports: SportId[]
   ownership: Ownership
-  /** Owner category as recorded in the source registry (e.g. "city", "company-ltd"). */
+
   ownerCategory: string
   address: string | null
   postalCode: string | null
@@ -36,17 +35,17 @@ export interface Facility {
   website: string | null
   phone: string | null
   indoor: boolean
-  /** True for fictional LUDI demo businesses. Real facilities are always false. */
+
   isDemo: boolean
   source: { name: string; url: string; retrieved: string; recordId?: string }
-  /** `null` = not verified. Never fill without an official source. */
+
   openingHours: WeeklyHours | null
-  /** `null` = unknown / not verified. */
+
   epassi: boolean | null
-  /** Free-text price, `null` = not verified. */
+
   priceNote: string | null
   accessibility: string | null
-  /** external = book on operator's own system; ludi = bookable in LUDI (demo businesses only). */
+
   booking: 'external' | 'ludi' | 'none'
   businessId?: string
   photos?: string[]
@@ -58,8 +57,8 @@ export interface Service {
   sport: SportId
   name: string
   kind: 'court' | 'gym_session' | 'hall' | 'group_training' | 'coaching' | 'activity'
-  pricePerHour: number // EUR, demo price
-  durations: number[] // minutes
+  pricePerHour: number
+  durations: number[]
   capacity: number
   indoor: boolean
   conditions: string
@@ -71,11 +70,11 @@ export interface Slot {
   facilityId: string
   coachId?: string
   sport: SportId
-  start: string // ISO
+  start: string
   durationMin: number
   price: number
   capacity: number
-  label: DataLabel // always 'simulated' in demo
+  label: DataLabel
 }
 
 export type BookingStatus = 'confirmed' | 'cancelled' | 'external_pending' | 'completed'
@@ -104,7 +103,7 @@ export interface Payment {
   id: string
   userId: string
   kind: 'booking' | 'coaching' | 'game_fee' | 'refund' | 'event_fee'
-  amount: number // positive charge, negative refund
+  amount: number
   description: string
   createdAt: string
   simulated: true
@@ -115,18 +114,18 @@ export type Role = 'participant' | 'host' | 'coach' | 'club' | 'business' | 'dev
 
 export interface DemoUser {
   id: string
-  /** Real name. Shown to others only when `showRealName` is on. */
+
   name: string
-  /** Public handle without the @ sign. */
+
   username: string
   avatarColor: string
-  /** Profile picture (data URL) – only for the user's own uploaded picture in demo mode. */
+
   photo?: string
   city: string
   sports: SportId[]
-  skill: Partial<Record<SportId, number>> // 1-5
+  skill: Partial<Record<SportId, number>>
   bio?: string
-  /** Public profile: visible to everyone. Private: only friends see details. */
+
   isPublic: boolean
   showRealName: boolean
   showActivity: boolean
@@ -141,13 +140,13 @@ export type Intensity = 'relaxed' | 'moderate' | 'high'
 export interface Team { id: string; name: string; color: string; playerIds: string[]; locked: boolean; positions?: Record<string, string> }
 
 export type GameStatus = 'open' | 'cancelled' | 'completed' | 'removed'
-/** Status shown to users, derived from the stored status, time and capacity. */
+
 export type GameDisplayStatus = 'open' | 'full' | 'in_progress' | 'ended' | 'cancelled' | 'removed'
 
 export interface Game {
   id: string
   hostId: string
-  /** Set when a business organises the game itself. */
+
   organizer?: { kind: 'business'; id: string }
   sport: SportId
   title: string
@@ -167,25 +166,25 @@ export interface Game {
   paymentMethod: 'free' | 'in_app' | 'on_site'
   participants: string[]
   waitlist: string[]
-  /** Private games: users who asked the host to let them in. */
+
   joinRequests: string[]
   teams: Team[]
   recurringWeekly: boolean
   status: GameStatus
-  /** Court / space at the venue, e.g. "Padel court 2". */
+
   courtName?: string
   serviceId?: string
-  /** confirmed = court booked through LUDI; external = must be booked in the operator's own system; none = no booking needed. */
+
   bookingStatus: 'confirmed' | 'external' | 'none'
   bookingId?: string
-  /** Private games: joining through a link is allowed when enabled by the host. */
+
   inviteLinkEnabled?: boolean
   inviteToken?: string
-  /** Hidden from the venue's public game list by the venue. */
+
   hiddenByVenue?: boolean
   removedReason?: string
   completedAt?: string
-  /** Confirmed attendance recorded by the host; defaults to participants. */
+
   attendedIds?: string[]
   isSuggestion?: boolean
   isDemo: boolean
@@ -203,13 +202,13 @@ export interface GameInvite {
 
 export interface ChatMessage {
   id: string; threadId: string; userId: string; text: string; at: string
-  /** game_invite messages carry a game the recipient can open directly. */
+
   kind?: 'text' | 'game_invite'
   gameId?: string
 }
 export interface ChatThread {
   id: string; kind: 'direct' | 'group' | 'game' | 'squad'; title: string; memberIds: string[]
-  /** Last time each member read the thread (ISO). Messages after it are unread for that member. */
+
   lastRead?: Record<string, string>
 }
 
@@ -288,12 +287,12 @@ export type NotificationKind =
   | 'message' | 'squad_invite' | 'application' | 'favourite_venue' | 'game_update'
 export interface AppNotification {
   id: string
-  /** Recipient. */
+
   userId: string
   kind: NotificationKind; title: string; body: string; at: string; read: boolean; link?: string
-  /** The user who caused the notification (shown with avatar, name resolved with privacy rules at render time). */
+
   actorId?: string
-  /** Lets the notification centre offer Accept / Decline directly. */
+
   ref?: { kind: 'friend_request' | 'game_invite' | 'join_request'; id: string }
 }
 

@@ -1,6 +1,5 @@
 export interface LatLng { lat: number; lng: number }
 
-/** Great-circle distance in kilometres. */
 export function distanceKm(a: LatLng, b: LatLng): number {
   const R = 6371
   const dLat = ((b.lat - a.lat) * Math.PI) / 180
@@ -11,7 +10,6 @@ export function distanceKm(a: LatLng, b: LatLng): number {
   return 2 * R * Math.asin(Math.sqrt(h))
 }
 
-/** Tampere city centre (Keskustori) – default map centre when location is not shared. */
 export const TAMPERE: LatLng = { lat: 61.4978, lng: 23.761 }
 
 export const directionsUrl = (to: LatLng) =>

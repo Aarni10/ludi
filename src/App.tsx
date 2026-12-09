@@ -62,7 +62,7 @@ export default function App() {
   const wide = useWide()
   const [view, setView] = useState(() => { try { return localStorage.getItem('ludi-view') ?? 'phone' } catch { return 'phone' } })
   if (STANDALONE && !EMBEDDED && wide && view === 'phone') {
-    return <DeviceFrame onDesktop={() => { try { localStorage.setItem('ludi-view', 'desktop') } catch { /* ignore */ } setView('desktop') }} />
+    return <DeviceFrame onDesktop={() => { try { localStorage.setItem('ludi-view', 'desktop') } catch {  } setView('desktop') }} />
   }
   return (
     <Router>

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Lightbulb, Plus } from 'lucide-react'
-import { PageHeader, Tabs, Chip, Empty, SectionTitle, Card, Badge, Button } from '@/components/ui'
+import { Plus } from 'lucide-react'
+import { PageHeader, Tabs, Chip, Empty, SectionTitle, Card, Button } from '@/components/ui'
 import { GameCard } from '@/components/games/GameCard'
 import { useI18n } from '@/hooks'
 import { useStore, useMe, useViewer } from '@/store/useStore'
@@ -40,7 +40,7 @@ export default function GamesPage() {
 
   return (
     <div>
-      <PageHeader title={t('games.title')} subtitle={t('games.subtitle')} action={<Link to="/games/new" className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-fg"><Plus className="h-4 w-4" />{t('games.create')}</Link>} />
+      <PageHeader title={t('games.title')} action={<Link to="/games/new" className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-fg"><Plus className="h-4 w-4" />{t('games.create')}</Link>} />
       <Tabs value={tab} onChange={setTab} items={[{ value: 'discover', label: t('games.discover') }, { value: 'mine', label: t('games.mine') }]} className="w-fit" />
       <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 scrollbar-none">
         <Chip active={!sport} onClick={() => setSport('')}>{t('common.all')}</Chip>
@@ -63,15 +63,13 @@ export default function GamesPage() {
       {tab === 'discover' && suggestions.length > 0 && (
         <>
           <SectionTitle>{t('games.suggestions')}</SectionTitle>
-          <p className="-mt-1 mb-3 text-xs text-muted">{t('games.suggestionsSub')}</p>
           <div className="grid gap-3 md:grid-cols-2">
             {suggestions.map((g) => {
               const f = getFacility(g.facilityId)
               return (
                 <Card key={g.id} className="border-dashed p-4">
-                  <Badge tone="amber"><Lightbulb className="h-3 w-3" />{t('label.suggested')}</Badge>
-                  <p className="mt-2 font-semibold">{t(`sport.${g.sport}` as never)} · {f?.name}</p>
-                  <p className="text-xs text-muted">{fmtDate(g.start, lang)} {fmtTime(g.start, lang)} · {g.minPlayers}–{g.maxPlayers}</p>
+                  <p className="font-semibold">{t(`sport.${g.sport}` as never)} · {f?.name}</p>
+                  <p className="text-xs text-muted">{fmtDate(g.start, lang)} {fmtTime(g.start, lang)} · {g.minPlayers}-{g.maxPlayers}</p>
                   <Button size="sm" variant="outline" className="mt-3" onClick={() => nav(`/games/new?sport=${g.sport}&venue=${g.facilityId}&start=${encodeURIComponent(g.start)}`)}>{t('games.hostThis')}</Button>
                 </Card>
               )

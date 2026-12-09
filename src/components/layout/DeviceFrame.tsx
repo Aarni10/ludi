@@ -4,10 +4,6 @@ import { LogoMark } from './Logo'
 import { useI18n } from '@/hooks'
 import { useStore } from '@/store/useStore'
 
-/**
- * Desktop presentation for the standalone build: the real app runs inside a phone-sized
- * iframe (same file, ?embed=1), so it gets a genuine mobile viewport and layout.
- */
 export function DeviceFrame({ onDesktop }: { onDesktop: () => void }) {
   const { t } = useI18n()
   const brand = useStore((s) => s.brand)
@@ -17,7 +13,7 @@ export function DeviceFrame({ onDesktop }: { onDesktop: () => void }) {
     const fit = () => setScale(Math.min(1, (window.innerHeight - 40) / 884))
     fit()
     window.addEventListener('resize', fit)
-    // The app inside the frame writes to the same localStorage: follow its theme/brand changes.
+
     const sync = (e: StorageEvent) => { if (e.key === 'ludi-demo-v1') void useStore.persist.rehydrate() }
     window.addEventListener('storage', sync)
     const tick = setInterval(() => setNow(new Date()), 15_000)
@@ -41,7 +37,7 @@ export function DeviceFrame({ onDesktop }: { onDesktop: () => void }) {
         <div className="relative origin-top-left rounded-[62px] bg-[#1c1c1f] p-3 shadow-[0_40px_120px_-30px_rgba(255,208,0,0.35),0_30px_80px_-20px_rgba(0,0,0,0.9),inset_0_0_0_2px_rgba(255,255,255,0.08)]"
           style={{ width: 414, height: 884, transform: `scale(${scale})` }}>
           <div className="flex h-full w-full flex-col overflow-hidden rounded-[50px] bg-surface">
-            {/* Simulated iOS-style status bar with the dynamic island */}
+
             <div className="relative flex h-[50px] shrink-0 items-center justify-between px-8 pt-1 text-ink" aria-hidden>
               <span className="w-16 text-[15px] font-semibold tabular-nums">{now.toLocaleTimeString('fi-FI', { hour: '2-digit', minute: '2-digit' })}</span>
               <span className="absolute left-1/2 top-[11px] h-[30px] w-[112px] -translate-x-1/2 rounded-full bg-black" />

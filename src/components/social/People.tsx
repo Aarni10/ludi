@@ -5,7 +5,6 @@ import { displayName } from '@/lib/social'
 import { cn } from '@/lib/utils'
 import type { DemoUser } from '@/types'
 
-/** Profile picture (own uploaded photo) or coloured initials. */
 export function UserAvatar({ user, size = 36, className }: { user: DemoUser | undefined; size?: number; className?: string }) {
   const viewer = useMe()
   if (user?.photo) {
@@ -24,7 +23,6 @@ export function UserName({ user, className }: { user: DemoUser | undefined; clas
   return <span className={className}>{displayName(user, viewer)}</span>
 }
 
-/** Overlapping avatars of the first `max` users, then "+n". */
 export function AvatarStack({ ids, max = 5, size = 26, link }: { ids: string[]; max?: number; size?: number; link?: boolean }) {
   const users = useStore((s) => s.users)
   const shown = ids.slice(0, max)
@@ -44,7 +42,6 @@ export function AvatarStack({ ids, max = 5, size = 26, link }: { ids: string[]; 
   )
 }
 
-/** "5 min ago" style relative time. */
 export function relTime(iso: string, lang: string, now = Date.now()) {
   const rtf = new Intl.RelativeTimeFormat(lang === 'en' ? 'en' : lang === 'sv' ? 'sv' : 'fi', { numeric: 'auto' })
   const diff = (new Date(iso).getTime() - now) / 1000

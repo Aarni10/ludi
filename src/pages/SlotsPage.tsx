@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Info, SlidersHorizontal } from 'lucide-react'
 import { PageHeader, Chip, Select, Field, Empty, Card, Button } from '@/components/ui'
-import { DataLabel } from '@/components/facility/DataLabel'
 import { BookingSheet } from '@/components/booking/BookingSheet'
 import { useI18n, useLocation } from '@/hooks'
 import { useStore } from '@/store/useStore'
@@ -61,9 +60,9 @@ export default function SlotsPage() {
 
   return (
     <div>
-      <PageHeader title={t('slots.title')} subtitle={t('slots.subtitle')} />
+      <PageHeader title={t('slots.title')} />
       <div className="mb-4 flex gap-2 rounded-xl bg-blue-500/10 p-3 text-xs text-blue-900 dark:text-blue-200">
-        <Info className="h-4 w-4 shrink-0" /><p>{t('slots.realNote')} <Link to="/venues" className="font-semibold underline">{t('nav.venues')} →</Link></p>
+        <Info className="h-4 w-4 shrink-0" /><p>{t('slots.realNote')} <Link to="/venues" className="font-semibold underline">{t('nav.venues')}</Link></p>
       </div>
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 scrollbar-none">
         <Chip active={!day} onClick={() => setDay(null)}>{t('common.all')}</Chip>
@@ -89,7 +88,6 @@ export default function SlotsPage() {
 
       <div className="mt-4 flex items-center justify-between">
         <p className="text-xs font-semibold text-muted">{filtered.length}</p>
-        <DataLabel label="simulated" />
       </div>
       <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {filtered.slice(0, 60).map((sl) => {

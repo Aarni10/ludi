@@ -28,5 +28,4 @@ export const SPORTS: SportMeta[] = [
 
 export const sportMeta = (id: SportId) => SPORTS.find((s) => s.id === id) ?? SPORTS[0]
 
-/** Sports for which LUDI may auto-suggest games (clearly labelled as suggestions). */
 export const SUGGESTABLE_SPORTS: SportId[] = ['football', 'ice_hockey', 'basketball', 'floorball']

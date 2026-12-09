@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation as useRoute, useNavigate } from 'react-route
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   Bell, Building2, CalendarClock, Code2, Dumbbell, FileText, LogIn, LogOut, Map as MapIcon, MapPin, MessageCircle,
-  Settings, Shield, Trophy, User, Users, Swords, BriefcaseBusiness, FlaskConical, Smartphone, BarChart3, UserRound, Repeat2,
+  Settings, Shield, Trophy, User, Users, Swords, BriefcaseBusiness, Smartphone, BarChart3, UserRound, Repeat2,
 } from 'lucide-react'
 import { STANDALONE, EMBEDDED } from '@/lib/env'
 import { Logo } from './Logo'
@@ -96,10 +96,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-full flex-col md:flex-row">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-[3000] focus:m-2 focus:rounded-lg focus:bg-surface focus:p-2">Skip to content</a>
-      {/* Desktop sidebar */}
+
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-line bg-surface p-4 md:flex">
         <Link to="/" aria-label="LUDI home"><Logo size={34} /></Link>
-        <p className="mt-1 text-xs text-muted">{t('app.slogan')}</p>
         <nav className="mt-6 flex flex-col gap-1" aria-label="Primary">
           {NAV.map(({ to, key, Icon }) => (
             <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => cn('flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition', isActive ? 'bg-btn text-btn-fg' : 'text-muted hover:bg-ink/5 hover:text-ink')}>
@@ -116,21 +115,13 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Smartphone className="h-4 w-4" /> {t('app.phoneView')}
           </button>
         )}
-        <div className={cn(!(STANDALONE && !EMBEDDED) && 'mt-auto', 'rounded-xl bg-purple-500/10 p-3 text-[11px] leading-snug text-purple-800 dark:text-purple-200')}>
-          <FlaskConical className="mb-1 h-4 w-4" />
-          {backendMode === 'local-demo' ? t('banner.localDemo') : t('banner.supabase')}
-        </div>
+        <p className={cn(!(STANDALONE && !EMBEDDED) && 'mt-auto', 'px-3 text-[11px] text-muted')}>{backendMode === 'local-demo' ? t('banner.localDemo') : t('banner.supabase')}</p>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Top bar */}
+
         <header className={cn('glass sticky top-0 z-[900] flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center gap-2 border-b border-line/60 px-4 pt-[env(safe-area-inset-top)]', isMap && 'md:border-b-0 md:bg-transparent md:backdrop-blur-none md:pointer-events-none')}>
           <Link to="/" className="md:hidden" aria-label="LUDI home"><Logo size={28} /></Link>
-          {backendMode === 'local-demo' && (
-            <span className="ml-1 hidden items-center gap-1 rounded-full bg-purple-500/12 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-purple-700 dark:text-purple-300 sm:inline-flex md:hidden">
-              <FlaskConical className="h-3 w-3" /> Demo
-            </span>
-          )}
           {devMode && <Link to="/dev" className="ml-1 inline-flex items-center gap-1 rounded-full bg-amber-400/25 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-800 dark:text-amber-300 md:pointer-events-auto"><Shield className="h-3 w-3" /> Dev</Link>}
           <div className="ml-auto flex items-center gap-1 md:pointer-events-auto md:rounded-2xl md:bg-surface/90 md:p-1 md:shadow-sm md:backdrop-blur">
             {session && (
@@ -161,7 +152,6 @@ export function AppShell({ children }: { children: ReactNode }) {
         </main>
       </div>
 
-      {/* Mobile floating tab bar */}
       <nav className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+10px)] z-[950] md:hidden" aria-label="Primary">
         <div className="glass-strong grid grid-cols-5 gap-1 rounded-[28px] border border-line/70 p-1.5 shadow-[0_16px_40px_-14px_rgba(0,0,0,0.45)]">
           {NAV.map(({ to, key, Icon }) => (

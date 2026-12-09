@@ -1,9 +1,3 @@
-/**
- * Player statistics. Everything is computed from real LUDI game records – no stored or invented numbers.
- * A game counts as PLAYED for a user when it has ended, was not cancelled or removed, and the user
- * attended (the host's attendance list, or the participant list when no attendance was recorded).
- * Invitations, waiting lists and cancelled games never count.
- */
 import type { Game, SportId } from '@/types'
 import { gameEnd } from './games'
 
@@ -15,7 +9,6 @@ export const attendees = (g: Game) => g.attendedIds ?? g.participants
 export const tookPlace = (g: Game, now = new Date()) =>
   g.status !== 'cancelled' && g.status !== 'removed' && !g.isSuggestion && (g.status === 'completed' || gameEnd(g) <= now)
 
-/** Games the user actually played, oldest first. */
 export const playedGames = (userId: string, games: Game[], now = new Date()) =>
   games.filter((g) => tookPlace(g, now) && attendees(g).includes(userId)).sort((a, b) => a.start.localeCompare(b.start))
 
@@ -49,7 +42,7 @@ export interface PlayerStats {
   byVenue: VenueStat[]
   monthly: MonthStat[]
   achievements: Achievement[]
-  /** True when any counted game is fictional demo content – the UI labels the numbers. */
+
   includesDemo: boolean
 }
 
@@ -86,7 +79,6 @@ export function computeStats(userId: string, games: Game[], range: StatsRange = 
   const bySport = [...sports.values()].map((x) => ({ ...x, share: list.length ? x.games / list.length : 0 }))
     .sort((a, b) => b.games - a.games || b.minutes - a.minutes)
 
-  // Last 12 calendar months, oldest first (always 12 bars so months without games are visible).
   const monthly: MonthStat[] = []
   for (let i = 11; i >= 0; i--) monthly.push({ month: monthKey(new Date(now.getFullYear(), now.getMonth() - i, 1)), games: 0, minutes: 0 })
   for (const g of all) {
@@ -111,7 +103,6 @@ export function computeStats(userId: string, games: Game[], range: StatsRange = 
   }
 }
 
-/** Achievements unlock automatically from played games; the unlock date is the game that reached the goal. */
 export function achievements(userId: string, played: Game[]): Achievement[] {
   const sorted = [...played].sort((a, b) => a.start.localeCompare(b.start))
   const nth = (n: number) => sorted[n - 1]?.start ?? null

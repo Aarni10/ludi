@@ -31,7 +31,7 @@ describe('map readability', () => {
     expect(label.paint['text-color']).toBe('rgb(66, 66, 66)')
     expect((out.layers[1] as { paint: Record<string, unknown> }).paint['fill-color']).toBe('#9fd98a')
     expect(out.layers[2]).toBe(style.layers[2])
-    // dark maps keep their colours
+
     const dark = enhanceStyle(style, true)
     expect((dark.layers[0] as { paint: Record<string, unknown> }).paint['text-color']).toBe('#666')
     expect((dark.layers[1] as { paint: Record<string, unknown> }).paint['fill-color']).toBe('#eee')

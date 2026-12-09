@@ -5,13 +5,6 @@ import { useBrowser, useI18n, toast } from '@/hooks'
 import { domainOf } from '@/lib/utils'
 import { Button } from '@/components/ui'
 
-/**
- * Integrated browser. Uses an iframe where the target site allows embedding. Sites that
- * block embedding (X-Frame-Options / CSP frame-ancestors) are never bypassed – the user is
- * told to open them externally. The iframe is sandboxed and receives no LUDI tokens.
- * Architecture note: on native mobile this component is replaced by a WebView wrapper
- * exposing the same open/close API (see useBrowser).
- */
 export function InAppBrowser() {
   const { url, title, history, index, close, go } = useBrowser()
   const { t } = useI18n()
@@ -34,7 +27,7 @@ export function InAppBrowser() {
   const secure = url?.startsWith('https://')
   const share = async () => {
     if (!url) return
-    if (navigator.share) { try { await navigator.share({ url, title }) } catch { /* cancelled */ } }
+    if (navigator.share) { try { await navigator.share({ url, title }) } catch {  } }
     else { await navigator.clipboard?.writeText(url); toast(t('common.copied')) }
   }
 

@@ -11,11 +11,6 @@ import { freeSpots, isListedPublicly } from '@/lib/games'
 import { cn, fmtDate, fmtTime } from '@/lib/utils'
 import type { TKey } from '@/i18n'
 
-/**
- * Invite one or more friends to play: to an existing game (public or private) or to a new game.
- * All rules (friends only, no blocked users, no duplicates, never more invites than free spots)
- * are enforced in the store action, the list here only pre-filters.
- */
 export function InviteToPlaySheet({ open, onClose, recipients = [], gameId }: { open: boolean; onClose: () => void; recipients?: string[]; gameId?: string }) {
   const { t, lang } = useI18n()
   const nav = useNavigate()

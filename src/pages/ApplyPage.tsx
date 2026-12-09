@@ -69,8 +69,7 @@ function ApplyForm({ kind }: { kind: ApplicationKind }) {
     for (const f of Array.from(list)) {
       if (f.size > MAX_FILE) { toast(`${f.name}: > 10 MB`); continue }
       if (k === 'cv' && f.type !== 'application/pdf') { toast(`${f.name}: PDF`); continue }
-      // Only metadata is kept in demo mode. In production the file goes to a PRIVATE Supabase
-      // Storage bucket and is only readable by the applicant and reviewers (signed URLs).
+
       add.push({ name: f.name, size: f.size, kind: k, storage: 'private' })
     }
     setDocs((d) => [...d, ...add])
@@ -147,7 +146,7 @@ export default function ApplyPage() {
           </Link>
         ))}
       </div>
-      <p className="mt-4 text-sm"><Link to="/profile/applications" className="text-link">{t('profile.applications')} →</Link></p>
+      <p className="mt-4 text-sm"><Link to="/profile/applications" className="text-link">{t('profile.applications')}</Link></p>
     </div>
   )
 }

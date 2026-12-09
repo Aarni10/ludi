@@ -14,7 +14,7 @@ describe('pricing', () => {
   it('discount never exceeds base', () => {
     expect(priceBreakdown(10, DEFAULT_PLATFORM, 50).discount).toBe(10)
   })
-  it('never increases the business price – payout is base minus commission', () => {
+  it('never increases the business price. Payout is base minus commission', () => {
     expect(businessPayout(100, DEFAULT_PLATFORM)).toBe(92)
   })
   it('prices by duration', () => {

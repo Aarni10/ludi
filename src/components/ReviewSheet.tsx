@@ -5,7 +5,6 @@ import { useI18n, toast } from '@/hooks'
 import { useStore } from '@/store/useStore'
 import type { Review } from '@/types'
 
-/** Reviews are only offered after a completed interaction (booking/game) – callers must enforce. */
 export function ReviewSheet({ open, onClose, target, bookingId }: { open: boolean; onClose: () => void; target: Review['target']; bookingId?: string }) {
   const { t } = useI18n()
   const add = useStore((s) => s.addReview)

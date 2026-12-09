@@ -1,17 +1,12 @@
 import type { Service, Slot } from '@/types'
 import { priceForDuration } from './pricing'
 
-/** Tiny deterministic PRNG so simulated availability is stable between renders. */
 function hash(str: string): number {
   let h = 2166136261
   for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) }
   return h >>> 0
 }
 
-/**
- * SIMULATED availability for fictional demo businesses and demo coaches only.
- * Every slot carries label 'simulated'. Never used for real facilities.
- */
 export function simulatedSlots(services: Service[], from: Date, days: number, taken: Set<string> = new Set()): Slot[] {
   const out: Slot[] = []
   const now = Date.now()
@@ -23,7 +18,7 @@ export function simulatedSlots(services: Service[], from: Date, days: number, ta
     for (const s of services) {
       for (let h = 8; h <= 21; h++) {
         const key = `${s.id}|${dayKey}|${h}`
-        if (hash(key) % 100 > 38) continue // ~38 % of hours are free
+        if (hash(key) % 100 > 38) continue
         const start = new Date(date)
         start.setHours(h, 0, 0, 0)
         if (start.getTime() < now) continue

@@ -17,16 +17,16 @@ test('opening animation shows slogan and can be skipped', async ({ page }) => {
   await expect(page.getByText('Mitä tänään tapahtuu?')).toBeVisible()
 })
 
-test('discover a real facility and see verification labels', async ({ page }) => {
+test('discover a real facility', async ({ page }) => {
   await skipSplash(page)
   await page.goto('/venues')
   await page.getByPlaceholder('Hae').fill('Hervannan uimahalli')
   await page.getByRole('link', { name: 'Hervannan uimahalli' }).click()
   await expect(page.getByRole('heading', { name: 'Hervannan uimahalli' })).toBeVisible()
   await expect(page.getByText('Torisevanraitti 7, 33720 Tampere')).toBeVisible()
-  await expect(page.getByText('Odottaa vahvistusta').first()).toBeVisible()
+  await expect(page.getByText('Aukioloajat ja hinnat löytyvät ylläpitäjän sivuilta.')).toBeVisible()
   await expect(page.getByText(/LIPAS/).first()).toBeVisible()
-  // Real facility must not offer an in-app LUDI booking
+
   await expect(page.getByRole('button', { name: 'Varaa', exact: true })).toHaveCount(0)
 })
 
@@ -48,7 +48,7 @@ test('demo booking with simulated payment is saved to profile', async ({ page })
   await page.goto('/venues/demo-b1')
   await page.getByRole('button', { name: 'Varaa', exact: true }).click()
   await page.getByRole('button', { name: 'Jatka demokäyttäjänä' }).click()
-  // pick first available day with slots
+
   const dialog = page.getByRole('dialog')
   for (let i = 0; i < 7; i++) {
     const slotButtons = dialog.locator('div.grid button[aria-pressed]')
@@ -59,7 +59,7 @@ test('demo booking with simulated payment is saved to profile', async ({ page })
   await dialog.getByRole('button', { name: 'Maksa simuloidulla maksulla' }).click()
   await expect(dialog.getByText('Varaus vahvistettu (demo)')).toBeVisible()
   await dialog.getByRole('link', { name: 'Näytä varaukseni' }).click()
-  await expect(page.getByText('Padel court (4 players)').first()).toBeVisible()
+  await expect(page.getByText('Padelkenttä').first()).toBeVisible()
 })
 
 test('join a game (asks to sign in first, then returns to the game)', async ({ page }) => {

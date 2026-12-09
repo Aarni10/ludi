@@ -1,7 +1,3 @@
-/**
- * Live weather from Open-Meteo (https://open-meteo.com) – free, no API key required.
- * If the request fails we show "weather unavailable"; we never show sample weather as live.
- */
 export interface Weather { temperature: number; windSpeed: number; code: number; fetchedAt: string }
 
 export async function fetchWeather(lat: number, lng: number, signal?: AbortSignal): Promise<Weather> {

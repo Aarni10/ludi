@@ -1,12 +1,7 @@
 import { useState } from 'react'
 import { cn } from '@/lib/utils'
 
-/**
- * Small, dependency-free charts following the LUDI dataviz rules: one hue for magnitude, thin marks
- * (<= 24px, 4px rounded data end, square baseline), hairline baseline, selective labels, a hover/focus
- * tooltip on every mark and a table view for every value.
- */
-export interface ColumnDatum { key: string; label: string; value: number; tooltip: string; /** Localised value text (defaults to the raw number). */ display?: string }
+export interface ColumnDatum { key: string; label: string; value: number; tooltip: string;  display?: string }
 
 export function ColumnChart({ data, title, tableLabel, valueLabel, height = 140 }: { data: ColumnDatum[]; title: string; tableLabel: string; valueLabel: string; height?: number }) {
   const [hover, setHover] = useState<number | null>(null)
@@ -50,7 +45,6 @@ export function ColumnChart({ data, title, tableLabel, valueLabel, height = 140 
   )
 }
 
-/** Ranked horizontal bars, one hue. Rows are buttons when `onSelect` is given. */
 export function BarList({ rows, selected, onSelect }: { rows: { key: string; label: string; value: number; display: string; tooltip: string }[]; selected?: string; onSelect?: (key: string) => void }) {
   const max = Math.max(...rows.map((r) => r.value), 1)
   return (
@@ -71,7 +65,6 @@ export function BarList({ rows, selected, onSelect }: { rows: { key: string; lab
 
 const SLOTS = ['--viz-1', '--viz-2', '--viz-3', '--viz-4', '--viz-5', '--viz-6']
 
-/** One whole split into at most six parts (the tail folds into "other"); share printed where it fits. */
 export function SegmentedBar({ parts, otherLabel }: { parts: { key: string; label: string; value: number }[]; otherLabel: string }) {
   const total = parts.reduce((s, p) => s + p.value, 0)
   if (!total) return null

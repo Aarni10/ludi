@@ -9,7 +9,6 @@ import { canSeeGame, gameEnd, isListedPublicly } from '@/lib/games'
 import { isBlockedEitherWay } from '@/lib/social'
 import type { Facility } from '@/types'
 
-/** "Pelit" section of a venue page: public games, the private games the user may see, and "Create game". */
 export function VenueGames({ f }: { f: Facility }) {
   const { t } = useI18n()
   const me = useMe()
@@ -33,7 +32,7 @@ export function VenueGames({ f }: { f: Facility }) {
       ]} />
       {tab === 'public' && (pub.length
         ? <div className="grid gap-3 md:grid-cols-2">{pub.map((g) => <GameCard key={g.id} g={g} hideVenue />)}</div>
-        : <Empty>{t('venueGames.emptyPublic')} <Link to={`/venues/${f.id}/new-game`} className="font-semibold text-link">{t('venueGames.create')} →</Link></Empty>)}
+        : <Empty>{t('venueGames.emptyPublic')} <Link to={`/venues/${f.id}/new-game`} className="font-semibold text-link">{t('venueGames.create')}</Link></Empty>)}
       {tab === 'private' && (priv.length
         ? <div className="grid gap-3 md:grid-cols-2">{priv.map((g) => <GameCard key={g.id} g={g} hideVenue />)}</div>
         : <Empty>{t('venueGames.emptyPrivate')}</Empty>)}

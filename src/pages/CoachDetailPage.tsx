@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Award, Building2, Globe, MapPin, Star } from 'lucide-react'
 import { Avatar, Badge, Button, Card, Empty, SectionTitle } from '@/components/ui'
-import { DataLabel, DemoBadge } from '@/components/facility/DataLabel'
 import { BookingSheet } from '@/components/booking/BookingSheet'
 import { useI18n } from '@/hooks'
 import { useStore } from '@/store/useStore'
@@ -33,7 +32,7 @@ export default function CoachDetailPage() {
             <p className="text-sm text-muted">{c.headline}</p>
             <div className="mt-2 flex flex-wrap gap-1">
               {aff.length ? aff.map((a) => <Link key={a.id} to={`/venues/${a.facilityId}`}><Badge tone="green"><Building2 className="h-3 w-3" />{t('coaches.affiliated')}: {getFacility(a.facilityId)?.name}</Badge></Link>) : <Badge>{t('coaches.independent')}</Badge>}
-              <DemoBadge />
+
             </div>
           </div>
           <div className="ml-auto text-right">
@@ -59,7 +58,7 @@ export default function CoachDetailPage() {
           <div className="flex flex-wrap gap-1">{c.specialisations.map((q) => <Badge key={q}>{q}</Badge>)}{c.sports.map((sp) => <Badge key={sp} tone="primary">{t(`sport.${sp}` as never)}</Badge>)}</div>
         </Card>
       </div>
-      <SectionTitle action={<DataLabel label="simulated" />}>{t('venue.slots')}</SectionTitle>
+      <SectionTitle>{t('venue.slots')}</SectionTitle>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {slots.slice(0, 8).map((sl) => (
           <button key={sl.id} onClick={() => { setSlot(sl); setOpen(true) }} className="rounded-xl border border-line bg-surface p-3 text-left text-sm hover:border-primary">

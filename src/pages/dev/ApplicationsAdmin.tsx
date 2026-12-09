@@ -50,7 +50,7 @@ export function ApplicationsAdmin() {
             {Object.entries(a.data).map(([k, v]) => (
               <div key={k} className={k === 'pitch' || k === 'description' || k === 'intro' ? 'sm:col-span-2' : ''}>
                 <dt className="text-xs font-semibold text-muted">{APPLY_LABELS[lang][k] ?? k}</dt>
-                <dd className={k === 'pitch' ? 'rounded-xl bg-accent/30 p-2 italic' : ''}>{v || '—'}</dd>
+                <dd className={k === 'pitch' ? 'rounded-xl bg-accent/30 p-2 italic' : ''}>{v || '-'}</dd>
               </div>
             ))}
           </dl>
@@ -60,7 +60,7 @@ export function ApplicationsAdmin() {
               {a.docs.map((d, i) => (
                 <span key={i} className="inline-flex items-center gap-2 rounded-xl border border-line px-3 py-2 text-xs"><FileText className="h-4 w-4" />{d.name}<Badge><Lock className="h-3 w-3" />{d.storage}</Badge></span>
               ))}
-              {!a.docs.length && <span className="text-xs text-muted">—</span>}
+              {!a.docs.length && <span className="text-xs text-muted">-</span>}
             </div>
             <p className="mt-1 text-[11px] text-muted">{t('apply.docsNote')}</p>
           </div>

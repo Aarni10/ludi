@@ -16,7 +16,7 @@ export default function LoginPage() {
   const { t } = useI18n()
   const nav = useNavigate()
   const location = useLocation()
-  // Return to the page that asked for a login (internal paths only).
+
   const from = (location.state as { from?: unknown } | null)?.from
   const back = typeof from === 'string' && from.startsWith('/') && !from.startsWith('//') ? from : null
   const s = useStore()
@@ -55,7 +55,7 @@ export default function LoginPage() {
           : await supabase.auth.signUp({ email, password, options: { data: { name, birth_year: Number(birthYear) } } })
         if (res.error) { toast(res.error.message); return }
       }
-      // Local demo: the password is validated but never stored.
+
       const y = Number(birthYear) || null
       s.login({ email, ...(mode === 'register' ? { name: name.trim(), birthYear: y, isPublic: false } : {}) })
       if (mode === 'register') { s.recordConsent('terms', true); s.recordConsent('privacy', true) }
@@ -88,7 +88,7 @@ export default function LoginPage() {
               <Field label={t('auth.birthYear')} htmlFor="au-by" error={errors.birthYear} hint={t('auth.minorNote')}><Input id="au-by" inputMode="numeric" value={birthYear} onChange={(e) => setBirthYear(e.target.value.replace(/\D/g, '').slice(0, 4))} aria-invalid={!!errors.birthYear} /></Field>
               <label className="flex items-start gap-2 text-sm">
                 <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} className="mt-1" aria-invalid={!!errors.terms} />
-                <span>{t('auth.acceptTerms')} – <Link to="/legal/terms" className="text-link">{t('legal.terms')}</Link>, <Link to="/legal/privacy" className="text-link">{t('legal.privacy')}</Link></span>
+                <span>{t('auth.acceptTerms')} · <Link to="/legal/terms" className="text-link">{t('legal.terms')}</Link>, <Link to="/legal/privacy" className="text-link">{t('legal.privacy')}</Link></span>
               </label>
               {errors.terms && <p className="text-xs text-red-600">{errors.terms}</p>}
             </>

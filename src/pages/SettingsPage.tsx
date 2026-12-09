@@ -19,7 +19,7 @@ export default function SettingsPage() {
   const [username, setUsername] = useState(user?.username ?? '')
   const [usernameError, setUsernameError] = useState('')
   const blockedCount = s.blocks.filter((b) => b.blockerId === me).length
-  // Export only the signed-in user's own data – never other people's messages or private games.
+
   const exportData = () => {
     const st = useStore.getState()
     const mineThreads = new Set(st.threads.filter((th) => th.memberIds.includes(me)).map((th) => th.id))
@@ -94,7 +94,7 @@ export default function SettingsPage() {
         <Switch id="st-stats" checked={!!user?.showStats} onChange={(v) => { s.updateMyUser({ showStats: v }) }} label={t('settings.showStats')} />
         <p className="pb-2 text-xs text-muted">{t('settings.privacyNote')}</p>
         {s.profile.birthYear && new Date().getFullYear() - s.profile.birthYear < 18 && <p className="pb-2 text-xs text-muted">{t('auth.minorNote')}</p>}
-        <Link to="/friends" className="block py-2 text-sm text-link">{t('social.blocked')} ({blockedCount}) →</Link>
+        <Link to="/friends" className="block py-2 text-sm text-link">{t('social.blocked')} ({blockedCount})</Link>
       </Card>
 
       <SectionTitle>{t('settings.location')}</SectionTitle>
@@ -107,7 +107,7 @@ export default function SettingsPage() {
       <Card className="p-4 text-sm text-muted">{t('settings.securityNote')} {isSupabaseConfigured ? '✓ Supabase' : '(local demo)'}</Card>
 
       <SectionTitle>{t('settings.payments')}</SectionTitle>
-      <Card className="p-4 text-sm text-muted">{t('settings.paymentsNote')} <Link to="/profile/payments" className="text-link">{t('profile.payments')} →</Link></Card>
+      <Card className="p-4 text-sm text-muted">{t('settings.paymentsNote')} <Link to="/profile/payments" className="text-link">{t('profile.payments')}</Link></Card>
 
       <SectionTitle>{t('settings.consents')}</SectionTitle>
       <Card className="p-4 text-xs text-muted">
@@ -124,7 +124,6 @@ export default function SettingsPage() {
   )
 }
 
-/** Profile pictures are scaled down to 192 px before they are stored on this device. */
 function shrinkImage(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const img = new Image()

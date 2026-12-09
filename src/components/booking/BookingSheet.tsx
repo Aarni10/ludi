@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CheckCircle2, CreditCard, Users, Repeat } from 'lucide-react'
 import { Sheet, Button, Chip, Field, Select, Badge } from '@/components/ui'
-import { DataLabel } from '@/components/facility/DataLabel'
 import { useI18n } from '@/hooks'
 import { useStore } from '@/store/useStore'
 import { coachSlots, getCoach, getFacility, servicesFor, slotsForFacility } from '@/data'
@@ -44,7 +43,7 @@ export function BookingSheet({ open, onClose, facilityId, coachId, initialSlot }
 
   const pricePerHour = coach ? (coach.pricePerSession * 60) / coach.sessionMin : service?.pricePerHour ?? 0
   const base = priceForDuration(pricePerHour, duration)
-  const name = coach ? `${coach.name} – ${t('coaches.book')}` : `${service?.name ?? ''} · ${facility?.name ?? ''}`
+  const name = coach ? `${coach.name} · ${t('coaches.book')}` : `${service?.name ?? ''} · ${facility?.name ?? ''}`
   const conditions = coach ? 'Free cancellation up to 24 h before start (demo policy).' : service?.conditions
   const daySlots = slots.filter((x) => isSameDay(new Date(x.start), day))
   const maxParticipants = coach ? 1 : service?.capacity ?? 1
@@ -75,7 +74,6 @@ export function BookingSheet({ open, onClose, facilityId, coachId, initialSlot }
           <ul className="space-y-1 text-sm">
             {done.map((b) => <li key={b.id} className="font-semibold">{fmtDate(b.start, lang)} {fmtTime(b.start, lang)} · {eur(b.price.total, lang)}</li>)}
           </ul>
-          <DataLabel label="simulated" />
           <div className="flex justify-center gap-2">
             <Link to="/profile/bookings" onClick={close} className="inline-flex h-10 items-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-fg">{t('booking.viewBookings')}</Link>
             <Button variant="outline" onClick={close}>{t('common.close')}</Button>
@@ -83,11 +81,10 @@ export function BookingSheet({ open, onClose, facilityId, coachId, initialSlot }
         </div>
       ) : (
         <div className="space-y-4">
-          <DataLabel label="simulated" />
           {services.length > 1 && (
             <Field label={t('booking.service')} htmlFor="bk-service">
               <Select id="bk-service" value={serviceId} onChange={(e) => { setServiceId(e.target.value); setSlot(null); const sv = services.find((x) => x.id === e.target.value); if (sv) setDuration(sv.durations[0]) }}>
-                {services.map((sv) => <option key={sv.id} value={sv.id}>{sv.name} – {eur(sv.pricePerHour, lang)}/h</option>)}
+                {services.map((sv) => <option key={sv.id} value={sv.id}>{sv.name} · {eur(sv.pricePerHour, lang)}/h</option>)}
               </Select>
             </Field>
           )}

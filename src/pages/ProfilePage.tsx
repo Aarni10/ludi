@@ -54,7 +54,6 @@ function Overview() {
           <h2 className="truncate text-xl font-bold">{displayName(u, me)}</h2>
           <p className="text-sm text-muted">@{u?.username} · {u?.isPublic ? t('settings.publicProfile') : t('common.private')}</p>
           {u?.bio && <p className="mt-1 text-sm">{u.bio}</p>}
-          <div className="mt-2 flex flex-wrap gap-1">{s.roles.map((r) => <Badge key={r} tone={r === 'developer' ? 'amber' : 'primary'}>{r}</Badge>)}</div>
         </div>
         <Link to="/settings" className="ml-auto"><Button variant="outline" size="icon" aria-label={t('nav.settings')}><Settings className="h-5 w-5" /></Button></Link>
       </Card>
@@ -78,8 +77,8 @@ function Overview() {
         <Link to="/stats"><Card className="flex items-center gap-3 p-4 hover:border-primary"><span className="text-sm font-semibold">{t('stats.partners')}</span><AvatarStack ids={st.partners.slice(0, 6).map((p) => p.userId)} max={6} /><ChevronRight className="ml-auto h-4 w-4 text-muted" /></Card></Link>
       )}
       <div className="grid gap-2 sm:grid-cols-2">
-        <Link to="/apply"><Card className="p-4 text-sm font-semibold hover:border-primary">{t('profile.applyRole')} →</Card></Link>
-        <Link to="/legal"><Card className="p-4 text-sm font-semibold hover:border-primary"><FileText className="mr-2 inline h-4 w-4" />{t('profile.legal')} →</Card></Link>
+        <Link to="/apply"><Card className="p-4 text-sm font-semibold hover:border-primary">{t('profile.applyRole')}</Card></Link>
+        <Link to="/legal"><Card className="p-4 text-sm font-semibold hover:border-primary"><FileText className="mr-2 inline h-4 w-4" />{t('profile.legal')}</Card></Link>
       </div>
     </div>
   )
@@ -209,7 +208,7 @@ function Squads() {
             <p className="mt-3 text-xs font-semibold text-muted">{t('social.members')}</p>
             <p className="text-sm">{q.memberIds.map((m) => `${uname(m)}${q.adminIds.includes(m) ? ' ★' : ''}`).join(', ')}</p>
             {q.invitedIds.length > 0 && <p className="text-xs text-muted">{t('common.invite')}: {q.invitedIds.map(uname).join(', ')}</p>}
-            {upcoming(q.memberIds).map((g) => <Link key={g.id} to={`/games/${g.id}`} className="mt-2 block text-xs font-semibold text-link">{g.title} →</Link>)}
+            {upcoming(q.memberIds).map((g) => <Link key={g.id} to={`/games/${g.id}`} className="mt-2 block text-xs font-semibold text-link">{g.title}</Link>)}
             <div className="mt-3 flex gap-2">
               <Link to={`/messages/th-${q.id}`} className="text-xs font-semibold text-link">{t('profile.messages')}</Link>
               <button className="text-xs text-muted" onClick={() => s.leaveSquad(q.id)}>{t('games.leave')}</button>
@@ -281,7 +280,7 @@ function Applications() {
         <Card key={a.id} className="p-4 text-sm">
           <div className="flex items-center justify-between"><p className="font-semibold">{t(`apply.${a.kind}`)}</p><Badge tone={a.status === 'approved' ? 'green' : a.status === 'rejected' || a.status === 'suspended' ? 'red' : 'amber'}>{t(`status.${a.status}`)}</Badge></div>
           <ul className="mt-2 space-y-0.5 text-xs text-muted">{a.history.map((h, i) => <li key={i}>{fmtDateTime(h.at, lang)} · {t(`status.${h.status}`)} · {h.note}</li>)}</ul>
-          {(a.status === 'draft' || a.status === 'info_requested') && <Link to={`/apply/${a.kind}?id=${a.id}`} className="mt-2 inline-block text-xs font-semibold text-link">{t('common.edit')} →</Link>}
+          {(a.status === 'draft' || a.status === 'info_requested') && <Link to={`/apply/${a.kind}?id=${a.id}`} className="mt-2 inline-block text-xs font-semibold text-link">{t('common.edit')}</Link>}
         </Card>
       ))}
     </div>
@@ -326,9 +325,9 @@ export default function ProfilePage() {
           {section === 'stats' && <Navigate to="/stats" replace />}
           {section === 'notifications' && <Notifications />}
           {section === 'applications' && <Applications />}
-          {section === 'businesses' && (s.roles.includes('business') ? <Link to="/business"><Card className="p-4 font-semibold hover:border-primary">{t('business.title')} →</Card></Link> : <Empty>{t('business.noAccess')} <Link to="/apply/business" className="text-link">{t('nav.apply')}</Link></Empty>)}
-          {section === 'clubs' && (s.roles.includes('club') ? <div className="space-y-2">{demoClubs.slice(0, 1).map((c) => <Link key={c.id} to={`/clubs/${c.id}`}><Card className="p-4 font-semibold">{c.name} →</Card></Link>)}</div> : <Empty><Link to="/clubs" className="text-link">{t('clubs.title')}</Link> · <Link to="/apply/club" className="text-link">{t('clubs.apply')}</Link></Empty>)}
-          {section === 'favourites' && <div className="grid gap-2">{allFacilities.filter((f) => s.favourites.includes(f.id)).map((f) => <FacilityCard key={f.id} f={f} />)}</div>}
+          {section === 'businesses' && (s.roles.includes('business') ? <Link to="/business"><Card className="p-4 font-semibold hover:border-primary">{t('business.title')}</Card></Link> : <Empty>{t('business.noAccess')} <Link to="/apply/business" className="text-link">{t('nav.apply')}</Link></Empty>)}
+          {section === 'clubs' && (s.roles.includes('club') ? <div className="space-y-2">{demoClubs.slice(0, 1).map((c) => <Link key={c.id} to={`/clubs/${c.id}`}><Card className="p-4 font-semibold">{c.name}</Card></Link>)}</div> : <Empty><Link to="/clubs" className="text-link">{t('clubs.title')}</Link> · <Link to="/apply/club" className="text-link">{t('clubs.apply')}</Link></Empty>)}
+          {section === 'favourites' && <div className="rounded-2xl border border-line bg-surface px-4">{allFacilities.filter((f) => s.favourites.includes(f.id)).map((f) => <FacilityCard key={f.id} f={f} />)}</div>}
         </div>
       </div>
     </div>

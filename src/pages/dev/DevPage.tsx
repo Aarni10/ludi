@@ -31,7 +31,7 @@ function Demo() {
   const genGame = () => {
     const f = allFacilities[Math.floor(Math.random() * allFacilities.length)]
     const start = new Date(); start.setDate(start.getDate() + 1 + Math.floor(Math.random() * 5)); start.setHours(17 + Math.floor(Math.random() * 4), 0, 0, 0)
-    useStore.setState((st) => ({ games: [{ id: uid('g'), hostId: 'u-eetu', sport: f.sports[0], title: `Demo: generated ${f.sports[0]} game`, description: 'Generated in developer mode (demo).', facilityId: f.id, start: start.toISOString(), durationMin: 60, minPlayers: 4, maxPlayers: 10, ageMin: 18, ageMax: 99, skill: 3, competitiveness: 'casual', intensity: 'moderate', visibility: 'public', price: 0, paymentMethod: 'free', participants: ['u-eetu', 'u-ville'], waitlist: [], joinRequests: [], teams: [], recurringWeekly: false, status: 'open', bookingStatus: f.booking === 'ludi' ? 'none' : 'external', isDemo: true }, ...st.games] }))
+    useStore.setState((st) => ({ games: [{ id: uid('g'), hostId: 'u-eetu', sport: f.sports[0], title: `${f.sports[0]}`, description: 'Generated in developer mode (demo).', facilityId: f.id, start: start.toISOString(), durationMin: 60, minPlayers: 4, maxPlayers: 10, ageMin: 18, ageMax: 99, skill: 3, competitiveness: 'casual', intensity: 'moderate', visibility: 'public', price: 0, paymentMethod: 'free', participants: ['u-eetu', 'u-ville'], waitlist: [], joinRequests: [], teams: [], recurringWeekly: false, status: 'open', bookingStatus: f.booking === 'ludi' ? 'none' : 'external', isDemo: true }, ...st.games] }))
     s.log('demo.game', f.id); toast(t('dev.genGame'))
   }
   const genApp = () => {
@@ -48,7 +48,7 @@ function Demo() {
         <Button onClick={genGame}>{t('dev.genGame')}</Button>
         <Button variant="outline" onClick={genApp}>{t('dev.genApplication')}</Button>
         <Button variant="outline" onClick={genRefund}>{t('dev.genRefund')}</Button>
-        <Button variant="outline" onClick={() => { s.notify('new_slot', 'notif.newSlot', 'Volt Padel Club (demo)', '/slots'); toast(t('dev.notifications')) }}>{t('dev.notifications')}</Button>
+        <Button variant="outline" onClick={() => { s.notify('new_slot', 'notif.newSlot', 'Volt Padel Club', '/slots'); toast(t('dev.notifications')) }}>{t('dev.notifications')}</Button>
         <Button variant="danger" onClick={() => { if (confirm(`${t('dev.resetDemo')}?`)) { s.resetDemo(); toast(t('dev.resetDemo')) } }}>{t('dev.resetDemo')}</Button>
       </Card>
       <Card className="space-y-3 p-4">
@@ -105,7 +105,7 @@ function Payments() {
   const payments = useStore((s) => s.payments)
   return payments.length ? (
     <Card className="divide-y divide-line">{payments.map((p) => <div key={p.id} className="flex justify-between p-3 text-sm"><span>{p.description} <span className="text-xs text-muted">· {p.kind} · {fmtDateTime(p.createdAt, lang)}</span></span><span className="font-semibold">{eur(p.amount, lang)}</span></div>)}</Card>
-  ) : <Empty>—</Empty>
+  ) : <Empty>-</Empty>
 }
 
 function Fees() {
@@ -147,7 +147,7 @@ export default function DevPage() {
   const enter = async () => {
     if (!s.sessionUserId) s.login()
     if (supabase) {
-      // Server-side check: the is_developer() SQL function reads the caller's role under RLS.
+
       setChecking(true)
       const { data, error } = await supabase.rpc('is_developer')
       setChecking(false)
@@ -204,7 +204,7 @@ export default function DevPage() {
       {tab === 'audit' && (
         <Card className="divide-y divide-line text-xs">
           {s.audit.map((a) => <p key={a.id} className="p-2"><span className="text-muted">{fmtDateTime(a.at, lang)}</span> · {a.actor} · <b>{a.action}</b> · {a.target}</p>)}
-          {!s.audit.length && <p className="p-3 text-muted">—</p>}
+          {!s.audit.length && <p className="p-3 text-muted">-</p>}
         </Card>
       )}
     </div>

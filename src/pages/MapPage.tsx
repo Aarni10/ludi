@@ -5,7 +5,6 @@ import { CalendarClock, ChevronDown, ChevronUp, Crosshair, List, Map as MapIcon,
 import { FacilityMap } from '@/components/map/FacilityMap'
 import { FacilityCard } from '@/components/facility/FacilityCard'
 import { FilterPanel } from '@/components/facility/FilterPanel'
-import { DataLabel } from '@/components/facility/DataLabel'
 import { Button, Chip, Badge } from '@/components/ui'
 import { useI18n, useLocation } from '@/hooks'
 import { useStore } from '@/store/useStore'
@@ -65,7 +64,7 @@ function Today({ origin }: { origin: LatLng }) {
                 <span className="line-clamp-1 text-sm font-semibold">{it.title}</span>
                 <span className="line-clamp-1 text-xs text-muted">{fmtTime(it.start, lang)} · {f?.name}{f ? ` · ${distanceKm(origin, f).toFixed(1)} km` : ''}</span>
               </span>
-              {it.kind === 'slot' ? <DataLabel label="simulated" /> : it.extra && <Badge>{it.extra}</Badge>}
+              {it.kind !== 'slot' && it.extra && <Badge>{it.extra}</Badge>}
             </Link>
           </li>
         )
@@ -102,12 +101,12 @@ export default function MapPage() {
     loc.request()
     if (loc.pos) setFocus({ ...loc.pos })
   }
-  // Fly to the position once permission is granted
+
   useEffect(() => { if (loc.pos) setFocus(loc.pos) }, [loc.pos])
 
   return (
     <div className="relative h-[calc(100dvh-3.5rem-env(safe-area-inset-top))] md:h-screen">
-      {/* Search + chips */}
+
       <div className="absolute inset-x-0 top-0 z-[800] space-y-2 p-3 md:left-0 md:right-auto md:w-[440px] md:pt-4">
         <div className="flex gap-2">
           <label className="glass flex h-12 flex-1 items-center gap-2 rounded-2xl border border-line/70 px-3.5 shadow-[0_10px_30px_-12px_rgba(0,0,0,0.35)]">
@@ -137,13 +136,12 @@ export default function MapPage() {
       ) : (
         <div className="absolute inset-0 z-0 overflow-y-auto bg-bg px-3 pb-44 pt-32 md:pb-6 md:pl-4 md:pr-[380px] md:pt-28">
           <p className="mb-2 text-xs font-semibold text-muted">{t('map.results', { n: results.length })}</p>
-          <div className="grid gap-2 lg:grid-cols-2">
+          <div className="grid gap-x-6 rounded-2xl border border-line bg-surface px-4 lg:grid-cols-2">
             {results.map((f) => <FacilityCard key={f.id} f={f} distance={distanceKm(origin, f)} />)}
           </div>
         </div>
       )}
 
-      {/* Right-side controls */}
       <div className="absolute right-3 top-[124px] z-[800] flex flex-col gap-2 md:top-20">
         <Button variant="outline" size="icon" className="rounded-xl shadow-lg" onClick={() => setView(view === 'map' ? 'list' : 'map')} aria-label={view === 'map' ? t('common.list') : t('common.map')}>
           {view === 'map' ? <List className="h-5 w-5" /> : <MapIcon className="h-5 w-5" />}
@@ -168,12 +166,11 @@ export default function MapPage() {
       </AnimatePresence>
       {loc.status === 'denied' && <div className="absolute left-3 top-[124px] z-[800] max-w-[60%] rounded-xl bg-surface px-3 py-2 text-xs shadow md:left-4 md:top-32">{t('map.locationDenied')}</div>}
 
-      {/* Selected facility preview */}
       <AnimatePresence>
         {selected && view === 'map' && (
           <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 30, opacity: 0 }}
             className="absolute inset-x-3 bottom-[102px] z-[850] md:bottom-4 md:left-4 md:right-auto md:w-[440px]">
-            <div className="relative rounded-2xl shadow-2xl">
+            <div className="relative rounded-2xl border border-line bg-surface px-4 shadow-2xl">
               <FacilityCard f={selected} distance={distanceKm(origin, selected)} />
               <button onClick={() => setSelected(null)} className="absolute -top-3 right-2 z-20 rounded-full border border-line bg-surface p-1 shadow" aria-label={t('common.close')}><X className="h-4 w-4" /></button>
             </div>
@@ -181,7 +178,6 @@ export default function MapPage() {
         )}
       </AnimatePresence>
 
-      {/* What's happening today */}
       {!selected && (
         <div className={cn('glass-strong absolute inset-x-3 bottom-[102px] z-[820] rounded-[24px] border border-line/70 shadow-[0_16px_40px_-14px_rgba(0,0,0,0.4)] md:bottom-4 md:left-auto md:right-4 md:top-auto md:w-[360px]')}>
           <button onClick={() => setTodayOpen((v) => !v)} className="flex w-full items-center justify-between px-4 py-3" aria-expanded={todayOpen}>

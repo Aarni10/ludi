@@ -1,6 +1,5 @@
 import type { Match } from '@/types'
 
-/** Single-elimination bracket. Byes are given when the team count is not a power of two. */
 export function createBracket(teamIds: string[]): Match[] {
   if (teamIds.length < 2) return []
   let size = 1
@@ -23,7 +22,6 @@ export function createBracket(teamIds: string[]): Match[] {
   return propagate(matches)
 }
 
-/** Record a result and push the winner to the next round. */
 export function recordResult(matches: Match[], matchId: string, scoreA: number, scoreB: number): Match[] {
   const next = matches.map((m) => m.id === matchId
     ? { ...m, scoreA, scoreB, winner: scoreA === scoreB ? null : scoreA > scoreB ? m.a : m.b }
@@ -54,7 +52,6 @@ export function champion(matches: Match[]): string | null {
   return final?.winner ?? null
 }
 
-/** Win/loss standings from recorded results. */
 export function standings(matches: Match[], teamIds: string[]) {
   const rows = new Map(teamIds.map((id) => [id, { id, played: 0, won: 0, lost: 0, diff: 0 }]))
   for (const m of matches) {

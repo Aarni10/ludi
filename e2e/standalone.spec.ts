@@ -3,7 +3,6 @@ import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-// Checks the single-file build (npm run build:standalone) opened straight from disk.
 const file = path.resolve(import.meta.dirname, '../dist-standalone/LUDI.html')
 const url = pathToFileURL(file).href
 
@@ -18,7 +17,7 @@ test('LUDI.html opens from disk and navigates with hash routes', async ({ page }
   await expect(page.getByRole('heading', { name: 'Pelit', level: 1 })).toBeVisible()
   await page.goto(`${url}#/venues/demo-b1`)
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'Volt Padel Club (demo)' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Volt Padel Club' })).toBeVisible()
 })
 
 test('LUDI.html shows the app inside a phone frame on a wide screen', async ({ page }, info) => {

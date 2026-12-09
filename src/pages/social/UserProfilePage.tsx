@@ -41,7 +41,7 @@ export default function UserProfilePage() {
   const pending = pendingBetween(s.friendRequests, meId, u.id)
   const mutual = mutualFriendIds(s.friendRequests, meId, u.id)
   const now = new Date()
-  // Games both took part in. Only games the viewer is allowed to see.
+
   const together = s.games.filter((g) => g.status !== 'cancelled' && g.status !== 'removed' && (g.attendedIds ?? g.participants).includes(meId) && (g.attendedIds ?? g.participants).includes(u.id))
     .sort((a, b) => b.start.localeCompare(a.start))
   const recent = playedGames(u.id, s.games).filter((g) => canSeeGame(g, meId, s.gameInvites)).reverse().slice(0, 5)

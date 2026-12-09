@@ -1,6 +1,5 @@
 import type { Lang } from '@/types'
 
-/** Labels for provider application form fields. */
 export const APPLY_LABELS: Record<Lang, Record<string, string>> = {
   en: {
     name: 'Name', email: 'Email', phone: 'Phone', intro: 'Introduction', pitch: 'Marketing pitch', sports: 'Sports', specialisations: 'Specialisations',

@@ -1,4 +1,3 @@
-// Inlines the favicon, drops the manifest link and writes dist-standalone/LUDI.html.
 import { readFileSync, writeFileSync } from 'node:fs'
 const dir = new URL('../dist-standalone/', import.meta.url)
 let html = readFileSync(new URL('index.html', dir), 'utf8')

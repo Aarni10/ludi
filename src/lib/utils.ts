@@ -14,10 +14,10 @@ export const fmtDate = (iso: string, lang: string) =>
   new Date(iso).toLocaleDateString(locale(lang), { weekday: 'short', day: 'numeric', month: 'numeric' })
 export const fmtTime = (iso: string, lang: string) =>
   new Date(iso).toLocaleTimeString(locale(lang), { hour: '2-digit', minute: '2-digit' })
-/** Locale-aware number (decimal comma in fi/sv). */
+
 export const fmtNum = (n: number, lang = 'fi', maxDecimals = 1) =>
   new Intl.NumberFormat(locale(lang), { maximumFractionDigits: maxDecimals }).format(n)
-/** Compact month label for chart axes: no trailing period, at most 3–4 letters ("maalis" -> "maa"). */
+
 export const fmtMonthShort = (monthKey: string, lang: string) => {
   const s = new Date(`${monthKey}-01T12:00:00`).toLocaleDateString(locale(lang), { month: 'short' }).replace(/\.$/, '')
   return lang === 'fi' ? s.slice(0, 3) : s
@@ -31,7 +31,6 @@ export const domainOf = (url: string) => {
   try { return new URL(url).hostname.replace(/^www\./, '') } catch { return url }
 }
 
-/** Ensures the URL is an absolute http(s) URL. Returns null for anything else (e.g. javascript:). */
 export const safeExternalUrl = (url: string | null | undefined): string | null => {
   if (!url) return null
   const withProto = /^https?:\/\//i.test(url) ? url : `https://${url}`

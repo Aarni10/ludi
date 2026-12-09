@@ -11,7 +11,6 @@ import { getFacility } from '@/data'
 import { useStore } from '@/store/useStore'
 import { cn, fmtTime } from '@/lib/utils'
 
-// MapLibre GL (~1 MB) is loaded only when a map is shown.
 const VectorBaseLayer = lazy(() => import('./VectorBaseLayer').then((m) => ({ default: m.VectorBaseLayer })))
 
 const iconCache = new Map<string, L.DivIcon>()
@@ -81,7 +80,7 @@ export function FacilityMap({ facilities, games = [], events = [], userPos, focu
               <div className="text-sm">
                 <p className="font-semibold">{item.title}</p>
                 <p className="text-xs opacity-70">{f.name} · {fmtTime(item.start, lang)}</p>
-                <Link to={item.link} className="mt-1 inline-block text-xs font-semibold text-[var(--c-primary)]">{t('common.details')} →</Link>
+                <Link to={item.link} className="mt-1 inline-block text-xs font-semibold text-[var(--c-primary)]">{t('common.details')}</Link>
               </div>
             </Popup>
           </Marker>

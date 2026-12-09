@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { Link, useParams, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Calendar, MapPin, Megaphone, Trophy, Users } from 'lucide-react'
 import { PageHeader, Card, Badge, Button, Empty, SectionTitle, Tabs, Input } from '@/components/ui'
-import { DemoBadge } from '@/components/facility/DataLabel'
 import { PriceTable } from '@/components/booking/BookingSheet'
 import { useI18n, toast } from '@/hooks'
 import { useStore, useMe } from '@/store/useStore'
@@ -23,7 +22,6 @@ export function EventsPage() {
               <Badge tone="primary">{e.kind}</Badge>
               <Badge>{t(`sport.${e.sport}` as never)}</Badge>
               {e.sponsored && <Badge tone="amber"><Megaphone className="h-3 w-3" />{t('label.sponsored')}</Badge>}
-              {e.isDemo && <DemoBadge />}
             </div>
             <Link to={`/events/${e.id}`} className="mt-2 block font-semibold after:absolute after:inset-0">{e.title}</Link>
             <p className="mt-1 text-xs text-muted">{fmtDate(e.start, lang)} {fmtTime(e.start, lang)} · {getFacility(e.facilityId)?.name}</p>
@@ -47,8 +45,8 @@ export function EventDetailPage() {
   if (!e) return <Empty>{t('venue.notFound')}</Empty>
   const f = getFacility(e.facilityId)
   const registered = e.registered.includes(me)
-  const teamName = (tid: string | null) => (tid ? e.teams.find((x) => x.id === tid)?.name ?? tid : '—')
-  const organiser = e.organiser.kind === 'club' ? getClub(e.organiser.id)?.name : e.organiser.kind === 'business' ? 'Pulse Gym Collective (demo)' : s.users.find((u) => u.id === e.organiser.id)?.name
+  const teamName = (tid: string | null) => (tid ? e.teams.find((x) => x.id === tid)?.name ?? tid : '-')
+  const organiser = e.organiser.kind === 'club' ? getClub(e.organiser.id)?.name : e.organiser.kind === 'business' ? 'Pulse Gym Collective' : s.users.find((u) => u.id === e.organiser.id)?.name
   const isOrganiser = s.roles.includes('club') || s.devMode
   const rounds = [...new Set(e.matches.map((m) => m.round))]
   const champ = champion(e.matches)
@@ -56,7 +54,7 @@ export function EventDetailPage() {
     <div className="pb-24">
       <Button variant="ghost" size="sm" onClick={() => nav(-1)} className="mb-3"><ArrowLeft className="h-4 w-4" />{t('common.back')}</Button>
       <Card className="p-5">
-        <div className="flex flex-wrap gap-1"><Badge tone="primary">{e.kind}</Badge>{e.sponsored && <Badge tone="amber">{t('label.sponsored')}</Badge>}{e.isDemo && <DemoBadge />}</div>
+        <div className="flex flex-wrap gap-1"><Badge tone="primary">{e.kind}</Badge>{e.sponsored && <Badge tone="amber">{t('label.sponsored')}</Badge>}</div>
         <h1 className="mt-2 text-2xl font-bold">{e.title}</h1>
         <p className="mt-1 text-sm text-muted">{e.description}</p>
         <div className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
@@ -114,7 +112,7 @@ export function EventDetailPage() {
         </>
       )}
       <SectionTitle>{t('common.participants')}</SectionTitle>
-      <p className="text-sm text-muted">{e.registered.map((u) => s.users.find((x) => x.id === u)?.name).join(', ') || '—'}</p>
+      <p className="text-sm text-muted">{e.registered.map((u) => s.users.find((x) => x.id === u)?.name).join(', ') || '-'}</p>
     </div>
   )
 }

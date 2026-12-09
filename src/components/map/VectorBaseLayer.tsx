@@ -3,8 +3,7 @@ import { useMap } from 'react-leaflet'
 import { setWorkerUrl, type StyleSpecification } from 'maplibre-gl'
 import { maplibreGL } from '@maplibre/maplibre-gl-leaflet'
 import 'maplibre-gl/dist/maplibre-gl.css'
-// The worker is bundled as text and started from a blob URL, so the map also works
-// from the single-file build (LUDI.html) opened straight from disk.
+
 import workerSource from 'maplibre-gl/dist/maplibre-gl-worker.mjs?raw'
 import { enhanceStyle } from '@/lib/mapReadability'
 
@@ -17,7 +16,6 @@ function ensureWorker() {
 
 const EMPTY: StyleSpecification = { version: 8, sources: {}, layers: [] }
 
-/** MapLibre GL vector base map rendered underneath the Leaflet markers. */
 export function VectorBaseLayer({ style, attribution, dark = false, onStatus }: {
   style: string; attribution?: string; dark?: boolean; onStatus?: (ok: boolean) => void
 }) {

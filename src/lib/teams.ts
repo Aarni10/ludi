@@ -4,11 +4,11 @@ export interface TeamPlayer { id: string; skill: number }
 export interface TeamOptions {
   mode: 'random' | 'balanced'
   teamCount: number
-  /** Groups of players that must end up in the same team (friends / squads). */
+
   together?: string[][]
-  /** Pairs of players that must be in different teams. */
+
   apart?: [string, string][]
-  /** Existing teams; locked teams are kept exactly as they are. */
+
   existing?: Team[]
   names?: string[]
   colors?: string[]
@@ -22,10 +22,6 @@ function rng(seed: number) {
   return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return ((s >>> 0) % 1_000_000) / 1_000_000 }
 }
 
-/**
- * Generates teams. The host always retains control: locked teams are untouched and the
- * result can be edited manually afterwards.
- */
 export function generateTeams(players: TeamPlayer[], opts: TeamOptions): Team[] {
   const rand = rng(opts.seed ?? Date.now())
   const locked = (opts.existing ?? []).filter((t) => t.locked)
@@ -33,7 +29,6 @@ export function generateTeams(players: TeamPlayer[], opts: TeamOptions): Team[] 
   const free = players.filter((p) => !lockedIds.has(p.id))
   const nFree = Math.max(1, opts.teamCount - locked.length)
 
-  // Build units: groups that must stay together, then singles.
   const assigned = new Set<string>()
   const units: TeamPlayer[][] = []
   for (const group of opts.together ?? []) {
@@ -45,7 +40,7 @@ export function generateTeams(players: TeamPlayer[], opts: TeamOptions): Team[] 
   const unitSkill = (u: TeamPlayer[]) => u.reduce((s, p) => s + p.skill, 0)
   if (opts.mode === 'random') {
     for (let i = units.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [units[i], units[j]] = [units[j], units[i]] }
-    units.sort((a, b) => b.length - a.length) // place big groups first, order otherwise random
+    units.sort((a, b) => b.length - a.length)
   } else {
     units.sort((a, b) => b.length - a.length || unitSkill(b) - unitSkill(a) || (rand() - 0.5))
   }

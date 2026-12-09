@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Building2 } from 'lucide-react'
 import { PageHeader, Card, Badge, Button, Empty, Tabs, Input } from '@/components/ui'
-import { DemoBadge } from '@/components/facility/DataLabel'
 import { BusinessGames } from './business/BusinessGames'
 import { useI18n, toast } from '@/hooks'
 import { useStore } from '@/store/useStore'
@@ -23,7 +22,7 @@ export default function BusinessPage() {
   const gross = reservations.filter((b) => b.status === 'confirmed').reduce((a, b) => a + b.price.base, 0)
   return (
     <div>
-      <PageHeader title={t('business.title')} subtitle={myFacilityIds.map((id) => getFacility(id)?.name).join(', ')} action={<DemoBadge />} />
+      <PageHeader title={t('business.title')} subtitle={myFacilityIds.map((id) => getFacility(id)?.name).join(', ')} />
       <Tabs value={tab} onChange={setTab} className="mb-4" items={[
         { value: 'games', label: t('venueGames.title') }, { value: 'reservations', label: t('business.reservations') }, { value: 'services', label: t('business.services') },
         { value: 'affiliations', label: t('business.affiliations') }, { value: 'revenue', label: t('business.revenue') }, { value: 'promote', label: t('business.promote') },
@@ -39,7 +38,7 @@ export default function BusinessPage() {
             </div>
           ))}
         </Card>
-      ) : <Empty>{t('common.none')} – <Link to="/slots" className="text-link">{t('slots.title')}</Link></Empty>)}
+      ) : <Empty>{t('common.none')} · <Link to="/slots" className="text-link">{t('slots.title')}</Link></Empty>)}
       {tab === 'services' && (
         <Card className="divide-y divide-line">
           {services.map((sv) => (
@@ -72,7 +71,7 @@ export default function BusinessPage() {
           <Card className="p-4"><p className="font-display text-2xl font-bold">{reservations.length}</p><p className="text-xs text-muted">{t('business.reservations')}</p></Card>
         </div>
       )}
-      {tab === 'promote' && <Card className="p-4 text-sm text-muted">{t('label.sponsored')}: {s.events.filter((e) => e.sponsored).map((e) => e.title).join(', ') || '—'}. <Link to="/events" className="text-link">{t('nav.events')} →</Link></Card>}
+      {tab === 'promote' && <Card className="p-4 text-sm text-muted">{t('label.sponsored')}: {s.events.filter((e) => e.sponsored).map((e) => e.title).join(', ') || '-'}. <Link to="/events" className="text-link">{t('nav.events')}</Link></Card>}
     </div>
   )
 }

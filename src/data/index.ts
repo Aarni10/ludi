@@ -15,17 +15,14 @@ export const getClub = (id: string) => demoClubs.find((c) => c.id === id)
 export const takenSlotIds = (bookings: Booking[]) =>
   new Set(bookings.filter((b) => b.status === 'confirmed' && b.slotId).map((b) => b.slotId!))
 
-/** Courts and halls are exclusive: one confirmed booking at a time. Gym sessions and classes are not. */
 export const isExclusiveService = (serviceId: string) => {
   const k = getService(serviceId)?.kind
   return k === 'court' || k === 'hall'
 }
 
-/** Removes slots whose court is already booked (by a booking or a game's court booking) at an overlapping time. */
 const withoutConflicts = (slots: Slot[], bookings: Booking[]) =>
   slots.filter((s) => !isExclusiveService(s.serviceId) || !courtConflict(bookings, s.serviceId, s.start, s.durationMin))
 
-/** All simulated slots from demo partners for the next `days` days. */
 export function allSlots(bookings: Booking[], days = 7, from = new Date()): Slot[] {
   return withoutConflicts(simulatedSlots(demoServices, from, days, takenSlotIds(bookings)), bookings)
 }

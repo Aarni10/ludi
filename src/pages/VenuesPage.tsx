@@ -73,7 +73,7 @@ export default function VenuesPage() {
             <FacilityMap facilities={results} userPos={loc.pos} focus={null} />
           </div>
         ) : results.length ? (
-          <div className="grid grid-cols-1 gap-2 md:grid-cols-2">{results.map((f) => <FacilityCard key={f.id} f={f} distance={distanceKm(origin, f)} />)}</div>
+          <div className="grid grid-cols-1 gap-x-6 rounded-2xl border border-line bg-surface px-4 md:grid-cols-2">{results.map((f) => <FacilityCard key={f.id} f={f} distance={distanceKm(origin, f)} />)}</div>
         ) : <Empty>{t('slots.empty')}</Empty>}
       </div>
       <FilterPanel open={open} onClose={() => setOpen(false)} count={results.length} />

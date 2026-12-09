@@ -1,4 +1,3 @@
-/** "Add to home screen" support for the installable phone build (npm run build:pwa). */
 import { useSyncExternalStore } from 'react'
 import { PWA } from './env'
 
@@ -27,7 +26,6 @@ export function isIOS(): boolean {
   return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
 }
 
-/** prompt = browser install dialog available; ios = Share → Add to Home Screen; manual = browser menu. */
 export type InstallState = 'unavailable' | 'installed' | 'prompt' | 'ios' | 'manual'
 
 function snapshot(): InstallState {
@@ -55,5 +53,5 @@ export async function promptInstall(): Promise<boolean> {
 
 export function registerServiceWorker() {
   if (!PWA || typeof navigator === 'undefined' || !('serviceWorker' in navigator) || !window.isSecureContext) return
-  window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => { /* offline start just stays unavailable */ }) })
+  window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {  }) })
 }

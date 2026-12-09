@@ -32,7 +32,6 @@ export function useApplyTheme() {
   useEffect(() => { document.documentElement.lang = lang }, [lang])
 }
 
-// ---- Toasts ----
 interface Toast { id: number; text: string }
 export const useToasts = create<{ toasts: Toast[]; push: (text: string) => void; remove: (id: number) => void }>((set) => ({
   toasts: [],
@@ -45,7 +44,6 @@ export const useToasts = create<{ toasts: Toast[]; push: (text: string) => void;
 }))
 export const toast = (text: string) => useToasts.getState().push(text)
 
-// ---- In-app browser ----
 interface BrowserState { url: string | null; title: string; history: string[]; index: number; open: (url: string, title?: string) => void; close: () => void; go: (delta: number) => void }
 export const useBrowser = create<BrowserState>((set, get) => ({
   url: null, title: '', history: [], index: -1,
@@ -58,7 +56,6 @@ export const useBrowser = create<BrowserState>((set, get) => ({
   },
 }))
 
-// ---- Geolocation ----
 export const useLocation = create<{ pos: LatLng | null; status: 'idle' | 'prompt' | 'granted' | 'denied' | 'unavailable'; request: () => void }>((set) => ({
   pos: null,
   status: 'idle',

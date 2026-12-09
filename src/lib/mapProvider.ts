@@ -1,23 +1,9 @@
-/**
- * Base map configuration.
- *
- * Default: OpenFreeMap vector tiles (https://openfreemap.org) – free, no API key, no usage limits,
- * commercial use allowed. Map data © OpenStreetMap contributors (ODbL), tiles © OpenMapTiles.
- * The attribution comes from the style itself and is shown automatically in the map corner.
- *
- * Alternatives (set in .env):
- *   VITE_MAP_PROVIDER=mapbox + VITE_MAPBOX_TOKEN=pk.…   Mapbox raster tiles (paid above the free tier)
- *   VITE_MAP_PROVIDER=osm                               openstreetmap.org raster tiles. Only for a hosted site:
- *                                                       the OSM tile policy requires a Referer, so they are
- *                                                       blocked when the app is opened as a local file.
- *   VITE_MAP_STYLE_LIGHT / VITE_MAP_STYLE_DARK          your own MapLibre style URLs (e.g. self-hosted tiles)
- */
 export type BaseMap =
   | { kind: 'vector'; style: string; attribution?: string }
   | { kind: 'raster'; url: string; attribution: string; maxZoom: number; tileSize?: number; zoomOffset?: number }
 
 const link = (href: string, text: string) => `<a href="${href}" target="_blank" rel="noopener noreferrer">${text}</a>`
-/** Credits required by OpenFreeMap / OpenMapTiles / OpenStreetMap (ODbL). */
+
 export const OPENFREEMAP_ATTRIBUTION = `${link('https://openfreemap.org', 'OpenFreeMap')} ${link('https://www.openmaptiles.org/', '© OpenMapTiles')} Data from ${link('https://www.openstreetmap.org/copyright', 'OpenStreetMap')}`
 
 export const OPENFREEMAP_STYLES = {
@@ -47,6 +33,6 @@ export function baseMap(dark: boolean): BaseMap {
     }
   }
   const custom = (dark ? env.VITE_MAP_STYLE_DARK : env.VITE_MAP_STYLE_LIGHT) as string | undefined
-  if (custom?.trim()) return { kind: 'vector', style: custom.trim() } // credits are read from the style's sources
+  if (custom?.trim()) return { kind: 'vector', style: custom.trim() }
   return { kind: 'vector', style: dark ? OPENFREEMAP_STYLES.dark : OPENFREEMAP_STYLES.light, attribution: OPENFREEMAP_ATTRIBUTION }
 }

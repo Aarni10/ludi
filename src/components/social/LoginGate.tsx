@@ -5,7 +5,6 @@ import { Button } from '@/components/ui'
 import { useI18n } from '@/hooks'
 import { useStore } from '@/store/useStore'
 
-/** Friends, messages and statistics are personal: they need a signed-in user. */
 export function LoginGate({ children }: { children: ReactNode }) {
   const { t } = useI18n()
   const session = useStore((s) => s.sessionUserId)

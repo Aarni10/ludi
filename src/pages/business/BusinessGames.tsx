@@ -13,11 +13,6 @@ import { fmtDate, fmtTime } from '@/lib/utils'
 import type { Game } from '@/types'
 import type { TKey } from '@/i18n'
 
-/**
- * Games at the business' own venues. Public games can be hidden from the venue page or removed with a
- * reason (the host and players are notified). Private games show only what the venue needs for court
- * management – never their title, description, participants or chat.
- */
 export function BusinessGames({ facilityIds }: { facilityIds: string[] }) {
   const { t, lang } = useI18n()
   const me = useMe()

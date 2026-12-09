@@ -1,7 +1,3 @@
-/**
- * Generates supabase/seed.sql from src/data/facilities.ts (real LIPAS facilities only).
- * Run: npx tsx scripts/generate-seed.ts   (or via `npm run seed:sql`)
- */
 import { writeFileSync } from 'node:fs'
 import { realFacilities } from '../src/data/facilities'
 

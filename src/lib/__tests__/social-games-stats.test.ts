@@ -121,7 +121,7 @@ describe('social: friends, privacy and suggestions', () => {
     expect(ids).not.toContain('f1')
     expect(ids).not.toContain('in')
     expect(ids).not.toContain('out')
-    expect(ids[0]).toBe('mutual')          // mutual friend + shared sport ranks first
+    expect(ids[0]).toBe('mutual')
   })
   it('suggests private profiles only to people who played with them', () => {
     const users = [user('me'), user('p', { isPublic: false })]
@@ -137,7 +137,7 @@ describe('social: friends, privacy and suggestions', () => {
 describe('stats: only games that took place and were attended', () => {
   const games: Game[] = [
     game({ id: 'g1', start: at(-48), participants: ['me', 'x'], status: 'completed', hostId: 'me' }),
-    game({ id: 'g2', start: at(-24), participants: ['me', 'x', 'y'], sport: 'tennis', facilityId: 'f2' }),              // ended, not marked
+    game({ id: 'g2', start: at(-24), participants: ['me', 'x', 'y'], sport: 'tennis', facilityId: 'f2' }),
     game({ id: 'cancelled', start: at(-30), participants: ['me', 'x'], status: 'cancelled' }),
     game({ id: 'removed', start: at(-30), participants: ['me', 'x'], status: 'removed' }),
     game({ id: 'future', start: at(24), participants: ['me', 'x'] }),

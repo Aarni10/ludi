@@ -4,7 +4,6 @@ export interface GameFormValues {
   competitiveness: string; intensity: string; visibility: string; price: number; paymentMethod: string
 }
 
-/** Returns a map of field -> error key. Empty object = valid. */
 export function validateGame(v: GameFormValues, now = new Date()): Record<string, string> {
   const e: Record<string, string> = {}
   if (!v.sport) e.sport = 'required'

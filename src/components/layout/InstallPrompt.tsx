@@ -16,7 +16,6 @@ function Steps() {
   return null
 }
 
-/** One-time invitation shown after the opening animation on phones that can install the app. */
 export function InstallInvite() {
   const { t } = useI18n()
   const state = useInstallState()
@@ -50,7 +49,6 @@ export function InstallInvite() {
   )
 }
 
-/** Permanent install entry in Settings. */
 export function InstallCard() {
   const { t } = useI18n()
   const state = useInstallState()

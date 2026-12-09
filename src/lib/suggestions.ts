@@ -1,10 +1,6 @@
 import type { Facility, Game } from '@/types'
 import { SUGGESTABLE_SPORTS } from '@/data/sports'
 
-/**
- * Automatic game SUGGESTIONS – ideas, not real games. They are always flagged
- * `isSuggestion: true`, have no participants and are shown in a separate section.
- */
 export function suggestGames(facilities: Facility[], existing: Game[], now = new Date()): Game[] {
   const out: Game[] = []
   for (const sport of SUGGESTABLE_SPORTS) {

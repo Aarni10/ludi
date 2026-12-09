@@ -1,28 +1,22 @@
-/**
- * Makes a MapLibre style easier to read on a phone: larger labels, stronger halos,
- * darker label colours on light maps and clearly visible sports pitches.
- * Pure functions so they can be unit-tested; applied with setStyle(…, { transformStyle }).
- */
 import type { LayerSpecification, StyleSpecification } from 'maplibre-gl'
 
 export const LABEL_SCALE = 1.15
 const round = (n: number) => Math.round(n * 100) / 100
 
-/** Multiplies a size value: number, legacy `{ stops }` function or expression (zoom curves kept top-level). */
 export function scaleSize(v: unknown, k: number): unknown {
   if (typeof v === 'number') return round(v * k)
   if (Array.isArray(v)) {
     const op = v[0]
     if (op === 'interpolate' || op === 'interpolate-hcl' || op === 'interpolate-lab') {
-      // ['interpolate', type, input, stop1, out1, stop2, out2, …]
+
       return v.map((x, i) => (i >= 4 && (i - 4) % 2 === 0 ? scaleSize(x, k) : x))
     }
     if (op === 'step') {
-      // ['step', input, out0, stop1, out1, …]
+
       return v.map((x, i) => (i >= 2 && i % 2 === 0 ? scaleSize(x, k) : x))
     }
     if (op === 'literal') return v
-    // Any other expression cannot contain ['zoom'] (the spec only allows it at the top level).
+
     return ['*', k, v]
   }
   if (v && typeof v === 'object' && 'stops' in v && Array.isArray((v as { stops: unknown[] }).stops)) {
@@ -32,7 +26,6 @@ export function scaleSize(v: unknown, k: number): unknown {
   return v
 }
 
-/** Darkens a plain colour string (hex or rgb/rgba) towards black; other values are returned unchanged. */
 export function darken(color: unknown, amount: number): unknown {
   if (typeof color !== 'string') return color
   let r: number, g: number, b: number, a = 1

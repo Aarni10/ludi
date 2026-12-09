@@ -27,7 +27,6 @@ export const EMPTY_FILTERS: FacilityFilters = {
 export const activeFilterCount = (f: FacilityFilters) =>
   [f.sports.length > 0, f.ownership !== 'all', f.setting !== 'all', f.cost !== 'all', f.openNow, f.hasSlots, f.epassi, f.accessible, f.types.length > 0, f.maxDistanceKm != null, f.maxPrice != null, !!f.city].filter(Boolean).length
 
-/** Lowest known (demo) hourly price for a facility, or null when no verified/demo price exists. */
 export function minPrice(f: Facility): number | null {
   const prices = demoServices.filter((s) => s.facilityId === f.id).map((s) => s.pricePerHour)
   return prices.length ? Math.min(...prices) : null
@@ -52,7 +51,7 @@ export function filterFacilities(list: Facility[], f: FacilityFilters, origin: L
     if (f.city && x.city.toLowerCase() !== f.city.toLowerCase()) return false
     if (f.openNow && openState(x, now) !== 'open') return false
     if (f.hasSlots && !hasBookableSlots(x)) return false
-    // Only VERIFIED Epassi acceptance counts – unknown (null) never passes.
+
     if (f.epassi && x.epassi !== true) return false
     if (f.accessible && !x.accessibility) return false
     const price = minPrice(x)

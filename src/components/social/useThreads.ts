@@ -5,7 +5,6 @@ import type { ChatMessage, ChatThread, DemoUser } from '@/types'
 
 export interface ThreadSummary { thread: ChatThread; last?: ChatMessage; unread: number; other?: DemoUser; title: string }
 
-/** Conversations of a user with unread counts – only threads the user is a member of. */
 export function useThreads(): ThreadSummary[] {
   const me = useMe()
   const signedIn = useStore((s) => !!s.sessionUserId)

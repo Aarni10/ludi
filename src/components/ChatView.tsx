@@ -11,7 +11,6 @@ import { displayName, isBlockedEitherWay } from '@/lib/social'
 import { cn, fmtDate, fmtTime } from '@/lib/utils'
 import type { TKey } from '@/i18n'
 
-/** A game shared in a conversation: opens the game directly, and lets the invitee answer in place. */
 export function GameInviteCard({ gameId, mine }: { gameId: string; mine: boolean }) {
   const { t, lang } = useI18n()
   const me = useMe()
@@ -53,7 +52,7 @@ export function ChatView({ threadId, className }: { threadId: string; className?
   const [text, setText] = useState('')
   const end = useRef<HTMLDivElement>(null)
   const member = !!thread?.memberIds.includes(me)
-  // Only members of a conversation can read it. Messages from people the user blocked are hidden.
+
   const messages = useMemo(() => (member ? all.filter((m) => m.threadId === threadId && (m.userId === me || !isBlockedEitherWay(blocks, me, m.userId))) : []), [all, threadId, member, me, blocks])
   const other = thread?.kind === 'direct' ? thread.memberIds.find((m) => m !== me) : undefined
   const blocked = !!other && isBlockedEitherWay(blocks, me, other)

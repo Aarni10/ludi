@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom'
-import { Calendar, Lock, MapPin, Repeat, Users } from 'lucide-react'
+import { Lock, Repeat } from 'lucide-react'
 import { Badge, Card } from '@/components/ui'
-import { DemoBadge } from '@/components/facility/DataLabel'
 import { AvatarStack } from '@/components/social/People'
 import { useI18n } from '@/hooks'
 import { getFacility } from '@/data'
@@ -28,33 +27,26 @@ export function GameCard({ g, hideVenue }: { g: Game; hideVenue?: boolean }) {
   const f = getFacility(g.facilityId)
   const joined = g.participants.includes(me)
   return (
-    <Card className="relative overflow-hidden p-4 transition hover:shadow-md" data-testid={`game-card-${g.id}`}>
-      <span className="absolute inset-y-0 left-0 w-1.5" style={{ background: sportMeta(g.sport).color }} aria-hidden />
-      <div className="flex items-start justify-between gap-2">
+    <Card className="relative p-4 transition hover:border-ink/30" data-testid={`game-card-${g.id}`}>
+      <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: sportMeta(g.sport).color }}>{t(`sport.${g.sport}` as TKey)}</p>
-          <Link to={`/games/${g.id}`} className="line-clamp-1 font-semibold after:absolute after:inset-0">{g.title}</Link>
+          <p className="text-xs font-semibold" style={{ color: sportMeta(g.sport).color }}>{t(`sport.${g.sport}` as TKey)} · {fmtDate(g.start, lang)} {fmtTime(g.start, lang)}</p>
+          <Link to={`/games/${g.id}`} className="mt-0.5 line-clamp-1 text-base font-semibold after:absolute after:inset-0">
+            {g.visibility === 'private' && <Lock className="mr-1 inline h-3.5 w-3.5 align-[-2px]" aria-label={t('common.private')} />}{g.title}
+          </Link>
+          <p className="mt-0.5 truncate text-sm text-muted">{hideVenue ? g.courtName ?? displayName(host, me) : f?.name}</p>
         </div>
         <GameStatusBadge g={g} className="shrink-0 whitespace-nowrap" />
       </div>
-      <div className="mt-2 space-y-1 text-xs text-muted">
-        <p className="flex items-center gap-1.5"><Calendar className="h-3.5 w-3.5" />{fmtDate(g.start, lang)} {fmtTime(g.start, lang)} · {g.durationMin} min</p>
-        {!hideVenue && <p className="flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5" />{f?.name}{g.courtName ? ` · ${g.courtName}` : ''}</p>}
-        {hideVenue && g.courtName && <p className="flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5" />{g.courtName}</p>}
-        <p className="flex items-center gap-1.5"><Users className="h-3.5 w-3.5" />{t('games.hostedBy', { name: displayName(host, me) })}</p>
+      <div className="mt-3 flex items-center justify-between gap-2 text-xs">
+        <span className="flex items-center gap-2"><AvatarStack ids={g.participants} max={5} size={24} /><span className="font-semibold">{g.participants.length}/{g.maxPlayers}</span></span>
+        <span className="flex items-center gap-2 text-muted">
+          {g.recurringWeekly && <Repeat className="h-3.5 w-3.5" aria-label={t('games.recurring')} />}
+          <span>{t('games.skill')} {g.skill}/5</span>
+          <span className="font-semibold text-ink">{g.price > 0 ? `${eur(g.price, lang)}` : t('common.free')}</span>
+        </span>
       </div>
-      <div className="mt-3 flex items-center justify-between gap-2">
-        <span className="flex items-center gap-2"><AvatarStack ids={g.participants} max={5} size={24} /><span className="text-xs font-semibold">{g.participants.length}/{g.maxPlayers}</span></span>
-        <span className="text-xs font-semibold">{g.price > 0 ? `${eur(g.price, lang)} / ${t('games.perPlayer')}` : t('common.free')}</span>
-      </div>
-      <div className="mt-2 flex flex-wrap gap-1">
-        <Badge>{t('games.skill')} {g.skill}/5</Badge>
-        <Badge>{t(`games.${g.competitiveness}` as TKey)}</Badge>
-        {g.visibility === 'private' && <Badge tone="neutral"><Lock className="h-3 w-3" />{t('common.private')}</Badge>}
-        {g.recurringWeekly && <Badge><Repeat className="h-3 w-3" />{t('games.recurring')}</Badge>}
-        {joined && <Badge tone="primary">✓ {t('games.youreIn')}</Badge>}
-        {g.isDemo && <DemoBadge />}
-      </div>
+      {joined && <p className="mt-2 text-xs font-semibold text-emerald-700">{t('games.youreIn')}</p>}
     </Card>
   )
 }

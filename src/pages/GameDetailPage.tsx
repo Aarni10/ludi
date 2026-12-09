@@ -4,7 +4,6 @@ import {
   AlertTriangle, ArrowLeft, Ban, Calendar, CalendarPlus, CheckCircle2, Clock, Copy, Euro, Link2, Lock, MapPin, MessageCircle, Repeat, Share2, ShieldCheck, Trophy, UserPlus, Users, X,
 } from 'lucide-react'
 import { Badge, Button, Card, Empty, SectionTitle, Sheet, Switch, Tabs } from '@/components/ui'
-import { DemoBadge, DataLabel } from '@/components/facility/DataLabel'
 import { TeamBuilder } from '@/components/games/TeamBuilder'
 import { GameStatusBadge } from '@/components/games/GameCard'
 import { ChatView } from '@/components/ChatView'
@@ -56,7 +55,7 @@ export default function GameDetailPage() {
 
   const visible = canSeeGame(g, viewer, s.gameInvites, token) || (!!viewer && g.status === 'removed' && g.participants.includes(viewer))
   if (!visible) {
-    // Private game: outsiders see nothing about it, only a way to ask the host for access.
+
     const requested = g.joinRequests.includes(me)
     return (
       <div>
@@ -94,7 +93,7 @@ export default function GameDetailPage() {
 
   const share = async () => {
     if (!shareUrl) { toast(t('games.shareDisabled')); return }
-    if (navigator.share) { try { await navigator.share({ title: g.title, url: shareUrl }) } catch { /* cancelled */ } }
+    if (navigator.share) { try { await navigator.share({ title: g.title, url: shareUrl }) } catch {  } }
     else { await navigator.clipboard?.writeText(shareUrl); toast(t('common.copied')) }
   }
   const resultToast = (r: JoinResult | 'declined' | 'notFound') => toast(t(`invite.result.${r}` as TKey))
@@ -116,7 +115,6 @@ export default function GameDetailPage() {
           {g.visibility === 'private' && <Badge><Lock className="h-3 w-3" />{t('common.private')}</Badge>}
           {g.recurringWeekly && <Badge><Repeat className="h-3 w-3" />{t('games.recurring')}</Badge>}
           {g.organizer?.kind === 'business' && <Badge tone="blue">{t('games.byVenue')}</Badge>}
-          {g.isDemo && <DemoBadge />}
         </div>
         <h1 className="mt-2 text-2xl font-bold" data-testid="game-title">{g.title}</h1>
         {g.description && <p className="mt-1 whitespace-pre-wrap text-sm text-muted">{g.description}</p>}
@@ -132,10 +130,9 @@ export default function GameDetailPage() {
           <Badge>{t('games.intensity')}: {t(`games.${g.intensity}` as TKey)}</Badge>
         </div>
 
-        {/* Court booking state – never shown as confirmed unless booked through LUDI. */}
         {g.bookingStatus === 'confirmed' ? (
           <div className="mt-4 flex items-start gap-2 rounded-2xl bg-emerald-500/10 p-3 text-xs text-emerald-800 dark:text-emerald-300" data-testid="booking-confirmed">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" /><span><b>{t('games.bookingConfirmed')}</b> {t('games.bookingConfirmedSub')} <DataLabel label="simulated" /></span>
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" /><span><b>{t('games.bookingConfirmed')}</b> {t('games.bookingConfirmedSub')}</span>
           </div>
         ) : g.bookingStatus === 'external' && status !== 'ended' ? (
           <div className="mt-4 flex items-start gap-2 rounded-2xl bg-amber-400/15 p-3 text-xs text-amber-900 dark:text-amber-200" data-testid="booking-external">

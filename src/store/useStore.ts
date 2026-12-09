@@ -45,7 +45,6 @@ interface DataState {
   audit: AuditEntry[]
 }
 
-/** Fields of a new game that the host chooses. Everything else is set by the store. */
 export type NewGame = Pick<Game,
   'sport' | 'title' | 'description' | 'facilityId' | 'start' | 'durationMin' | 'minPlayers' | 'maxPlayers' | 'ageMin' | 'ageMax' | 'skill'
   | 'competitiveness' | 'intensity' | 'visibility' | 'price' | 'paymentMethod' | 'recurringWeekly'> & Partial<Pick<Game, 'courtName' | 'serviceId' | 'inviteLinkEnabled' | 'organizer'>>
@@ -59,10 +58,10 @@ interface State extends DataState {
   lang: Lang
   langChosen: boolean
   theme: ThemeMode
-  /** 'bright' keeps the base map light in every theme; 'theme' uses a dark map in dark mode. */
+
   mapLook: 'bright' | 'theme'
   splashSeen: boolean
-  /** Signed-in user of THIS browser tab (kept per tab, see readSession). */
+
   sessionUserId: string | null
   profile: Profile
   roles: Role[]
@@ -77,7 +76,7 @@ interface State extends DataState {
   setMapLook: (m: 'bright' | 'theme') => void
   setSplashSeen: (v: boolean) => void
   login: (profile?: Partial<Profile>) => void
-  /** Local demo only: act as another fictional demo user (for testing friends, invites and messages). */
+
   switchUser: (userId: string) => void
   logout: () => void
   updateProfile: (p: Partial<Profile>) => void
@@ -176,10 +175,6 @@ const seed = (): DataState => {
   }
 }
 
-/* ---- Per-tab session ------------------------------------------------------------------------
- * The data itself lives in localStorage and is shared by every tab of this browser (changes in one
- * tab appear in the others via the `storage` event = local "realtime"). WHO is signed in is kept per
- * tab in sessionStorage, so two tabs can be two different demo users chatting with each other. */
 const TAB_KEY = 'ludi-tab-user'
 const LAST_KEY = 'ludi-last-user'
 function readSession(): string | null | undefined {
@@ -188,15 +183,15 @@ function readSession(): string | null | undefined {
     if (tab !== null) return tab || null
     const last = localStorage.getItem(LAST_KEY)
     if (last !== null) return last || null
-  } catch { /* storage unavailable */ }
+  } catch {  }
   return undefined
 }
 function writeSession(id: string | null) {
-  try { sessionStorage.setItem(TAB_KEY, id ?? ''); localStorage.setItem(LAST_KEY, id ?? '') } catch { /* ignore */ }
+  try { sessionStorage.setItem(TAB_KEY, id ?? ''); localStorage.setItem(LAST_KEY, id ?? '') } catch {  }
 }
 
 const now = () => new Date().toISOString()
-const DEFAULT_PROFILE: Profile = { name: 'Demo-käyttäjä', email: '', birthYear: null, isPublic: false, showStats: true }
+const DEFAULT_PROFILE: Profile = { name: 'Aleksi H.', email: '', birthYear: null, isPublic: false, showStats: true }
 const EXCLUSIVE = new Set(['court', 'hall'])
 const token = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join('')
 const nameOf = (u: DemoUser | undefined) => (u ? (u.showRealName ? u.name : `@${u.username}`) : '')
@@ -204,7 +199,7 @@ const nameOf = (u: DemoUser | undefined) => (u ? (u.showRealName ? u.name : `@${
 export const useStore = create<State>()(
   persist(
     (set, get) => {
-      /** Current user of this tab. Signed-out visitors browse as the local demo account. */
+
       const me = () => get().sessionUserId ?? ME
       const user = (id: string) => get().users.find((u) => u.id === id)
       const touch = (id = me()) => set((s) => ({ users: s.users.map((u) => (u.id === id ? { ...u, lastActiveAt: now() } : u)) }))
@@ -300,7 +295,7 @@ export const useStore = create<State>()(
           for (let w = 0; w < Math.max(1, recurringWeeks); w++) {
             const start = new Date(slot.start)
             start.setDate(start.getDate() + 7 * w)
-            // Server-side style check: never two confirmed bookings of the same court at the same time.
+
             if (exclusive && courtConflict([...s.bookings, ...created], slot.serviceId, start.toISOString(), slot.durationMin)) {
               if (w === 0) return []
               continue
@@ -316,7 +311,7 @@ export const useStore = create<State>()(
             payments.push({ id: paymentId, userId, kind: slot.coachId ? 'coaching' : 'booking', amount: price.total, description: serviceName, createdAt: now(), simulated: true, relatedId: b.id })
           }
           set((st) => ({ bookings: [...created, ...st.bookings], payments: [...payments, ...st.payments] }))
-          get().notify('booking', 'notif.booking', `${serviceName} – ${new Date(slot.start).toLocaleString()}`, '/profile/bookings')
+          get().notify('booking', 'notif.booking', `${serviceName} · ${new Date(slot.start).toLocaleString()}`, '/profile/bookings')
           get().log('booking.create', created.map((c) => c.id).join(','))
           return created
         },
@@ -335,7 +330,7 @@ export const useStore = create<State>()(
             bookings: st.bookings.map((x) => (x.id === id ? { ...x, status: 'cancelled' } : x)),
             payments: refund > 0 ? [{ id: uid('pay'), userId: b.userId, kind: 'refund', amount: -refund, description: `Refund: ${b.serviceName}`, createdAt: now(), simulated: true, relatedId: b.id }, ...st.payments] : st.payments,
           }))
-          // A game whose court booking is cancelled no longer has a confirmed court.
+
           set((st) => ({ games: st.games.map((g) => (g.bookingId === id ? { ...g, bookingStatus: 'external' as const, bookingId: undefined } : g)) }))
           get().notify('payment', 'notif.payment', `Refund ${refund.toFixed(2)} € (simulated)`, '/profile/payments', { userId: b.userId })
           get().log('booking.cancel', id)
@@ -353,7 +348,7 @@ export const useStore = create<State>()(
           const id = uid('g')
           let bookingStatus: Game['bookingStatus'] = 'external'
           let bookingId: string | undefined
-          // Booking and game are created together: the court is booked through LUDI only at partner venues.
+
           if (facility?.booking === 'ludi' && service) {
             if (EXCLUSIVE.has(service.kind) && courtConflict(s.bookings, service.id, input.start, input.durationMin)) return { ok: false, error: 'conflict' }
             const price = priceBreakdown(priceForDuration(service.pricePerHour, input.durationMin), s.platform)
@@ -368,7 +363,7 @@ export const useStore = create<State>()(
               payments: [{ id: b.paymentId!, userId: hostId, kind: 'booking', amount: price.total, description: b.serviceName, createdAt: now(), simulated: true, relatedId: b.id }, ...st.payments],
             }))
           }
-          // Only the venue's own business may publish a game as organised by the business.
+
           const organizer = input.organizer && facility?.businessId === input.organizer.id && isVenueAdmin({ facilityId: input.facilityId } as Game) ? input.organizer : undefined
           const game: Game = {
             ...input, organizer, id, hostId, participants: [hostId], waitlist: [], joinRequests: [], teams: [], status: 'open', isDemo: true,
@@ -427,7 +422,7 @@ export const useStore = create<State>()(
           updateGame(id, (x) => {
             const participants = x.participants.filter((u) => u !== uidMe)
             const waitlist = x.waitlist.filter((u) => u !== uidMe)
-            // The first person on the waiting list gets the free spot automatically.
+
             if (wasPlayer && waitlist.length) { promoted = waitlist.shift()!; participants.push(promoted) }
             return { ...x, participants, waitlist, teams: x.teams.map((t) => ({ ...t, playerIds: t.playerIds.filter((p) => p !== uidMe) })) }
           })
@@ -458,7 +453,7 @@ export const useStore = create<State>()(
             if (!areFriends(s.friendRequests, fromId, toId)) { skipped.push({ id: toId, reason: 'notFriend' }); continue }
             if (g.participants.includes(toId) || g.waitlist.includes(toId)) { skipped.push({ id: toId, reason: 'already' }); continue }
             if (s.gameInvites.some((i) => i.gameId === gameId && i.toId === toId && i.status === 'pending')) { skipped.push({ id: toId, reason: 'duplicate' }); continue }
-            // Never invite more people than there are free spots.
+
             if (g.participants.length + pending >= g.maxPlayers) { skipped.push({ id: toId, reason: 'full' }); continue }
             pending++
             invites.push({ id: uid('gi'), gameId, fromId, toId, status: 'pending', sentAt: now() })
@@ -490,7 +485,7 @@ export const useStore = create<State>()(
             set((st) => ({ gameInvites: st.gameInvites.map((i) => (i.id === inviteId ? { ...i, status: 'accepted', respondedAt: now() } : i)) }))
             return 'already'
           }
-          // Joining requires a free spot: a full game keeps the invite pending.
+
           if (blocker) return blocker
           const r = addToGame(g, me())
           get().notify('game_invite', 'notif.inviteAccepted', g.title, `/games/${g.id}`, { userId: inv.fromId, actorId: inv.toId })
@@ -507,7 +502,7 @@ export const useStore = create<State>()(
           if (!g || g.hostId !== me() || g.status !== 'open') return
           updateGame(id, (x) => ({ ...x, status: 'cancelled' }))
           set((st) => ({ gameInvites: st.gameInvites.map((i) => (i.gameId === id && i.status === 'pending' ? { ...i, status: 'cancelled' } : i)) }))
-          // Players who paid in the app get their fee back in full when the host cancels (simulated).
+
           const st = get()
           const refunds = st.payments.filter((p) => p.kind === 'game_fee' && p.relatedId === id && !st.payments.some((r) => r.kind === 'refund' && r.relatedId === id && r.userId === p.userId))
           if (refunds.length) set((x) => ({ payments: [...refunds.map((p): Payment => ({ id: uid('pay'), userId: p.userId, kind: 'refund', amount: -p.amount, description: `Refund: ${g.title}`, createdAt: now(), simulated: true, relatedId: id })), ...x.payments] }))
@@ -536,7 +531,7 @@ export const useStore = create<State>()(
           if (!g || !isVenueAdmin(g) || g.status !== 'open' || reason.trim().length < 3) return false
           updateGame(id, (x) => ({ ...x, status: 'removed', removedReason: reason.trim() }))
           set((st) => ({ gameInvites: st.gameInvites.map((i) => (i.gameId === id && i.status === 'pending' ? { ...i, status: 'cancelled' } : i)) }))
-          get().notify('game_update', 'notif.gameRemoved', `${g.title} – ${reason.trim()}`, `/games/${id}`, { userId: g.hostId })
+          get().notify('game_update', 'notif.gameRemoved', `${g.title} · ${reason.trim()}`, `/games/${id}`, { userId: g.hostId })
           notifyPlayers(g, 'notif.gameRemoved', g.title, g.hostId)
           get().log('venue.removeGame', `${id}: ${reason.trim()}`)
           return true
@@ -555,7 +550,7 @@ export const useStore = create<State>()(
           const from = me()
           const body = text.trim().slice(0, 2000)
           const th = s.threads.find((t) => t.id === threadId)
-          // Only members can post; blocked people cannot message each other.
+
           if (!body || !th || !th.memberIds.includes(from)) return false
           if (th.kind === 'direct' && th.memberIds.some((m) => m !== from && isBlockedEitherWay(s.blocks, from, m))) return false
           const at = now()
@@ -566,7 +561,7 @@ export const useStore = create<State>()(
           if (extra?.kind !== 'game_invite') {
             for (const m of th.memberIds) {
               if (m === from || isBlockedEitherWay(s.blocks, from, m)) continue
-              // One unread notification per conversation is enough.
+
               if (get().notifications.some((n) => n.userId === m && !n.read && n.kind === 'message' && n.link === `/messages/${threadId}`)) continue
               get().notify('message', 'notif.message', body.slice(0, 80), `/messages/${threadId}`, { userId: m, actorId: from })
             }
@@ -638,7 +633,7 @@ export const useStore = create<State>()(
           const between = (x: { fromId: string; toId: string }) => (x.fromId === a && x.toId === userId) || (x.fromId === userId && x.toId === a)
           set((s) => ({
             blocks: s.blocks.some((b) => b.blockerId === a && b.blockedId === userId) ? s.blocks : [...s.blocks, { blockerId: a, blockedId: userId, at: now() }],
-            // Blocking ends the friendship, open requests and pending game invites between the two.
+
             friendRequests: s.friendRequests.filter((r) => !between(r)),
             gameInvites: s.gameInvites.map((i) => (between(i) && i.status === 'pending' ? { ...i, status: 'cancelled' } : i)),
             notifications: s.notifications.filter((n) => !(n.userId === a && n.actorId === userId && !n.read)),
@@ -724,7 +719,7 @@ export const useStore = create<State>()(
     {
       name: 'ludi-demo-v1',
       version: 3,
-      // The signed-in user is per tab (sessionStorage), never shared through localStorage.
+
       partialize: (s) => { const { sessionUserId: _omit, ...rest } = s; return rest as State },
       merge: (persisted, current) => {
         const { sessionUserId: legacy, ...rest } = (persisted ?? {}) as Partial<State>
@@ -733,9 +728,9 @@ export const useStore = create<State>()(
       },
       migrate: (persisted, version) => {
         let p = persisted as Record<string, unknown>
-        // v2: new yellow brand – replace any stored v1 palette.
+
         if (version < 2) p = { ...p, brand: DEFAULT_BRAND }
-        // v3: per-user social model (friend requests, blocks, game invites, read state) and game history.
+
         if (version < 3) {
           const { friends: _f, blocked: _b, ...rest } = p
           const fresh = seed()
@@ -747,15 +742,13 @@ export const useStore = create<State>()(
   ),
 )
 
-/** Keep every open tab of this browser in sync: the local stand-in for realtime updates. */
 if (typeof window !== 'undefined') {
   window.addEventListener('storage', (e) => { if (e.key === 'ludi-demo-v1') void useStore.persist.rehydrate() })
 }
 
-/** Id of the user acting in this tab. */
 export const currentUserId = () => useStore.getState().sessionUserId ?? ME
 export const useMe = () => useStore((s) => s.sessionUserId ?? ME)
-/** Signed-in user, or null for a signed-out visitor (used for privacy checks). */
+
 export const useViewer = () => useStore((s) => s.sessionUserId)
 
 export const useT = () => {

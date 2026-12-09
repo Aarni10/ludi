@@ -58,8 +58,8 @@ export function TeamBuilder({ game, editable }: { game: Game; editable: boolean 
           <div>
             <p className="mb-1 text-xs font-semibold text-muted">{t('teams.separate')}</p>
             <div className="flex gap-2">
-              <Select value={pa} onChange={(e) => setPa(e.target.value)} aria-label="A"><option value="">—</option>{game.participants.map((p) => <option key={p} value={p}>{name(p)}</option>)}</Select>
-              <Select value={pb} onChange={(e) => setPb(e.target.value)} aria-label="B"><option value="">—</option>{game.participants.map((p) => <option key={p} value={p}>{name(p)}</option>)}</Select>
+              <Select value={pa} onChange={(e) => setPa(e.target.value)} aria-label="A"><option value="">-</option>{game.participants.map((p) => <option key={p} value={p}>{name(p)}</option>)}</Select>
+              <Select value={pb} onChange={(e) => setPb(e.target.value)} aria-label="B"><option value="">-</option>{game.participants.map((p) => <option key={p} value={p}>{name(p)}</option>)}</Select>
               <Button variant="outline" onClick={() => { if (pa && pb && pa !== pb) { setApart([...apart, [pa, pb]]); setPa(''); setPb('') } }}>+</Button>
             </div>
             <div className="mt-2 flex flex-wrap gap-1">{apart.map(([a, b], i) => <Badge key={i}>{name(a)} ≠ {name(b)} <button onClick={() => setApart(apart.filter((_, j) => j !== i))} aria-label={t('common.remove')}><X className="h-3 w-3" /></button></Badge>)}</div>

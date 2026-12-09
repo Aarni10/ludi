@@ -1,4 +1,3 @@
-// Writes dist-pwa/sw.js with the list of files to keep offline and a content-based version.
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import path from 'node:path'
@@ -13,7 +12,7 @@ const walk = (d) => {
   }
 }
 walk(dir)
-// index.html is cached as the scope root ('./'); screenshots are only used by the install dialog.
+
 const assets = files.filter((f) => f !== 'sw.js' && f !== 'index.html' && !f.startsWith('screenshots/')).sort()
 const template = readFileSync(path.resolve(import.meta.dirname, 'sw-template.js'), 'utf8')
 const hash = createHash('sha256').update(template)

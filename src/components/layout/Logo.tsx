@@ -1,7 +1,6 @@
 import { useStore } from '@/store/useStore'
 import { cn } from '@/lib/utils'
 
-/** LUDI mark: a ball split by a fast diagonal "track" line, next to the wordmark. */
 export function LogoMark({ size = 32, className }: { size?: number; className?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden className={className}>

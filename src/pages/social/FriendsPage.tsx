@@ -46,7 +46,7 @@ export default function FriendsPage() {
   const meId = useMe()
   const s = useStore()
   const add = useFriendAction()
-  // Search and tab live in the URL so returning from a profile restores them.
+
   const [params, setParams] = useSearchParams()
   const q = params.get('q') ?? ''
   const tab = (params.get('tab') as Tab) || 'all'
@@ -60,14 +60,14 @@ export default function FriendsPage() {
   const incoming = incomingRequests(s.friendRequests, meId).filter((r) => !isBlockedEitherWay(s.blocks, meId, r.fromId))
   const outgoing = outgoingRequests(s.friendRequests, meId)
   const suggestions = useMemo(() => friendSuggestions(meId, s.users, s.friendRequests, s.blocks, s.games), [meId, s.users, s.friendRequests, s.blocks, s.games])
-  // Search across everyone else, so new people can be found by name or username. Blocked people never appear.
+
   const others = q ? s.users.filter((u) => u.id !== meId && !isBlockedEitherWay(s.blocks, meId, u.id) && !areFriends(s.friendRequests, meId, u.id) && matches(u, q) && (u.isPublic || u.username.toLowerCase().startsWith(q.toLowerCase().replace(/^@/, '')))) : []
 
   const message = (id: string) => { const th = s.openDirectThread(id); if (th) nav(`/messages/${encodeURIComponent(th)}`) }
 
   return (
     <LoginGate>
-      <PageHeader title={t('friends.title')} subtitle={t('friends.subtitle')} />
+      <PageHeader title={t('friends.title')} />
       <div className="relative mb-3">
         <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
         <Input value={q} onChange={(e) => update('q', e.target.value)} placeholder={t('friends.search')} aria-label={t('friends.search')} className="pl-10" />

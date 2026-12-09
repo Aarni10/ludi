@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Award, CalendarDays, Clock, Flag, Lock, MapPin, Medal, Repeat2, Swords, Trophy, UserPlus, Users } from 'lucide-react'
 import { Badge, Button, Card, Chip, Empty, PageHeader, SectionTitle } from '@/components/ui'
-import { DemoBadge } from '@/components/facility/DataLabel'
 import { UserAvatar } from '@/components/social/People'
 import { LoginGate } from '@/components/social/LoginGate'
 import { InviteToPlaySheet } from '@/components/social/InviteToPlaySheet'
@@ -52,7 +51,7 @@ export default function StatsPage() {
   return (
     <LoginGate>
       {!own && <Button variant="ghost" size="sm" onClick={() => nav(-1)} className="mb-3"><ArrowLeft className="h-4 w-4" />{t('common.back')}</Button>}
-      <PageHeader title={own ? t('stats.title') : `${t('stats.title')} · ${displayName(user, meId)}`} subtitle={t('stats.subtitle')} action={st.includesDemo ? <DemoBadge /> : undefined} />
+      <PageHeader title={own ? t('stats.title') : `${t('stats.title')} · ${displayName(user, meId)}`} />
       <div className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 scrollbar-none" role="group" aria-label={t('stats.range')}>
         {STATS_RANGES.map((r) => <Chip key={r} active={range === r} onClick={() => setRange(r)}>{t(`stats.range.${r}` as TKey)}</Chip>)}
       </div>
@@ -74,7 +73,6 @@ export default function StatsPage() {
               </Card>
             ))}
           </div>
-          <p className="mt-2 text-[11px] text-muted">{t('stats.howCounted')}</p>
 
           <SectionTitle>{t('stats.partners')}</SectionTitle>
           {st.partners.length ? (

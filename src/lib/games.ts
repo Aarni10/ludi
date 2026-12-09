@@ -1,4 +1,3 @@
-/** Pure game rules shared by the store, the UI and the tests. */
 import type { Booking, DemoUser, Game, GameDisplayStatus, GameInvite } from '@/types'
 
 export const gameEnd = (g: Pick<Game, 'start' | 'durationMin'>) => new Date(new Date(g.start).getTime() + g.durationMin * 60_000)
@@ -17,7 +16,6 @@ export const freeSpots = (g: Game) => Math.max(0, g.maxPlayers - g.participants.
 export const hasPendingInvite = (invites: GameInvite[], gameId: string, userId: string) =>
   invites.some((i) => i.gameId === gameId && i.toId === userId && i.status === 'pending')
 
-/** Who may see a game's details. Private games: host, participants, waitlist, invited people and link holders only. */
 export function canSeeGame(g: Game, userId: string | null, invites: GameInvite[], token?: string | null): boolean {
   if (g.visibility === 'public') return g.status !== 'removed' || g.hostId === userId
   if (!userId) return !!token && !!g.inviteLinkEnabled && token === g.inviteToken
@@ -26,13 +24,11 @@ export function canSeeGame(g: Game, userId: string | null, invites: GameInvite[]
   return !!token && !!g.inviteLinkEnabled && token === g.inviteToken
 }
 
-/** Shown in public lists (venue page, game discovery, map). */
 export const isListedPublicly = (g: Game, now = new Date()) =>
   g.visibility === 'public' && g.status === 'open' && !g.hiddenByVenue && gameEnd(g) > now
 
 export type JoinBlocker = 'cancelled' | 'removed' | 'started' | 'full' | 'age' | 'private' | 'blocked' | 'already'
 
-/** Why a user cannot join right now (null = can join). `full` still allows the waiting list for public games. */
 export function joinBlocker(
   g: Game, user: DemoUser | undefined, opts: { invites: GameInvite[]; token?: string | null; blockedEitherWay: boolean; now?: Date; viaInvite?: boolean },
 ): JoinBlocker | null {
@@ -56,7 +52,6 @@ export function joinBlocker(
   return null
 }
 
-/** Two bookings of the same court overlap in time. Exclusive spaces only (courts, halls). */
 export function courtConflict(bookings: Booking[], serviceId: string, start: string, durationMin: number, ignoreId?: string): Booking | undefined {
   const s = new Date(start).getTime()
   const e = s + durationMin * 60_000
@@ -70,7 +65,6 @@ export function courtConflict(bookings: Booking[], serviceId: string, start: str
   })
 }
 
-/** RFC 5545 calendar file for "Add to calendar". */
 export function gameToIcs(g: Game, venueName: string, url: string, now = new Date()): string {
   const fmt = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
   const esc = (t: string) => t.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/[,;]/g, (m) => `\\${m}`)

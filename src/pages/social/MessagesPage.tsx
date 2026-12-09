@@ -28,7 +28,7 @@ function ThreadList({ active }: { active?: string }) {
             </span>
             <span className="flex items-center justify-between gap-2">
               <span className={cn('truncate text-xs', unread ? 'font-semibold text-ink' : 'text-muted')}>
-                {last ? (last.kind === 'game_invite' ? `🏅 ${t('chat.gameInvite')}: ${last.text}` : last.text) : t('chat.empty')}
+                {last ? (last.kind === 'game_invite' ? `${t('chat.gameInvite')}: ${last.text}` : last.text) : t('chat.empty')}
               </span>
               {unread > 0 && <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-bold text-primary-fg" aria-label={t('chat.unread', { n: unread })}>{unread}</span>}
             </span>
@@ -79,7 +79,7 @@ export default function MessagesPage() {
   return (
     <LoginGate>
       <div className={cn(active && 'hidden md:block')}>
-        <PageHeader title={t('nav.messages')} subtitle={t('chat.subtitle')} action={<Button size="sm" variant="outline" onClick={() => setNewOpen(true)}><MessageCirclePlus className="h-4 w-4" />{t('chat.new')}</Button>} />
+        <PageHeader title={t('nav.messages')} action={<Button size="sm" variant="outline" onClick={() => setNewOpen(true)}><MessageCirclePlus className="h-4 w-4" />{t('chat.new')}</Button>} />
       </div>
       <div className="grid gap-4 md:grid-cols-[300px_1fr]">
         <div className={cn(active && 'hidden md:block')}><ThreadList active={active} /></div>

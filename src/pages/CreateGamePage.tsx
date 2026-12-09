@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { AlertTriangle, ArrowLeft, Check, CheckCircle2, Lock, MapPin, Search, ShieldCheck, Users } from 'lucide-react'
 import { Badge, Button, Card, Chip, Empty, Field, Input, PageHeader, Select, Switch, Textarea } from '@/components/ui'
-import { DataLabel, DemoBadge } from '@/components/facility/DataLabel'
 import { LoginGate } from '@/components/social/LoginGate'
 import { UserAvatar } from '@/components/social/People'
 import { useI18n, toast } from '@/hooks'
@@ -25,7 +24,6 @@ function Summary({ k, v }: { k: TKey; v: React.ReactNode }) {
   return <div className="flex justify-between gap-3 border-b border-line py-2 text-sm last:border-0"><span className="text-muted">{t(k)}</span><span className="text-right font-semibold">{v}</span></div>
 }
 
-/** Create a game in ten steps. At LUDI partner venues the court is booked together with the game. */
 export default function CreateGamePage() {
   const { id: routeVenue } = useParams()
   const [params] = useSearchParams()
@@ -152,7 +150,6 @@ export default function CreateGamePage() {
                     <span className="text-xs text-muted">{eur(sv.pricePerHour, lang)}/h · {t('wizard.capacity', { n: sv.capacity })} · {sv.durations.join('/')} min</span>
                   </button>
                 ))}
-                <DataLabel label="simulated" />
               </div>
             )}
             {venue && !ludi && (
@@ -283,20 +280,20 @@ export default function CreateGamePage() {
           <>
             <div>
               <Summary k="games.venue" v={<>{venue?.name}{service ? ` · ${service.name}` : courtName ? ` · ${courtName}` : ''}</>} />
-              <Summary k="common.time" v={start ? `${fmtDate(start, lang)} ${fmtTime(start, lang)} · ${duration} min` : '—'} />
+              <Summary k="common.time" v={start ? `${fmtDate(start, lang)} ${fmtTime(start, lang)} · ${duration} min` : '-'} />
               <Summary k="games.visibility" v={t(`common.${visibility}` as TKey)} />
-              <Summary k="common.sport" v={sport ? t(`sport.${sport}` as TKey) : '—'} />
+              <Summary k="common.sport" v={sport ? t(`sport.${sport}` as TKey) : '-'} />
               <Summary k="games.titleField" v={title} />
               <Summary k="common.participants" v={`${minPlayers}–${maxPlayers}`} />
               <Summary k="games.skill" v={`${skill}/5 · ${t(`games.${competitiveness}` as TKey)}`} />
               <Summary k="wizard.feePerPlayer" v={price > 0 ? `${eur(price, lang)} · ${t(paymentMethod === 'in_app' ? 'games.payInApp' : 'games.payOnSite')}` : t('games.payFree')} />
-              <Summary k="wizard.invite" v={invitees.length ? invitees.map((x) => displayName(s.users.find((u) => u.id === x), me)).join(', ') : '—'} />
+              <Summary k="wizard.invite" v={invitees.length ? invitees.map((x) => displayName(s.users.find((u) => u.id === x), me)).join(', ') : '-'} />
             </div>
             {ludi ? (
               <div className="space-y-2 rounded-2xl bg-emerald-500/10 p-3 text-sm text-emerald-900 dark:text-emerald-200">
                 <p className="flex items-center gap-2 font-semibold"><ShieldCheck className="h-4 w-4" />{t('wizard.bookingIncluded')}</p>
                 <p className="text-xs">{t('wizard.bookingCost', { amount: eur(priceBreakdown(courtCost, s.platform).total, lang) })}</p>
-                <DemoBadge />
+
               </div>
             ) : (
               <div className="flex items-start gap-2 rounded-2xl bg-amber-400/15 p-3 text-xs text-amber-900 dark:text-amber-200" data-testid="wizard-external"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" /><span>{t('wizard.externalConfirm')}</span></div>

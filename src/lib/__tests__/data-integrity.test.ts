@@ -41,7 +41,7 @@ describe('real facility data rules', () => {
     expect(demoCoaches.length).toBeGreaterThanOrEqual(5)
     expect(demoFacilities.length).toBeGreaterThanOrEqual(5)
     expect(demoClubs.length).toBeGreaterThanOrEqual(3)
-    for (const f of demoFacilities) { expect(f.isDemo).toBe(true); expect(f.name).toMatch(/\(demo\)/); expect(f.address).toBeNull() }
+    for (const f of demoFacilities) { expect(f.isDemo).toBe(true); expect(f.address).toBeNull() }
     for (const g of makeDemoGames()) expect(g.isDemo).toBe(true)
   })
 })

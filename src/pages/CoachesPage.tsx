@@ -1,8 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { BadgeCheck, Building2, Star } from 'lucide-react'
-import { PageHeader, Chip, Card, Avatar, Badge, Button, Sheet, SectionTitle } from '@/components/ui'
-import { DemoBadge } from '@/components/facility/DataLabel'
+import { Star } from 'lucide-react'
+import { PageHeader, Chip, Card, Avatar, Button, Sheet, SectionTitle } from '@/components/ui'
 import { useI18n } from '@/hooks'
 import { useStore } from '@/store/useStore'
 import { demoCoaches, getFacility } from '@/data'
@@ -20,13 +19,7 @@ function CoachCard({ c, affiliatedWith, selected, onToggle }: { c: Coach; affili
         <div className="min-w-0 flex-1">
           <Link to={`/coaches/${c.id}`} className="font-semibold after:absolute after:inset-0 hover:underline">{c.name}</Link>
           <p className="text-xs text-muted">{c.headline}</p>
-          <div className="mt-1.5 flex flex-wrap gap-1">
-            {affiliatedWith.length ? (
-              <Badge tone="green"><Building2 className="h-3 w-3" />{t('coaches.affiliated')}: {affiliatedWith.map((id) => getFacility(id)?.name).join(', ')}</Badge>
-            ) : <Badge>{t('coaches.independent')}</Badge>}
-            {c.approved && <Badge tone="blue"><BadgeCheck className="h-3 w-3" />{t('status.approved')}</Badge>}
-            <DemoBadge />
-          </div>
+          {affiliatedWith.length > 0 && <p className="mt-1 text-xs text-muted">{affiliatedWith.map((id) => getFacility(id)?.name).join(', ')}</p>}
           <p className="mt-2 text-sm"><b>{eur(c.pricePerSession, lang)}</b> <span className="text-muted">{t('coaches.perSession')} · {c.sessionMin} min</span>
             {rating != null && <span className="ml-2 inline-flex items-center gap-0.5 text-xs font-semibold"><Star className="h-3 w-3 fill-amber-400 text-amber-400" />{rating.toFixed(1)}</span>}</p>
         </div>
@@ -54,7 +47,7 @@ export default function CoachesPage() {
 
   return (
     <div>
-      <PageHeader title={t('coaches.title')} subtitle={<>{t('coaches.subtitle')}<Link to="/apply/coach" className="mt-1 block font-semibold text-link">{t('coaches.apply')} →</Link></>} />
+      <PageHeader title={t('coaches.title')} subtitle={<Link to="/apply/coach" className="font-semibold text-link">{t('coaches.apply')}</Link>} />
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 scrollbar-none">
         <Chip active={!sport} onClick={() => setSport('')}>{t('common.all')}</Chip>
         {sports.map((s) => <Chip key={s} active={sport === s} onClick={() => setSport(s)}>{t(`sport.${s}` as never)}</Chip>)}
@@ -80,7 +73,7 @@ export default function CoachesPage() {
               <tr><th className="p-2 text-muted">{t('coaches.experience', { n: '' }).trim()}</th>{cmp.map((c) => <td key={c.id} className="p-2">{c.experienceYears}</td>)}</tr>
               <tr><th className="p-2 text-muted">{t('coaches.languages')}</th>{cmp.map((c) => <td key={c.id} className="p-2 uppercase">{c.languages.join(', ')}</td>)}</tr>
               <tr><th className="p-2 text-muted">{t('coaches.affiliated')}</th>{cmp.map((c) => <td key={c.id} className="p-2">{affOf(c.id).map((id) => getFacility(id)?.name).join(', ') || t('coaches.independent')}</td>)}</tr>
-              <tr><th className="p-2" />{cmp.map((c) => <td key={c.id} className="p-2"><Link to={`/coaches/${c.id}`} className="font-semibold text-link">{t('coaches.book')} →</Link></td>)}</tr>
+              <tr><th className="p-2" />{cmp.map((c) => <td key={c.id} className="p-2"><Link to={`/coaches/${c.id}`} className="font-semibold text-link">{t('coaches.book')}</Link></td>)}</tr>
             </tbody>
           </table>
         </div>
