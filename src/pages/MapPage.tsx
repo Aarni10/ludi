@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { CalendarClock, ChevronDown, ChevronUp, Crosshair, List, Map as MapIcon, Search, SlidersHorizontal, Swords, Trophy, X, Layers } from 'lucide-react'
+import { CalendarClock, ChevronDown, ChevronUp, Crosshair, List, Map as MapIcon, Search, SlidersHorizontal, Swords, Trophy, X, Layers, MapPin } from 'lucide-react'
 import { FacilityMap } from '@/components/map/FacilityMap'
 import { FacilityCard } from '@/components/facility/FacilityCard'
 import { FilterPanel } from '@/components/facility/FilterPanel'
@@ -14,22 +14,18 @@ import { activeFilterCount, filterFacilities, sortFacilities } from '@/lib/filte
 import { TAMPERE, distanceKm, type LatLng } from '@/lib/geo'
 import { cn, fmtTime, isSameDay, eur } from '@/lib/utils'
 import type { Facility, SportId } from '@/types'
-import { SportIcon } from '@/lib/sportIcons'
-import { sportMeta } from '@/data/sports'
 
-const LEGEND_SPORTS: SportId[] = ['ice_hockey', 'swimming', 'padel', 'tennis', 'football', 'basketball', 'gym', 'climbing']
 const QUICK: SportId[] = ['padel', 'football', 'floorball', 'tennis', 'basketball', 'swimming', 'ice_hockey', 'badminton', 'climbing']
+
+const PIN = <svg width="16" height="21" viewBox="0 0 26 34" aria-hidden><path d="M13 33C13 33 25 20.5 25 12.5A12 12 0 0 0 1 12.5C1 20.5 13 33 13 33Z" fill="#0a8754" stroke="#fff" stroke-width="2"/><circle cx="13" cy="12.5" r="4.5" fill="#fff"/></svg>
 
 export function Legend() {
   const { t } = useI18n()
   const row = (el: React.ReactNode, label: string) => <li className="flex items-center gap-2">{el}<span>{label}</span></li>
-  const dot = (fill: string) => <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: fill }} />
   return (
-    <ul className="space-y-1.5 text-xs">
-      <li className="flex flex-wrap gap-1.5 pb-1">{LEGEND_SPORTS.map((s) => <span key={s} className="flex h-6 w-6 items-center justify-center rounded-full text-white" style={{ background: sportMeta(s).color }} title={t(`sport.${s}` as never)}><SportIcon sport={s} className="h-3.5 w-3.5" /></span>)}</li>
-      {row(dot('#1f9d55'), t('map.legendOpen'))}
-      {row(dot('#d84a3a'), t('map.legendClosed'))}
-      {row(<span className="inline-flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#141414] text-[8px] font-bold text-white">E</span>, t('map.legendEpassi'))}
+    <ul className="space-y-2 text-xs">
+      {row(PIN, t('map.legendPlace'))}
+      {row(<span className="relative">{PIN}<span className="absolute -right-2 -top-1 rounded-full bg-surface px-1 text-[9px] font-bold shadow">3</span></span>, t('map.legendArea'))}
       {row(<span className="inline-flex h-3.5 w-3.5 items-center justify-center rounded bg-[#141414] text-[10px] font-bold text-white">+</span>, t('map.legendGame'))}
     </ul>
   )
@@ -91,10 +87,18 @@ export default function MapPage() {
   const [legendOpen, setLegendOpen] = useState(false)
 
   const [listLimit, setListLimit] = useState(60)
+  const searching = filters.query.trim().length > 0
   const results = useMemo(
-    () => sortFacilities(filterFacilities(browseFacilities, filters, origin, new Date(), (s) => t(`sport.${s}` as never)), sort, origin, reviews),
-    [filters, origin, sort, reviews, t],
+    () => sortFacilities(filterFacilities(browseFacilities, filters, origin, new Date(), (s) => t(`sport.${s}` as never)), searching ? 'distance' : sort, origin, reviews),
+    [filters, origin, sort, reviews, t, searching],
   )
+  const [searchOpen, setSearchOpen] = useState(false)
+  const pick = (f: Facility) => { setSelected(f); setFocus({ lat: f.lat, lng: f.lng }); setSearchOpen(false); setView('map') }
+  const onType = (q: string) => {
+    set({ query: q })
+    setSearchOpen(true)
+    if (q && loc.status === 'idle') loc.request()
+  }
   const visibleGames = showEvents ? games.filter((g) => g.status === 'open' && g.visibility === 'public' && new Date(g.start) > new Date()) : []
   const visibleEvents = showEvents ? events.filter((e) => new Date(e.start) > new Date()) : []
   const nFilters = activeFilterCount(filters)
@@ -109,13 +113,13 @@ export default function MapPage() {
   return (
     <div className="relative h-[calc(100dvh-3.5rem-env(safe-area-inset-top))] md:h-screen">
 
-      <div className="absolute inset-x-0 top-0 z-[800] space-y-2 p-3 md:left-0 md:right-auto md:w-[440px] md:pt-4">
+      <div className={cn("absolute inset-x-0 top-0 space-y-2 p-3 md:left-0 md:right-auto md:w-[440px] md:pt-4", searching && searchOpen ? "z-[860]" : "z-[800]")}>
         <div className="flex gap-2">
           <label className="map-ctl flex h-12 flex-1 items-center gap-2 rounded-2xl px-3.5">
             <Search className="h-5 w-5 text-white/70" aria-hidden />
             <span className="sr-only">{t('common.search')}</span>
-            <input value={filters.query} onChange={(e) => set({ query: e.target.value })} placeholder={t('map.title')} className="h-full min-w-0 flex-1 bg-transparent text-[15px] text-white outline-none placeholder:text-white/60" />
-            {filters.query && <button onClick={() => set({ query: '' })} aria-label={t('common.clear')}><X className="h-4 w-4 text-white/70" /></button>}
+            <input value={filters.query} onChange={(e) => onType(e.target.value)} onFocus={() => setSearchOpen(true)} onKeyDown={(e) => { if (e.key === 'Enter' && results[0]) { pick(results[0]); (e.target as HTMLInputElement).blur() } }} enterKeyHint="search" placeholder={t('map.title')} className="h-full min-w-0 flex-1 bg-transparent text-[15px] text-white outline-none placeholder:text-white/60" />
+            {filters.query && <button onClick={() => { set({ query: '' }); setSearchOpen(false) }} aria-label={t('common.clear')}><X className="h-4 w-4 text-white/70" /></button>}
           </label>
           <Button variant="ghost" className="map-ctl relative h-12 w-12 rounded-2xl p-0" onClick={() => setFilterOpen(true)} aria-label={t('common.filters')}>
             <SlidersHorizontal className="h-5 w-5" />
@@ -129,6 +133,19 @@ export default function MapPage() {
             <Chip key={s} className={cn(filters.sports.includes(s) ? '!bg-primary !text-primary-fg' : 'map-ctl')} active={filters.sports.includes(s)} onClick={() => set({ sports: filters.sports.includes(s) ? filters.sports.filter((x) => x !== s) : [...filters.sports, s] })}>{t(`sport.${s}` as never)}</Chip>
           ))}
         </div>
+        {searching && searchOpen && (
+          <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-xl" data-testid="search-results">
+            <p className="px-4 pb-1 pt-3 text-xs font-semibold text-muted">{loc.pos ? t('map.nearestYou') : t('map.nearestCentre')}</p>
+            {results.slice(0, 8).map((f) => (
+              <button key={f.id} onClick={() => pick(f)} className="flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-ink/5">
+                <MapPin className="h-4 w-4 shrink-0 text-muted" />
+                <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{f.name}</span><span className="block truncate text-xs text-muted">{f.units ? t('area.places', { n: f.units.length }) : t(`type.${f.type}` as never)} · {f.city}</span></span>
+                <span className="shrink-0 text-xs font-semibold text-muted">{distanceKm(origin, f) < 1 ? `${Math.round(distanceKm(origin, f) * 1000)} m` : `${distanceKm(origin, f).toFixed(1)} km`}</span>
+              </button>
+            ))}
+            {!results.length && <p className="px-4 pb-3 text-sm text-muted">{t('common.none')}</p>}
+          </div>
+        )}
       </div>
 
       {view === 'map' ? (

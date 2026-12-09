@@ -5,31 +5,24 @@ import { Link } from 'react-router-dom'
 import type { Facility, Game, SportEvent } from '@/types'
 import { baseMap } from '@/lib/mapProvider'
 import { useI18n, useIsDark } from '@/hooks'
-import { openState } from '@/lib/hours'
 import { TAMPERE, type LatLng } from '@/lib/geo'
 import { getFacility } from '@/data'
 import { FREE_TYPES } from '@/data/facilities'
 import { useStore } from '@/store/useStore'
 import { cn, fmtTime } from '@/lib/utils'
-import { primarySport, sportSvg } from '@/lib/sportIcons'
-import { sportMeta } from '@/data/sports'
 
 const VectorBaseLayer = lazy(() => import('./VectorBaseLayer').then((m) => ({ default: m.VectorBaseLayer })))
 
 const iconCache = new Map<string, L.DivIcon>()
 export function facilityIcon(f: Facility, selected = false) {
-  const state = openState(f)
-  const sport = primarySport(f)
   const n = f.units?.length ?? 0
-  const key = `${sport}|${state}|${f.epassi}|${selected}|${n}`
+  const key = `${selected}|${n}`
   if (iconCache.has(key)) return iconCache.get(key)!
-  const color = sportMeta(sport).color
-  const size = selected ? 42 : 32
-  const status = state === 'unknown' ? '' : `<span style="position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:99px;background:${state === 'open' ? '#1f9d55' : '#d84a3a'};box-shadow:0 0 0 2px #fff"></span>`
-  const epassi = f.epassi === true ? '<span style="position:absolute;left:-5px;top:-5px;width:15px;height:15px;border-radius:99px;background:#141414;color:#fff;font:800 9px/15px Figtree,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff">E</span>' : ''
-  const badge = n ? `<span style="position:absolute;right:-6px;top:-6px;min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:#141414;color:#fff;font:800 10px/17px Figtree,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff">${n}</span>` : ''
-  const html = `<div style="position:relative;width:${size}px;height:${size}px;border-radius:99px;background:${color};box-shadow:0 0 0 2.5px #fff,0 3px 10px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center">${sportSvg(sport, Math.round(size * 0.56), '#fff', 2.2)}${status}${epassi}${badge}</div>`
-  const icon = L.divIcon({ html, className: 'ludi-marker', iconSize: [size, size], iconAnchor: [size / 2, size / 2] })
+  const w = selected ? 34 : 26, h = Math.round(w * 1.3)
+  const fill = selected ? '#141414' : '#0a8754'
+  const badge = n ? `<span style="position:absolute;left:${w - 9}px;top:-5px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:#fff;color:#141414;font:800 10px/16px Figtree,sans-serif;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.35)">${n}</span>` : ''
+  const html = `<div style="position:relative;width:${w}px;height:${h}px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))"><svg width="${w}" height="${h}" viewBox="0 0 26 34"><path d="M13 33C13 33 25 20.5 25 12.5A12 12 0 0 0 1 12.5C1 20.5 13 33 13 33Z" fill="${fill}" stroke="#fff" stroke-width="2"/><circle cx="13" cy="12.5" r="4.5" fill="#fff"/></svg>${badge}</div>`
+  const icon = L.divIcon({ html, className: 'ludi-marker', iconSize: [w, h], iconAnchor: [w / 2, h] })
   iconCache.set(key, icon)
   return icon
 }
@@ -39,7 +32,7 @@ const gameIcon = L.divIcon({
   className: 'ludi-marker', iconSize: [24, 24], iconAnchor: [12, 12],
 })
 
-const MAX_MARKERS = 150
+const MAX_MARKERS = 100
 const rank = (f: Facility) => (f.isDemo ? 0 : f.units ? 1 : FREE_TYPES.has(f.type) ? 3 : f.type === 'sports_hall' || f.type === 'gym' ? 2 : 1)
 
 function Viewport({ onChange }: { onChange: (b: L.LatLngBounds) => void }) {
