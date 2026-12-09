@@ -120,7 +120,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
 
-        <header className={cn('glass sticky top-0 z-[900] flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center gap-2 border-b border-line/60 px-4 pt-[env(safe-area-inset-top)]', isMap && 'md:border-b-0 md:bg-transparent md:backdrop-blur-none md:pointer-events-none')}>
+        <header className={cn('glass sticky top-0 flex', menu ? 'z-[1100]' : 'z-[900]', 'h-[calc(3.5rem+env(safe-area-inset-top))] items-center gap-2 border-b border-line/60 px-4 pt-[env(safe-area-inset-top)]', isMap && 'md:border-b-0 md:bg-transparent md:backdrop-blur-none md:pointer-events-none')}>
           <Link to="/" className="md:hidden" aria-label="LUDI home"><Logo size={28} /></Link>
           {devMode && <Link to="/dev" className="ml-1 inline-flex items-center gap-1 rounded-full bg-amber-400/25 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-800 dark:text-amber-300 md:pointer-events-auto"><Shield className="h-3 w-3" /> Dev</Link>}
           <div className="ml-auto flex items-center gap-1 md:pointer-events-auto md:rounded-2xl md:bg-surface/90 md:p-1 md:shadow-sm md:backdrop-blur">
