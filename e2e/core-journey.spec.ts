@@ -14,13 +14,13 @@ test.beforeEach(async ({ page }) => {
 test('opening animation shows slogan and can be skipped', async ({ page }) => {
   await expect(page.getByRole('dialog', { name: 'LUDI' }).getByText('Kaikki urheilu samassa apissa.')).toBeVisible()
   await skipSplash(page)
-  await expect(page.getByRole('heading', { name: 'Pelit', level: 1 })).toBeVisible()
+  await expect(page.getByPlaceholder('Löydä liikuntaa läheltäsi')).toBeVisible()
 })
 
 test('discover a real facility', async ({ page }) => {
   await skipSplash(page)
-  await page.goto('/venues')
-  await page.getByPlaceholder('Hae').fill('Hervannan uimahalli')
+  await page.getByPlaceholder('Löydä liikuntaa läheltäsi').fill('Hervannan uimahalli')
+  await page.getByTestId('search-results').getByRole('button', { name: /Hervannan uimahalli/ }).first().click()
   await page.getByRole('link', { name: 'Hervannan uimahalli', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Hervannan uimahalli', level: 1 })).toBeVisible()
   await page.getByTestId('area-sports').getByRole('button', { name: /Uinti/ }).click()
@@ -79,7 +79,8 @@ test('coaches are found on the gym page', async ({ page }) => {
   await page.goto('/venues/demo-b3')
   await expect(page.getByText('Yhteistyövalmentajat')).toBeVisible()
   await page.goto('/coaches')
-  await expect(page).toHaveURL(/\/venues$/)
+  await expect(page).toHaveURL(/\/\?panel=coaches$/)
+  await expect(page.getByTestId('coach-list').getByText('Anna Virta')).toBeVisible()
 })
 
 test('language can be switched and persists', async ({ page }) => {

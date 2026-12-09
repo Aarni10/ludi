@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Camera, ChevronRight, Download, Trash2 } from 'lucide-react'
+import { ProviderCTA } from '@/components/map/MapPanel'
 import { PageHeader, Card, Chip, Field, Input, Switch, Button, SectionTitle, Textarea } from '@/components/ui'
 import { UserAvatar } from '@/components/social/People'
 import { useI18n, useLocation, toast } from '@/hooks'
@@ -44,13 +45,13 @@ export default function SettingsPage() {
     { to: '/events', key: 'nav.events' },
     { to: '/clubs', key: 'nav.clubs' },
     { to: '/profile/payments', key: 'profile.payments' },
-    { to: '/apply', key: 'nav.apply' },
     { to: '/business', key: 'nav.business', show: s.roles.includes('business') },
     { to: '/dev', key: 'nav.dev' },
   ]
   return (
     <div className="space-y-2">
       <PageHeader title={t('settings.title')} />
+      <ProviderCTA />
       <SectionTitle>{t('settings.appearance')}</SectionTitle>
       <Card className="space-y-3 p-4">
         <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t('settings.language')}>

@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { CalendarClock, ChevronDown, ChevronUp, Crosshair, List, Map as MapIcon, Search, SlidersHorizontal, Swords, Trophy, X, Layers, MapPin } from 'lucide-react'
+import { CalendarClock, Crosshair, GraduationCap, List, Map as MapIcon, Search, SlidersHorizontal, Swords, Trophy, X, Layers, MapPin } from 'lucide-react'
 import { FacilityMap, PUBLIC_FILL, PRIVATE_FILL, CLOSED_FILL } from '@/components/map/FacilityMap'
 import { FacilityCard } from '@/components/facility/FacilityCard'
 import { FilterPanel } from '@/components/facility/FilterPanel'
+import { CoachList, MapPanel, NearList, fmtKm, type PanelTab } from '@/components/map/MapPanel'
+import { SportIcon } from '@/lib/sportIcons'
 import { Button, Chip, Badge } from '@/components/ui'
 import { useI18n, useLocation } from '@/hooks'
 import { useStore } from '@/store/useStore'
@@ -15,7 +17,7 @@ import { TAMPERE, distanceKm, type LatLng } from '@/lib/geo'
 import { cn, fmtTime, isSameDay, eur } from '@/lib/utils'
 import type { Facility, SportId } from '@/types'
 
-const QUICK: SportId[] = ['padel', 'football', 'floorball', 'tennis', 'basketball', 'swimming', 'ice_hockey', 'badminton', 'climbing']
+const QUICK: SportId[] = ['gym', 'football', 'padel', 'floorball', 'tennis', 'basketball', 'swimming', 'ice_hockey', 'badminton', 'climbing']
 
 export function Legend() {
   const { t } = useI18n()
@@ -87,14 +89,23 @@ export default function MapPage() {
   const [selected, setSelected] = useState<Facility | null>(null)
   const [focus, setFocus] = useState<LatLng | null>(null)
   const [showEvents, setShowEvents] = useState(true)
-  const [todayOpen, setTodayOpen] = useState(() => typeof window === 'undefined' || window.innerWidth >= 768)
+  const [params] = useSearchParams()
+  const initialPanel = params.get('panel') as PanelTab | null
+  const [panel, setPanel] = useState<PanelTab>(initialPanel ?? 'near')
+  const [panelOpen, setPanelOpen] = useState(() => !!initialPanel || typeof window === 'undefined' || window.innerWidth >= 768)
+  const [coachMode, setCoachMode] = useState(initialPanel === 'coaches')
+  const affiliations = useStore((s) => s.affiliations)
   const [legendOpen, setLegendOpen] = useState(false)
 
   const [listLimit, setListLimit] = useState(60)
   const searching = filters.query.trim().length > 0
   const results = useMemo(
-    () => sortFacilities(filterFacilities(browseFacilities, filters, origin, new Date(), (s) => t(`sport.${s}` as never)), searching ? 'distance' : sort, origin, reviews),
-    [filters, origin, sort, reviews, t, searching],
+    () => {
+      const coachIds = new Set(affiliations.filter((a) => a.status === 'approved').map((a) => a.facilityId))
+      const base = coachMode ? browseFacilities.filter((f) => coachIds.has(f.id)) : browseFacilities
+      return sortFacilities(filterFacilities(base, filters, origin, new Date(), (s) => t(`sport.${s}` as never)), searching ? 'distance' : sort, origin, reviews)
+    },
+    [filters, origin, sort, reviews, t, searching, coachMode, affiliations],
   )
   const [searchOpen, setSearchOpen] = useState(false)
   const pick = (f: Facility) => { setSelected(f); setFocus({ lat: f.lat, lng: f.lng }); setSearchOpen(false); setView('map') }
@@ -106,6 +117,9 @@ export default function MapPage() {
   const visibleGames = showEvents ? games.filter((g) => g.status === 'open' && g.visibility === 'public' && new Date(g.start) > new Date()) : []
   const visibleEvents = showEvents ? events.filter((e) => new Date(e.start) > new Date()) : []
   const nFilters = activeFilterCount(filters)
+  const toggleSport = (sp: SportId) => set({ sports: filters.sports.includes(sp) ? filters.sports.filter((x) => x !== sp) : [...filters.sports, sp] })
+  const toggleCoaches = () => { const on = !coachMode; setCoachMode(on); if (on) { setPanel('coaches'); setPanelOpen(true) } else if (panel === 'coaches') setPanel('near') }
+  const chipCls = (on: boolean) => cn('inline-flex items-center gap-1.5', on ? '!bg-primary !text-primary-fg' : 'map-ctl')
 
   const locate = () => {
     loc.request()
@@ -131,11 +145,14 @@ export default function MapPage() {
           </Button>
         </div>
         <div className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-1 scrollbar-none">
-          <Chip active={filters.ownership === 'public'} onClick={() => set({ ownership: filters.ownership === 'public' ? 'all' : 'public' })} className={cn(filters.ownership === 'public' ? '!bg-primary !text-primary-fg' : 'map-ctl')}>{t('common.public')}</Chip>
-          <Chip active={filters.ownership === 'private'} onClick={() => set({ ownership: filters.ownership === 'private' ? 'all' : 'private' })} className={cn(filters.ownership === 'private' ? '!bg-primary !text-primary-fg' : 'map-ctl')}>{t('common.private')}</Chip>
-          {QUICK.map((s) => (
-            <Chip key={s} className={cn(filters.sports.includes(s) ? '!bg-primary !text-primary-fg' : 'map-ctl')} active={filters.sports.includes(s)} onClick={() => set({ sports: filters.sports.includes(s) ? filters.sports.filter((x) => x !== s) : [...filters.sports, s] })}>{t(`sport.${s}` as never)}</Chip>
+          <Chip active={!filters.sports.length && !coachMode} onClick={() => { set({ sports: [] }); setCoachMode(false); if (panel === 'coaches') setPanel('near') }} className={chipCls(!filters.sports.length && !coachMode)}>{t('common.all')}</Chip>
+          <Chip active={coachMode} onClick={toggleCoaches} className={chipCls(coachMode)} data-testid="chip-coaches"><GraduationCap className="h-4 w-4" />{t('coaches.title')}</Chip>
+          {QUICK.map((sp) => (
+            <Chip key={sp} active={filters.sports.includes(sp)} onClick={() => toggleSport(sp)} className={chipCls(filters.sports.includes(sp))}><SportIcon sport={sp} className="h-4 w-4" />{t(`sport.${sp}` as never)}</Chip>
           ))}
+          <span className="mx-1 w-px shrink-0 bg-white/20" aria-hidden />
+          <Chip active={filters.ownership === 'public'} onClick={() => set({ ownership: filters.ownership === 'public' ? 'all' : 'public' })} className={chipCls(filters.ownership === 'public')}>{t('common.public')}</Chip>
+          <Chip active={filters.ownership === 'private'} onClick={() => set({ ownership: filters.ownership === 'private' ? 'all' : 'private' })} className={chipCls(filters.ownership === 'private')}>{t('common.private')}</Chip>
         </div>
         {searching && searchOpen && (
           <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-xl" data-testid="search-results">
@@ -144,7 +161,7 @@ export default function MapPage() {
               <button key={f.id} onClick={() => pick(f)} className="flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-ink/5">
                 <MapPin className="h-4 w-4 shrink-0 text-muted" />
                 <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{f.name}</span><span className="block truncate text-xs text-muted">{f.units ? t('area.places', { n: f.units.length }) : t(`type.${f.type}` as never)} · {f.city}</span></span>
-                <span className="shrink-0 text-xs font-semibold text-muted">{distanceKm(origin, f) < 1 ? `${Math.round(distanceKm(origin, f) * 1000)} m` : `${distanceKm(origin, f).toFixed(1)} km`}</span>
+                <span className="shrink-0 text-xs font-semibold text-muted">{fmtKm(distanceKm(origin, f))}</span>
               </button>
             ))}
             {!results.length && <p className="px-4 pb-3 text-sm text-muted">{t('common.none')}</p>}
@@ -202,14 +219,12 @@ export default function MapPage() {
         )}
       </AnimatePresence>
 
-      {!selected && (
-        <div className={cn('glass-strong absolute inset-x-3 bottom-[74px] z-[820] rounded-[24px] border border-line/70 shadow-[0_16px_40px_-14px_rgba(0,0,0,0.4)] md:bottom-4 md:left-auto md:right-4 md:top-auto md:w-[360px]')}>
-          <button onClick={() => setTodayOpen((v) => !v)} className="flex w-full items-center justify-between px-4 py-3" aria-expanded={todayOpen}>
-            <span className="flex items-center gap-2 font-display text-base font-bold"><span className="relative flex h-2.5 w-2.5"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" /><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-primary" /></span>{t('map.happeningToday')}</span>
-            {todayOpen ? <ChevronDown className="h-5 w-5" /> : <ChevronUp className="h-5 w-5" />}
-          </button>
-          {todayOpen && <div className="max-h-[32vh] overflow-y-auto px-2 pb-3 md:max-h-[50vh]"><Today origin={origin} /></div>}
-        </div>
+      {!selected && view === 'map' && (
+        <MapPanel tab={panel} setTab={setPanel} open={panelOpen} setOpen={setPanelOpen}>
+          {panel === 'near' && <NearList items={results} origin={origin} />}
+          {panel === 'today' && <div className="px-1"><Today origin={origin} /></div>}
+          {panel === 'coaches' && <CoachList origin={origin} sports={filters.sports} />}
+        </MapPanel>
       )}
 
       <FilterPanel open={filterOpen} onClose={() => setFilterOpen(false)} count={results.length} />

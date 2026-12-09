@@ -52,6 +52,8 @@ export default function VenueDetailPage() {
   const canReview = s.bookings.some((b) => b.facilityId === f.id && b.status === 'confirmed' && new Date(b.start) < new Date())
   const coachIds = s.affiliations.filter((a) => a.facilityId === f.id && a.status === 'approved').map((a) => a.coachId)
   const coaches = demoCoaches.filter((c) => coachIds.includes(c.id))
+  const sportCoaches = coaches.length ? [] : demoCoaches.filter((c) => c.approved && c.sports.some((sp) => f.sports.includes(sp))).slice(0, 3)
+  const shownCoaches = coaches.length ? coaches : sportCoaches
   const events = s.events.filter((e) => e.facilityId === f.id)
   const website = safeExternalUrl(f.website)
   const ownerLabel = f.isDemo ? t('venue.ownerCompany') : f.ownerCategory.startsWith('city') ? t('venue.ownerCity') : f.ownerCategory.includes('association') ? t('venue.ownerAssociation') : t('venue.ownerCompany')
@@ -176,14 +178,17 @@ export default function VenueDetailPage() {
               </Button>
             )
           })()}
-          {coaches.length > 0 && <Card className="p-4">
-            <p className="mb-2 text-sm font-semibold">{t('venue.coaches')}</p>
-            {coaches.map((c) => (
+          {shownCoaches.length > 0 && <Card className="p-4" data-testid="venue-coaches">
+            <p className="text-sm font-semibold">{coaches.length ? t('venue.coaches') : t('venue.sportCoaches')}</p>
+            {!coaches.length && <p className="mb-1 text-xs text-muted">{t('venue.sportCoachesNote')}</p>}
+            {shownCoaches.map((c) => (
               <Link key={c.id} to={`/coaches/${c.id}`} className="flex items-center gap-3 rounded-xl p-2 hover:bg-ink/5">
-                <img src={portraitUrl(c.userId, c.avatarColor)} alt="" width={36} height={36} className="shrink-0 rounded-full" />
-                <span className="text-sm"><span className="block font-semibold">{c.name}</span><span className="text-xs text-muted">{c.headline}</span></span>
+                <img src={portraitUrl(c.userId, c.avatarColor)} alt="" width={40} height={40} className="shrink-0 rounded-full" />
+                <span className="min-w-0 flex-1 text-sm"><span className="block font-semibold">{c.name}</span><span className="block truncate text-xs text-muted">{c.headline}</span></span>
+                <span className="shrink-0 text-sm font-bold">{eur(c.pricePerSession, lang)}</span>
               </Link>
             ))}
+            <Link to="/?panel=coaches" className="mt-1 block px-2 text-xs font-semibold text-link">{t('venue.allCoaches')}</Link>
           </Card>}
         </aside>
       </div>

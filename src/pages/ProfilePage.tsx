@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
-import { Link, Navigate, NavLink, useParams } from 'react-router-dom'
-import { Bell, Building2, CalendarCheck, QrCode, RotateCcw, CreditCard, Heart, Settings, Swords, User, Users, UsersRound, Dumbbell, ClipboardList, Shield } from 'lucide-react'
+import { Link, Navigate, NavLink, useParams, useSearchParams } from 'react-router-dom'
+import { Bell, Building2, ChevronRight, Wallet, CalendarCheck, QrCode, RotateCcw, CreditCard, Heart, Settings, Swords, User, Users, UsersRound, Dumbbell, ClipboardList, Shield } from 'lucide-react'
 import { Badge, Button, Card, Empty, PageHeader, SectionTitle, Tabs, Input, Sheet, Field, Textarea, Switch } from '@/components/ui'
 import { FacilityCard } from '@/components/facility/FacilityCard'
 import { GameCard } from '@/components/games/GameCard'
@@ -17,7 +17,9 @@ import type { TKey } from '@/i18n'
 import type { Booking } from '@/types'
 import { ProfileHeader, ShareProfileSheet } from '@/components/social/ProfileHeader'
 import { SportIcon } from '@/lib/sportIcons'
-import { attendees, playedGames } from '@/lib/stats'
+import { attendees, playedGames, tookPlace } from '@/lib/stats'
+import { ProviderCTA } from '@/components/map/MapPanel'
+import type { Game } from '@/types'
 
 const SECTIONS: { id: string; key: TKey; Icon: typeof User }[] = [
   { id: '', key: 'profile.title', Icon: User },
@@ -46,6 +48,7 @@ function Overview() {
     return playedGames(me, s.games).reverse().filter((g) => { const k = `${g.facilityId}|${g.sport}`; if (seen.has(k)) return false; seen.add(k); return true }).slice(0, 3)
   }, [me, s.games])
   const favs = allFacilities.filter((f) => s.favourites.includes(f.id))
+  const hosting = hostingOf(me, s.games)
   if (!u) return null
   const pill = 'inline-flex h-10 items-center justify-center gap-2 rounded-2xl bg-ink/[0.07] text-sm font-semibold hover:bg-ink/10'
   return (
@@ -56,6 +59,15 @@ function Overview() {
           <button type="button" onClick={() => setShare(true)} className={pill}><QrCode className="h-4 w-4" />{t('profile.share')}</button>
         </div>
       } />
+      {hosting.hosted.length > 0 && (
+        <Link to="/profile/games?tab=hosted" data-testid="link-hosted">
+          <Card className="flex items-center gap-3 p-4 hover:border-primary">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-fg"><Wallet className="h-5 w-5" /></span>
+            <span className="min-w-0 flex-1"><span className="block font-bold">{t('hosting.title')}</span><span className="block text-xs text-muted">{t('hosting.summary', { n: hosting.hosted.length, eur: eur(hosting.earned, lang) })}</span></span>
+            <ChevronRight className="h-4 w-4 text-muted" />
+          </Card>
+        </Link>
+      )}
       <SectionTitle>{t('profile.nextGame')}</SectionTitle>
       {next ? <GameCard g={next} /> : <Empty>{t('profile.noNext')} <Link to="/" className="text-link">{t('nav.games')}</Link></Empty>}
       {again.length > 0 && (
@@ -85,7 +97,64 @@ function Overview() {
           <div className="rounded-2xl border border-line bg-surface px-4">{favs.slice(0, 3).map((f) => <FacilityCard key={f.id} f={f} />)}</div>
         </>
       )}
+      <ProviderCTA />
       <ShareProfileSheet user={u} open={share} onClose={() => setShare(false)} />
+    </div>
+  )
+}
+
+export function hostingOf(me: string, games: Game[], now = new Date()) {
+  const hosted = games.filter((g) => g.hostId === me && g.status !== 'removed' && !g.isSuggestion).sort((a, b) => b.start.localeCompare(a.start))
+  const players = (g: Game) => (tookPlace(g, now) ? attendees(g) : g.participants).filter((x) => x !== me).length
+  const revenue = (g: Game) => (g.paymentMethod === 'free' || g.status === 'cancelled' ? 0 : g.price * players(g))
+  const past = hosted.filter((g) => tookPlace(g, now))
+  const upcoming = hosted.filter((g) => !tookPlace(g, now) && g.status !== 'cancelled')
+  return {
+    hosted, players, revenue,
+    earned: past.reduce((n, g) => n + revenue(g), 0),
+    expected: upcoming.reduce((n, g) => n + revenue(g), 0),
+    playerCount: past.reduce((n, g) => n + players(g), 0),
+  }
+}
+
+function Hosted() {
+  const { t, lang } = useI18n()
+  const me = useMe()
+  const games = useStore((s) => s.games)
+  const h = hostingOf(me, games)
+  const now = new Date()
+  const cards: [string, string][] = [
+    [t('hosting.games'), String(h.hosted.length)],
+    [t('hosting.players'), String(h.playerCount)],
+    [t('hosting.earned'), eur(h.earned, lang)],
+    [t('hosting.expected'), eur(h.expected, lang)],
+  ]
+  return (
+    <div className="space-y-3" data-testid="hosted">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {cards.map(([l, v]) => <Card key={l} className="p-3"><p className="text-xs text-muted">{l}</p><p className="font-display text-xl font-bold">{v}</p></Card>)}
+      </div>
+      <p className="text-xs text-muted">{t('hosting.note')}</p>
+      {h.hosted.length ? (
+        <Card className="divide-y divide-line">
+          {h.hosted.map((g) => {
+            const done = tookPlace(g, now)
+            return (
+              <Link key={g.id} to={`/games/${g.id}`} className="flex items-center gap-3 p-3 hover:bg-ink/5">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ink/[0.06]"><SportIcon sport={g.sport} className="h-5 w-5" /></span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-semibold">{g.title}</span>
+                  <span className="block truncate text-xs text-muted">{fmtDate(g.start, lang)} · {getFacility(g.facilityId)?.name} · {t('hosting.playersN', { n: h.players(g) })}</span>
+                </span>
+                <span className="shrink-0 text-right">
+                  <span className={cn('block text-sm font-bold', !done && 'text-muted')}>{g.paymentMethod === 'free' ? t('common.free') : eur(h.revenue(g), lang)}</span>
+                  <span className="block text-[11px] text-muted">{g.status === 'cancelled' ? t('games.cancelled') : done ? t('hosting.done') : t('hosting.upcoming')}</span>
+                </span>
+              </Link>
+            )
+          })}
+        </Card>
+      ) : <Empty>{t('hosting.empty')} <Link to="/games/new" className="text-link">{t('games.create')}</Link></Empty>}
     </div>
   )
 }
@@ -292,6 +361,8 @@ function Applications() {
 
 export default function ProfilePage() {
   const { section = '' } = useParams()
+  const [params, setParams] = useSearchParams()
+  const gamesTab = (params.get('tab') as 'joined' | 'hosted' | 'bookings' | null) ?? (section === 'bookings' || section === 'coaching' ? 'bookings' : 'joined')
   const { t } = useI18n()
   const s = useStore()
   if (!s.sessionUserId) {
@@ -320,9 +391,10 @@ export default function ProfilePage() {
           {section === '' && <Overview />}
           {['games', 'bookings', 'coaching'].includes(section) && (
             <div className="space-y-4">
-              {games.length ? <div className="grid gap-3 md:grid-cols-2">{games.map((g) => <GameCard key={g.id} g={g} />)}</div> : <Empty>{t('common.none')}</Empty>}
-              <SectionTitle>{t('profile.bookings')}</SectionTitle>
-              <Bookings />
+              <Tabs value={gamesTab} onChange={(v) => setParams({ tab: v }, { replace: true })} items={[{ value: 'joined', label: t('nav.games') }, { value: 'hosted', label: t('hosting.title') }, { value: 'bookings', label: t('profile.bookings') }]} className="w-fit" />
+              {gamesTab === 'joined' && (games.length ? <div className="grid gap-3 md:grid-cols-2">{games.map((g) => <GameCard key={g.id} g={g} />)}</div> : <Empty>{t('common.none')}</Empty>)}
+              {gamesTab === 'hosted' && <Hosted />}
+              {gamesTab === 'bookings' && <Bookings />}
             </div>
           )}
           {section === 'payments' && <Payments />}

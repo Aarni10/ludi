@@ -736,7 +736,7 @@ export const useStore = create<State>()(
     },
     {
       name: 'ludi-demo-v1',
-      version: 8,
+      version: 9,
 
       partialize: (s) => { const { sessionUserId: _omit, ...rest } = s; return rest as State },
       merge: (persisted, current) => {
@@ -762,6 +762,7 @@ export const useStore = create<State>()(
         if (version < 5) p = { ...p, brand: DEFAULT_BRAND }
         if (version < 7) p = { ...p, brand: DEFAULT_BRAND }
         if (version < 8) p = { ...p, kudos: seed().kudos }
+        if (version < 9 && Array.isArray(p.games)) { const fresh = new Map(seed().games.map((g) => [g.id, g])); p = { ...p, games: (p.games as Game[]).map((g) => { const f = fresh.get(g.id); return f && g.id.startsWith('p-') ? { ...g, price: f.price, paymentMethod: f.paymentMethod } : g }) } }
         if (version < 6) { const fresh = seed(); p = { ...p, events: fresh.events, applications: fresh.applications, reports: fresh.reports } }
         return p as unknown as State
       },

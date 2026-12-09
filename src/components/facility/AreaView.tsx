@@ -20,7 +20,7 @@ export function AreaView({ f }: { f: Facility }) {
   const list = units.filter((u) => u.sports.includes(sport))
   return (
     <div className="pb-24">
-      <Button variant="ghost" size="sm" className="mb-3" onClick={() => (window.history.length > 1 ? nav(-1) : nav('/map'))}><ArrowLeft className="h-4 w-4" />{t('common.back')}</Button>
+      <Button variant="ghost" size="sm" className="mb-3" onClick={() => (window.history.length > 1 ? nav(-1) : nav('/'))}><ArrowLeft className="h-4 w-4" />{t('common.back')}</Button>
       <h1 className="text-3xl font-bold leading-tight">{f.name}</h1>
       <p className="mt-1 text-sm text-muted">{f.address ? `${f.address}, ${f.city}` : f.city}</p>
       <p className="mt-1 text-sm text-muted">{t('type.sports_area')} · {t('area.places', { n: units.length })}</p>

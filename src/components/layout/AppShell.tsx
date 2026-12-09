@@ -1,9 +1,9 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation as useRoute, useNavigate } from 'react-router-dom'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import {
   Bell, LogIn, LogOut, Map as MapIcon, MessageCircle,
-  Settings, Shield, Trophy, User, Swords, Smartphone, UsersRound, Repeat2,
+  Settings, Shield, Store, Trophy, User, Swords, Smartphone, UsersRound, Repeat2,
 } from 'lucide-react'
 import { STANDALONE, EMBEDDED } from '@/lib/env'
 import { Logo } from './Logo'
@@ -17,11 +17,19 @@ import { backendMode } from '@/lib/supabase'
 import type { TKey } from '@/i18n'
 
 const NAV: { to: string; key: TKey; Icon: typeof MapIcon }[] = [
-  { to: '/', key: 'nav.games', Icon: Swords },
-  { to: '/map', key: 'nav.map', Icon: MapIcon },
+  { to: '/', key: 'nav.map', Icon: MapIcon },
+  { to: '/games', key: 'nav.games', Icon: Swords },
   { to: '/squads', key: 'profile.squads', Icon: UsersRound },
   { to: '/messages', key: 'nav.messages', Icon: MessageCircle },
 ]
+
+function tabOf(path: string) {
+  if (path === '/') return 0
+  if (path === '/games') return 1
+  if (path === '/squads' || path === '/friends') return 2
+  if (path.startsWith('/messages')) return 3
+  return -1
+}
 
 function ProfileMenu({ onClose }: { onClose: () => void }) {
   const { t } = useI18n()
@@ -49,6 +57,9 @@ function ProfileMenu({ onClose }: { onClose: () => void }) {
           {!!badge && <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1.5 text-[10px] font-bold text-white">{badge}</span>}
         </Link>
       ))}
+      <Link to="/apply" onClick={onClose} role="menuitem" data-testid="menu-provider" className="mx-1 my-1 flex items-center gap-3 rounded-xl bg-primary/15 px-3 py-2.5 text-sm font-semibold hover:bg-primary/25">
+        <Store className="h-4 w-4" /> <span className="flex-1">{t('nav.apply')}</span>
+      </Link>
       {backendMode === 'local-demo' && (
         <Link to="/login#demo-users" onClick={onClose} role="menuitem" className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-purple-700 hover:bg-ink/5 dark:text-purple-300">
           <Repeat2 className="h-4 w-4" /> {t('auth.switchUser')}
@@ -82,7 +93,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   const friendRequests = useStore((st) => incomingRequests(st.friendRequests, st.sessionUserId ?? '').length)
   const on = (to: string, a: boolean) => a || (to === '/squads' && route.pathname.startsWith('/friends'))
   const badgeOf = (to: string) => (to === '/messages' ? unreadMessages : to === '/squads' ? friendRequests : 0)
-  const isMap = route.pathname === '/map'
+  const isMap = route.pathname === '/'
+  const tab = tabOf(route.pathname)
+  const prevTab = useRef(tab)
+  const dir = tab >= 0 && prevTab.current >= 0 ? Math.sign(tab - prevTab.current) : 0
+  useEffect(() => { prevTab.current = tab }, [tab])
+  const reduce = useReducedMotion()
+  const pageKey = tab >= 0 ? `tab-${tab}` : route.pathname
   const toasts = useToasts((s) => s.toasts)
 
   return (
@@ -128,7 +145,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {menu && <div className="fixed inset-0 z-[1050]" onClick={() => setMenu(false)} aria-hidden />}
 
         <main id="main" className={cn('flex-1', isMap ? 'md:-mt-14' : 'mx-auto w-full max-w-5xl px-4 pb-28 pt-5 md:pb-10')}>
-          <motion.div key={route.pathname} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.15 }}>
+          <motion.div key={pageKey} className={isMap ? 'h-full' : undefined} initial={reduce ? { opacity: 0 } : { opacity: 0, x: dir * 36, y: dir ? 0 : 8 }} animate={{ opacity: 1, x: 0, y: 0 }} transition={{ type: 'spring', stiffness: 420, damping: 38, mass: 0.7 }}>
             {children}
           </motion.div>
         </main>
@@ -139,7 +156,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           {NAV.map(({ to, key, Icon }) => (
             <NavLink key={to} to={to} end={to === '/'} className="flex flex-col items-center gap-1 pb-2 pt-2.5 text-[11px] font-semibold">
               {({ isActive }) => (<>
-                <span className="relative"><Icon className={cn('h-6 w-6', on(to, isActive) ? 'text-ink' : 'text-muted')} strokeWidth={on(to, isActive) ? 2.3 : 1.8} />{badgeOf(to) > 0 && <span className="absolute -right-2 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">{badgeOf(to)}</span>}</span>
+                <span className="relative flex h-8 w-14 items-center justify-center">{on(to, isActive) && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-primary/25" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />}<Icon className={cn('relative h-6 w-6', on(to, isActive) ? 'text-ink' : 'text-muted')} strokeWidth={on(to, isActive) ? 2.3 : 1.8} />{badgeOf(to) > 0 && <span className="absolute right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">{badgeOf(to)}</span>}</span>
                 <span className={cn('whitespace-nowrap leading-none', on(to, isActive) ? 'text-ink' : 'text-muted')}>{t(key)}</span>
               </>)}
             </NavLink>

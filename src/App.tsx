@@ -12,7 +12,6 @@ import { useStore } from '@/store/useStore'
 import { Empty } from '@/components/ui'
 import MapPage from '@/pages/MapPage'
 
-const VenuesPage = lazy(() => import('@/pages/VenuesPage'))
 const VenueDetailPage = lazy(() => import('@/pages/VenueDetailPage'))
 const SlotsPage = lazy(() => import('@/pages/SlotsPage'))
 const GamesPage = lazy(() => import('@/pages/GamesPage'))
@@ -69,17 +68,17 @@ export default function App() {
       <AppShell>
         <Suspense fallback={<div className="p-8 text-center text-sm text-muted">…</div>}>
           <Routes>
-            <Route path="/" element={<GamesPage />} />
-            <Route path="/map" element={<MapPage />} />
+            <Route path="/" element={<MapPage />} />
+            <Route path="/map" element={<Navigate to="/" replace />} />
             <Route path="/squads" element={<SquadsPage />} />
-            <Route path="/venues" element={<VenuesPage />} />
+            <Route path="/venues" element={<Navigate to="/?panel=near" replace />} />
             <Route path="/venues/:id" element={<VenueDetailPage />} />
             <Route path="/venues/:id/new-game" element={<CreateGamePage />} />
             <Route path="/slots" element={<SlotsPage />} />
             <Route path="/games" element={<GamesPage />} />
             <Route path="/games/new" element={<CreateGamePage />} />
             <Route path="/games/:id" element={<GameDetailPage />} />
-            <Route path="/coaches" element={<Navigate to="/venues" replace />} />
+            <Route path="/coaches" element={<Navigate to="/?panel=coaches" replace />} />
             <Route path="/coaches/:id" element={<CoachDetailPage />} />
             <Route path="/events" element={<EventsPage />} />
             <Route path="/events/:id" element={<EventDetailPage />} />
