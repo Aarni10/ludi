@@ -72,11 +72,12 @@ test('join a game (asks to sign in first, then returns to the game)', async ({ p
   await expect(page.getByRole('button', { name: 'Poistu' })).toBeVisible()
 })
 
-test('coaches distinguish affiliated and independent', async ({ page }) => {
+test('coaches are found on the gym page', async ({ page }) => {
   await skipSplash(page)
+  await page.goto('/venues/demo-b3')
+  await expect(page.getByText('Yhteistyövalmentajat')).toBeVisible()
   await page.goto('/coaches')
-  await expect(page.getByText('Kuntosalin yhteistyövalmentajat')).toBeVisible()
-  await expect(page.getByText('Itsenäiset valmentajat lähistöllä')).toBeVisible()
+  await expect(page).toHaveURL(/\/venues$/)
 })
 
 test('language can be switched and persists', async ({ page }) => {

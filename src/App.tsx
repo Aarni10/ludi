@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
-import { BrowserRouter, HashRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { DeviceFrame } from '@/components/layout/DeviceFrame'
 import { EMBEDDED, HASH_ROUTING, STANDALONE } from '@/lib/env'
 import { AnimatePresence } from 'framer-motion'
@@ -18,7 +18,6 @@ const SlotsPage = lazy(() => import('@/pages/SlotsPage'))
 const GamesPage = lazy(() => import('@/pages/GamesPage'))
 const CreateGamePage = lazy(() => import('@/pages/CreateGamePage'))
 const GameDetailPage = lazy(() => import('@/pages/GameDetailPage'))
-const CoachesPage = lazy(() => import('@/pages/CoachesPage'))
 const CoachDetailPage = lazy(() => import('@/pages/CoachDetailPage'))
 const ProfilePage = lazy(() => import('@/pages/ProfilePage'))
 const SettingsPage = lazy(() => import('@/pages/SettingsPage'))
@@ -77,7 +76,7 @@ export default function App() {
             <Route path="/games" element={<GamesPage />} />
             <Route path="/games/new" element={<CreateGamePage />} />
             <Route path="/games/:id" element={<GameDetailPage />} />
-            <Route path="/coaches" element={<CoachesPage />} />
+            <Route path="/coaches" element={<Navigate to="/venues" replace />} />
             <Route path="/coaches/:id" element={<CoachDetailPage />} />
             <Route path="/events" element={<EventsPage />} />
             <Route path="/events/:id" element={<EventDetailPage />} />

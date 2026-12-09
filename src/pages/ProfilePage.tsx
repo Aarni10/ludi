@@ -131,7 +131,7 @@ function Bookings({ coaching }: { coaching?: boolean }) {
             )
           })}
         </div>
-      ) : coaching ? <Empty>{t('coaching.empty')} <Link to="/coaches" className="text-link">{t('coaching.find')}</Link></Empty> : <Empty>{t('common.none')} <Link to="/venues" className="text-link">{t('nav.venues')}</Link></Empty>}
+      ) : coaching ? <Empty>{t('coaching.empty')} <Link to="/venues" className="text-link">{t('coaching.find')}</Link></Empty> : <Empty>{t('common.none')} <Link to="/venues" className="text-link">{t('nav.venues')}</Link></Empty>}
       {review && <ReviewSheet open onClose={() => setReview(null)} target={review.coachId ? { kind: 'coach', id: review.coachId } : { kind: 'facility', id: review.facilityId }} bookingId={review.id} />}
     </div>
   )

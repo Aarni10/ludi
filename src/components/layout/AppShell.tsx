@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation as useRoute, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  Bell, Building2, CalendarClock, Code2, Dumbbell, FileText, LogIn, LogOut, Map as MapIcon, MapPin, MessageCircle,
+  Bell, Building2, CalendarClock, Code2, FileText, LogIn, LogOut, Map as MapIcon, MapPin, MessageCircle,
   Settings, Shield, Trophy, User, Users, Swords, BriefcaseBusiness, Smartphone, BarChart3, UserRound, Repeat2,
 } from 'lucide-react'
 import { STANDALONE, EMBEDDED } from '@/lib/env'
@@ -21,7 +21,6 @@ const NAV: { to: string; key: TKey; Icon: typeof MapIcon }[] = [
   { to: '/venues', key: 'nav.venues', Icon: MapPin },
   { to: '/slots', key: 'nav.slots', Icon: CalendarClock },
   { to: '/games', key: 'nav.games', Icon: Swords },
-  { to: '/coaches', key: 'nav.coaches', Icon: Dumbbell },
 ]
 
 function ProfileMenu({ onClose }: { onClose: () => void }) {
