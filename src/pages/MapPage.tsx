@@ -210,7 +210,7 @@ export default function MapPage() {
       <AnimatePresence>
         {selected && view === 'map' && (
           <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 30, opacity: 0 }}
-            className="absolute inset-x-3 bottom-[74px] z-[850] md:bottom-4 md:left-4 md:right-auto md:w-[440px]">
+            className="absolute inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+84px)] z-[850] md:bottom-4 md:left-4 md:right-auto md:w-[440px]">
             <div className="relative rounded-2xl border border-line bg-surface px-4 shadow-2xl">
               <FacilityCard f={selected} distance={distanceKm(origin, selected)} />
               <button onClick={() => setSelected(null)} className="absolute -top-3 right-2 z-20 rounded-full border border-line bg-surface p-1 shadow" aria-label={t('common.close')}><X className="h-4 w-4" /></button>

@@ -45,6 +45,7 @@ body { font-feature-settings: "ss01", "cv11"; }
 html.dark .leaflet-control-attribution { background: rgba(22, 22, 24, 0.82); color: #9c9da4; }
 html.dark .leaflet-control-attribution a { color: var(--c-link); }
 @media (max-width: 767px) { .ludi-map .leaflet-bottom { bottom: calc(env(safe-area-inset-bottom) + 62px); } }
+#nl-badge-frame { display: none !important; }
 .glass { background: color-mix(in oklab, var(--c-surface) 78%, transparent); backdrop-filter: saturate(1.6) blur(20px); -webkit-backdrop-filter: saturate(1.6) blur(20px); }
 .app-grad { background: var(--c-bg); }
 @layer components {

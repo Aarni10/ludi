@@ -89,7 +89,7 @@ export function MapPanel({ tab, setTab, open, setOpen, children }: { tab: PanelT
   const tabs: [PanelTab, string][] = [['near', t('map.nearYou')], ['today', t('map.today')], ['coaches', t('coaches.title')]]
   return (
     <motion.div layout transition={{ type: 'spring', stiffness: 380, damping: 36 }}
-      className="glass-strong absolute inset-x-3 bottom-[74px] z-[820] overflow-hidden rounded-[24px] border border-line/70 shadow-[0_16px_40px_-14px_rgba(0,0,0,0.4)] md:bottom-4 md:left-auto md:right-4 md:top-auto md:w-[380px]">
+      className="glass-strong absolute inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+84px)] z-[820] overflow-hidden rounded-[24px] border border-line/70 shadow-[0_16px_40px_-14px_rgba(0,0,0,0.4)] md:bottom-4 md:left-auto md:right-4 md:top-auto md:w-[380px]">
       <div className="flex items-center gap-1 p-2">
         <div className="flex flex-1 gap-1" role="tablist">
           {tabs.map(([id, label]) => (
