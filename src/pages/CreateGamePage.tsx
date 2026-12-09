@@ -6,7 +6,7 @@ import { LoginGate } from '@/components/social/LoginGate'
 import { UserAvatar } from '@/components/social/People'
 import { useI18n, toast } from '@/hooks'
 import { useStore, useMe } from '@/store/useStore'
-import { allFacilities, getFacility, isExclusiveService, servicesFor, slotsForFacility } from '@/data'
+import { venueFacilities, getFacility, isExclusiveService, servicesFor, slotsForFacility } from '@/data'
 import { priceBreakdown, priceForDuration } from '@/lib/pricing'
 import { validateGame } from '@/lib/validation'
 import { courtConflict } from '@/lib/games'
@@ -74,7 +74,7 @@ export default function CreateGamePage() {
   const capacity = service?.capacity ?? 100
   const courtCost = ludi && service ? priceForDuration(service.pricePerHour, duration) : 0
   const friends = friendIdsOf(s.friendRequests, me).filter((f) => !isBlockedEitherWay(s.blocks, me, f))
-  const venues = useMemo(() => allFacilities.filter((f) => !venueQuery || `${f.name} ${f.city}`.toLowerCase().includes(venueQuery.toLowerCase()))
+  const venues = useMemo(() => venueFacilities.filter((f) => !venueQuery || `${f.name} ${f.city}`.toLowerCase().includes(venueQuery.toLowerCase()))
     .sort((a, b) => Number(b.booking === 'ludi') - Number(a.booking === 'ludi') || a.name.localeCompare(b.name)).slice(0, 30), [venueQuery])
 
   const valid: boolean[] = [

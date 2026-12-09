@@ -9,7 +9,7 @@ import { Button, Chip, Badge } from '@/components/ui'
 import { useI18n, useLocation } from '@/hooks'
 import { useStore } from '@/store/useStore'
 import { useFilters } from '@/store/filters'
-import { allFacilities, allSlots, getFacility, getService } from '@/data'
+import { browseFacilities, allSlots, getFacility, getService } from '@/data'
 import { activeFilterCount, filterFacilities, sortFacilities } from '@/lib/filters'
 import { TAMPERE, distanceKm, type LatLng } from '@/lib/geo'
 import { cn, fmtTime, isSameDay, eur } from '@/lib/utils'
@@ -92,7 +92,7 @@ export default function MapPage() {
 
   const [listLimit, setListLimit] = useState(60)
   const results = useMemo(
-    () => sortFacilities(filterFacilities(allFacilities, filters, origin, new Date(), (s) => t(`sport.${s}` as never)), sort, origin, reviews),
+    () => sortFacilities(filterFacilities(browseFacilities, filters, origin, new Date(), (s) => t(`sport.${s}` as never)), sort, origin, reviews),
     [filters, origin, sort, reviews, t],
   )
   const visibleGames = showEvents ? games.filter((g) => g.status === 'open' && g.visibility === 'public' && new Date(g.start) > new Date()) : []

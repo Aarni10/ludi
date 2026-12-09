@@ -6,7 +6,7 @@ import { Button, Chip, Input, PageHeader, Empty } from '@/components/ui'
 import { useI18n, useLocation } from '@/hooks'
 import { useFilters } from '@/store/filters'
 import { useStore } from '@/store/useStore'
-import { allFacilities } from '@/data'
+import { allFacilities, browseFacilities } from '@/data'
 import { activeFilterCount, filterFacilities, sortFacilities } from '@/lib/filters'
 import { TAMPERE, distanceKm } from '@/lib/geo'
 import type { FacilityType } from '@/types'
@@ -33,7 +33,7 @@ export default function VenuesPage() {
   const [open, setOpen] = useState(false)
   const [limit, setLimit] = useState(60)
   const results = useMemo(() => {
-    const base = onlyFav ? allFacilities.filter((f) => favourites.includes(f.id)) : allFacilities
+    const base = onlyFav ? allFacilities.filter((f) => favourites.includes(f.id)) : browseFacilities
     return sortFacilities(filterFacilities(base, filters, origin, new Date(), (s) => t(`sport.${s}` as never)), 'distance', origin, reviews)
   }, [filters, origin, reviews, onlyFav, favourites, t])
   const catActive = (types: FacilityType[]) => types.every((x) => filters.types.includes(x)) && filters.types.length === types.length

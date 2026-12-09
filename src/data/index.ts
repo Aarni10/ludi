@@ -1,10 +1,15 @@
 import { realFacilities } from './facilities'
+import { buildAreas } from './areas'
 import { demoCoaches, demoFacilities, demoServices, demoClubs } from './demo'
 import { simulatedCoachSlots, simulatedSlots } from '@/lib/slots'
 import { courtConflict } from '@/lib/games'
 import type { Booking, Facility, Slot } from '@/types'
 
-export const allFacilities: Facility[] = [...realFacilities, ...demoFacilities]
+const built = buildAreas(realFacilities)
+export const areaOf = built.areaOf
+export const allFacilities: Facility[] = [...realFacilities, ...demoFacilities, ...built.areas]
+export const browseFacilities: Facility[] = [...built.areas, ...realFacilities.filter((f) => !areaOf.has(f.id)), ...demoFacilities]
+export const venueFacilities: Facility[] = [...realFacilities, ...demoFacilities]
 export const facilityById = new Map(allFacilities.map((f) => [f.id, f]))
 export const getFacility = (id: string) => facilityById.get(id)
 export const servicesFor = (facilityId: string) => demoServices.filter((s) => s.facilityId === facilityId)

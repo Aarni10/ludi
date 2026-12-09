@@ -8,7 +8,8 @@ import { VenueGames } from '@/components/games/VenueGames'
 import { ExternalBookingSheet } from '@/components/booking/ExternalBookingSheet'
 import { useBrowser, useI18n, toast } from '@/hooks'
 import { useStore } from '@/store/useStore'
-import { demoCoaches, getFacility, servicesFor, slotsForFacility } from '@/data'
+import { areaOf, demoCoaches, getFacility, servicesFor, slotsForFacility } from '@/data'
+import { AreaView } from '@/components/facility/AreaView'
 import { FREE_TYPES } from '@/data/facilities'
 import { directionsUrl } from '@/lib/geo'
 import { openState } from '@/lib/hours'
@@ -39,6 +40,8 @@ export default function VenueDetailPage() {
   const [extOpen, setExtOpen] = useState(false)
   const slots = useMemo(() => (f ? slotsForFacility(f.id, s.bookings, 3) : []), [f, s.bookings])
   if (!f) return <Empty>{t('venue.notFound')}</Empty>
+  if (f.units) return <AreaView f={f} />
+  const area = areaOf.has(f.id) ? getFacility(areaOf.get(f.id)!) : undefined
 
   const fav = s.favourites.includes(f.id)
   const state = openState(f)
@@ -69,6 +72,7 @@ export default function VenueDetailPage() {
         </div>
       </div>
 
+      {area && <Link to={`/venues/${area.id}`} className="mb-1 inline-block text-sm font-semibold text-link">{area.name}</Link>}
       <h1 className="text-3xl font-bold leading-tight">{f.name}</h1>
       <p className="mt-1 text-sm text-muted">{f.address ? `${f.address}, ${f.postalCode} ${f.city}` : f.city}</p>
       <p className="mt-1 text-sm text-muted">

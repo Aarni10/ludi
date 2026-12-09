@@ -9,7 +9,7 @@ export type SportId =
 export type FacilityType =
   | 'swimming_hall' | 'outdoor_pool' | 'ice_rink' | 'padel_hall' | 'tennis' | 'racket_centre'
   | 'sports_hall' | 'football_hall' | 'multi_arena' | 'climbing' | 'stadium' | 'athletics_field'
-  | 'gym' | 'beach_hall' | 'ball_field' | 'outdoor_rink' | 'outdoor_gym' | 'court' | 'beach' | 'trail'
+  | 'gym' | 'beach_hall' | 'ball_field' | 'outdoor_rink' | 'outdoor_gym' | 'court' | 'beach' | 'trail' | 'sports_area'
 
 export type Ownership = 'public' | 'private'
 
@@ -49,6 +49,7 @@ export interface Facility {
   booking: 'external' | 'ludi' | 'none'
   businessId?: string
   photos?: string[]
+  units?: Facility[]
 }
 
 export interface Service {

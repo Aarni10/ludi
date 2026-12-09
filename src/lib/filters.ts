@@ -40,14 +40,15 @@ export function filterFacilities(list: Facility[], f: FacilityFilters, origin: L
   const q = norm(f.query.trim())
   return list.filter((x) => {
     if (q) {
-      const hay = norm([x.name, x.city, x.address ?? '', ...x.sports, ...(sportLabel ? x.sports.map(sportLabel) : [])].join(' '))
+      const hay = norm([x.name, x.city, x.address ?? '', ...(x.units ?? []).map((u) => u.name), ...x.sports, ...(sportLabel ? x.sports.map(sportLabel) : [])].join(' '))
       if (!hay.includes(q)) return false
     }
     if (f.sports.length && !x.sports.some((s) => f.sports.includes(s))) return false
     if (f.ownership !== 'all' && x.ownership !== f.ownership) return false
-    if (f.setting === 'indoor' && !x.indoor) return false
-    if (f.setting === 'outdoor' && x.indoor) return false
-    if (f.types.length && !f.types.includes(x.type)) return false
+    const parts = x.units ?? [x]
+    if (f.setting === 'indoor' && !parts.some((u) => u.indoor)) return false
+    if (f.setting === 'outdoor' && !parts.some((u) => !u.indoor)) return false
+    if (f.types.length && !parts.some((u) => f.types.includes(u.type))) return false
     if (f.city && x.city.toLowerCase() !== f.city.toLowerCase()) return false
     if (f.openNow && openState(x, now) !== 'open') return false
     if (f.hasSlots && !hasBookableSlots(x)) return false
