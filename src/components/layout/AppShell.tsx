@@ -24,6 +24,26 @@ const NAV: { to: string; key: TKey; Icon: typeof MapIcon }[] = [
   { to: '/messages', key: 'nav.messages', Icon: MessageCircle },
 ]
 
+function SideArt() {
+  return (
+    <svg aria-hidden className="pointer-events-none absolute -bottom-6 -left-10 h-[300px] w-[300px] text-ink" viewBox="0 0 300 300">
+      <g fill="none" stroke="currentColor" strokeOpacity=".09" strokeWidth="2">
+        <rect x="40" y="60" width="220" height="300" rx="4" />
+        <path d="M40 210h220M95 60v70h110V60M125 60v28h50V60" />
+        <circle cx="150" cy="210" r="38" />
+      </g>
+      <g stroke="currentColor" strokeOpacity=".22" strokeWidth="3" strokeLinecap="round" fill="none">
+        <path d="M70 120l12 12M82 120l-12 12" />
+        <circle cx="222" cy="150" r="7" />
+        <path d="M86 140c30 30 80 30 126 12" strokeDasharray="2 8" />
+      </g>
+      <circle cx="232" cy="96" r="10" fill="var(--c-primary)" opacity=".7" />
+      <path d="M48 262l10 18H38z" fill="#129e8c" opacity=".45" />
+      <rect x="196" y="250" width="14" height="14" rx="3" fill="#e8702a" opacity=".45" transform="rotate(16 203 257)" />
+    </svg>
+  )
+}
+
 function tabOf(path: string) {
   if (path === '/') return 0
   if (path === '/games') return 1
@@ -108,9 +128,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       {!isMap && <Backdrop />}
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-[3000] focus:m-2 focus:rounded-lg focus:bg-surface focus:p-2">{t('a11y.skip')}</a>
 
-      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-line bg-surface p-4 md:flex">
-        <Link to="/" aria-label="LUDI home"><Logo size={34} /></Link>
-        <nav className="mt-6 flex flex-col gap-1" aria-label={t('nav.primary')}>
+      <aside className="deco-side sticky top-0 hidden h-screen w-60 shrink-0 flex-col overflow-hidden border-r border-line p-4 md:flex">
+        <SideArt />
+        <Link to="/" aria-label="LUDI home" className="relative"><Logo size={34} /></Link>
+        <nav className="relative mt-6 flex flex-col gap-1" aria-label={t('nav.primary')}>
           {NAV.map(({ to, key, Icon }) => (
             <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => cn('flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition', on(to, isActive) ? 'bg-ink/[0.07] text-ink' : 'text-muted hover:bg-ink/5 hover:text-ink')}>
               <Icon className="h-5 w-5" /> <span className="flex-1">{t(key)}</span>{badgeOf(to) > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1.5 text-[10px] font-bold text-white">{badgeOf(to)}</span>}
@@ -127,10 +148,10 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
 
-        <header className={cn('sticky top-0 flex bg-surface', menu ? 'z-[1100]' : 'z-[900]', 'h-[calc(3.5rem+env(safe-area-inset-top))] items-center gap-2 border-b border-line px-4 pt-[env(safe-area-inset-top)]', isMap && 'md:border-b-0 md:bg-transparent md:backdrop-blur-none md:pointer-events-none')}>
+        <header className={cn('deco-bar sticky top-0 flex', isMap && 'md:!bg-none md:after:hidden', menu ? 'z-[1100]' : 'z-[900]', 'h-[calc(3.5rem+env(safe-area-inset-top))] items-center gap-2 border-b border-line px-4 pt-[env(safe-area-inset-top)]', isMap && 'md:border-b-0 md:bg-transparent md:backdrop-blur-none md:pointer-events-none')}>
           <Link to="/" className="md:hidden" aria-label="LUDI home"><Logo size={28} /></Link>
           {devMode && <Link to="/dev" className="ml-1 inline-flex items-center gap-1 rounded-full bg-amber-400/25 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-800 dark:text-amber-300 md:pointer-events-auto"><Shield className="h-3 w-3" /> Dev</Link>}
-          <div className="ml-auto flex items-center gap-1 md:pointer-events-auto md:rounded-2xl md:bg-surface/90 md:p-1 md:shadow-sm md:backdrop-blur">
+          <div className={cn('ml-auto flex items-center gap-1 md:pointer-events-auto', isMap && 'md:rounded-2xl md:bg-surface/90 md:p-1 md:shadow-sm md:backdrop-blur')}>
             <Link to="/profile/notifications" className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl hover:bg-ink/5" aria-label={`${t('nav.notifications')} (${unread})`}>
               <Bell className="h-5 w-5" />
               {unread > 0 && <span className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">{unread}</span>}
