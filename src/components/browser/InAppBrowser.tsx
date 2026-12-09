@@ -44,7 +44,7 @@ export function InAppBrowser() {
               {secure ? <Lock className="h-4 w-4 shrink-0 text-emerald-600" aria-label={t('browser.secure')} /> : <LockOpen className="h-4 w-4 shrink-0 text-red-600" aria-label={t('browser.insecure')} />}
               <span className="truncate font-medium">{domainOf(url)}</span>
             </div>
-            <Button variant="ghost" size="icon" onClick={() => setReloadKey((k) => k + 1)} aria-label="Reload"><RotateCw className="h-5 w-5" /></Button>
+            <Button variant="ghost" size="icon" onClick={() => setReloadKey((k) => k + 1)} aria-label={t('common.reload')}><RotateCw className="h-5 w-5" /></Button>
             <Button variant="ghost" size="icon" onClick={share} aria-label={t('common.share')}><Share2 className="h-5 w-5" /></Button>
             <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 w-10 items-center justify-center rounded-xl hover:bg-ink/5" aria-label={t('common.openExternally')}>
               <ExternalLink className="h-5 w-5" />

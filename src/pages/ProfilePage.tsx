@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, Navigate, NavLink, useParams } from 'react-router-dom'
-import { BarChart3, Bell, Building2, CalendarCheck, ChevronRight, CreditCard, FileText, Heart, MessageCircle, Settings, Swords, User, Users, UsersRound, Dumbbell, ClipboardList, Shield } from 'lucide-react'
+import { BarChart3, Bell, Building2, CalendarCheck, ChevronRight, CreditCard, Heart, MessageCircle, Settings, Swords, User, Users, UsersRound, Dumbbell, ClipboardList, Shield } from 'lucide-react'
 import { Badge, Button, Card, Empty, PageHeader, SectionTitle, Tabs, Input, Sheet, Field, Textarea, Switch } from '@/components/ui'
 import { FacilityCard } from '@/components/facility/FacilityCard'
 import { GameCard } from '@/components/games/GameCard'
@@ -76,9 +76,8 @@ function Overview() {
       {st.partners.length > 0 && (
         <Link to="/stats"><Card className="flex items-center gap-3 p-4 hover:border-primary"><span className="text-sm font-semibold">{t('stats.partners')}</span><AvatarStack ids={st.partners.slice(0, 6).map((p) => p.userId)} max={6} /><ChevronRight className="ml-auto h-4 w-4 text-muted" /></Card></Link>
       )}
-      <div className="grid gap-2 sm:grid-cols-2">
+      <div>
         <Link to="/apply"><Card className="p-4 text-sm font-semibold hover:border-primary">{t('profile.applyRole')}</Card></Link>
-        <Link to="/legal"><Card className="p-4 text-sm font-semibold hover:border-primary"><FileText className="mr-2 inline h-4 w-4" />{t('profile.legal')}</Card></Link>
       </div>
     </div>
   )

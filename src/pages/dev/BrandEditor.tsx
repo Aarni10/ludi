@@ -12,11 +12,11 @@ function Preview({ theme, name }: { theme: BrandTheme; name: string }) {
     <div className="rounded-2xl p-4" style={{ background: theme.bg, color: theme.text, border: `1px solid ${theme.border}` }}>
       <div className="rounded-xl p-3" style={{ background: theme.surface, border: `1px solid ${theme.border}` }}>
         <p className="font-display text-lg font-bold">{name}</p>
-        <p className="text-xs" style={{ color: theme.muted }}>Preview text · Esikatselu</p>
+        <p className="text-xs" style={{ color: theme.muted }}>Esikatselu</p>
         <div className="mt-2 flex gap-2">
-          <span className="rounded-lg px-3 py-1.5 text-xs font-semibold" style={{ background: theme.primary, color: theme.primaryFg }}>Primary</span>
-          <span className="rounded-lg px-3 py-1.5 text-xs font-semibold" style={{ background: theme.accent, color: theme.accentFg }}>Accent</span>
-          <span className="rounded-lg px-3 py-1.5 text-xs font-semibold" style={{ background: theme.button, color: theme.buttonFg }}>Button</span>
+          <span className="rounded-lg px-3 py-1.5 text-xs font-semibold" style={{ background: theme.primary, color: theme.primaryFg }}>Pääväri</span>
+          <span className="rounded-lg px-3 py-1.5 text-xs font-semibold" style={{ background: theme.accent, color: theme.accentFg }}>Korostus</span>
+          <span className="rounded-lg px-3 py-1.5 text-xs font-semibold" style={{ background: theme.button, color: theme.buttonFg }}>Painike</span>
         </div>
       </div>
     </div>

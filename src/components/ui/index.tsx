@@ -3,6 +3,7 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { AnimatePresence, motion } from 'framer-motion'
 import { X } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { useI18n } from '@/hooks'
 
 export const buttonVariants = cva(
   'inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-colors active:opacity-80 disabled:opacity-40 disabled:pointer-events-none whitespace-nowrap',
@@ -92,6 +93,7 @@ export function Switch({ checked, onChange, label, id }: { checked: boolean; onC
 }
 
 export function Sheet({ open, onClose, title, children, wide }: { open: boolean; onClose: () => void; title?: ReactNode; children: ReactNode; wide?: boolean }) {
+  const { t } = useI18n()
   const titleId = useId()
   useEffect(() => {
     if (!open) return
@@ -110,7 +112,7 @@ export function Sheet({ open, onClose, title, children, wide }: { open: boolean;
             <div className="mx-auto -mt-2 mb-3 h-1.5 w-10 rounded-full bg-ink/15 sm:hidden" aria-hidden />
             <div className="mb-3 flex items-center justify-between gap-3">
               <h2 id={titleId} className="text-lg font-bold">{title}</h2>
-              <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close"><X className="h-5 w-5" /></Button>
+              <Button variant="ghost" size="icon" onClick={onClose} aria-label={t('common.close')}><X className="h-5 w-5" /></Button>
             </div>
             {children}
           </motion.div>

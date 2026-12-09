@@ -5,7 +5,7 @@ import { PageHeader, Card, Badge, Button, Empty, SectionTitle, Tabs, Input, Avat
 import { PriceTable } from '@/components/booking/BookingSheet'
 import { useI18n, toast } from '@/hooks'
 import { useStore, useMe } from '@/store/useStore'
-import { getClub, getFacility } from '@/data'
+import { demoFacilities, getClub, getFacility } from '@/data'
 import { champion, standings } from '@/lib/bracket'
 import { eur, fmtDate, fmtTime } from '@/lib/utils'
 
@@ -46,7 +46,7 @@ export function EventDetailPage() {
   const f = getFacility(e.facilityId)
   const registered = e.registered.includes(me)
   const teamName = (tid: string | null) => (tid ? e.teams.find((x) => x.id === tid)?.name ?? tid : '-')
-  const organiser = e.organiser.kind === 'club' ? getClub(e.organiser.id)?.name : e.organiser.kind === 'business' ? 'Pulse Gym Collective' : s.users.find((u) => u.id === e.organiser.id)?.name
+  const organiser = e.organiser.kind === 'club' ? getClub(e.organiser.id)?.name : e.organiser.kind === 'business' ? demoFacilities.find((x) => x.businessId === e.organiser.id)?.name : s.users.find((u) => u.id === e.organiser.id)?.name
   const isOrganiser = s.roles.includes('club') || s.devMode
   const rounds = [...new Set(e.matches.map((m) => m.round))]
   const champ = champion(e.matches)
@@ -87,7 +87,7 @@ export function EventDetailPage() {
                               <div key={String(k)} className={`flex items-center justify-between ${m.winner && m.winner === tid ? 'font-bold' : ''}`}>
                                 <span>{teamName(tid as string | null)}</span>
                                 {isOrganiser && m.a && m.b ? (
-                                  <Input className="h-7 w-14 text-center" inputMode="numeric" aria-label="score" value={scores[m.id]?.[k === 'a' ? 0 : 1] ?? (sc ?? '')} onChange={(ev) => { const cur = scores[m.id] ?? [String(m.scoreA ?? ''), String(m.scoreB ?? '')]; const n: [string, string] = k === 'a' ? [ev.target.value, cur[1]] : [cur[0], ev.target.value]; setScores({ ...scores, [m.id]: n }) }} />
+                                  <Input className="h-7 w-14 text-center" inputMode="numeric" aria-label={t('events.score')} value={scores[m.id]?.[k === 'a' ? 0 : 1] ?? (sc ?? '')} onChange={(ev) => { const cur = scores[m.id] ?? [String(m.scoreA ?? ''), String(m.scoreB ?? '')]; const n: [string, string] = k === 'a' ? [ev.target.value, cur[1]] : [cur[0], ev.target.value]; setScores({ ...scores, [m.id]: n }) }} />
                                 ) : <span>{sc ?? ''}</span>}
                               </div>
                             ))}

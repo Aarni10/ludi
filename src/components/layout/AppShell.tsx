@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation as useRoute, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  Bell, Building2, CalendarClock, Code2, FileText, LogIn, LogOut, Map as MapIcon, MapPin, MessageCircle,
+  Bell, Building2, CalendarClock, Code2, LogIn, LogOut, Map as MapIcon, MapPin, MessageCircle,
   Settings, Shield, Trophy, User, Users, Swords, BriefcaseBusiness, Smartphone, BarChart3, UserRound, Repeat2,
 } from 'lucide-react'
 import { STANDALONE, EMBEDDED } from '@/lib/env'
@@ -42,7 +42,6 @@ function ProfileMenu({ onClose }: { onClose: () => void }) {
     { to: '/business', key: 'nav.business', Icon: Building2, show: s.roles.includes('business') },
     { to: '/dev', key: 'nav.dev', Icon: Code2 },
     { to: '/settings', key: 'nav.settings', Icon: Settings },
-    { to: '/legal', key: 'nav.legal', Icon: FileText },
   ]
   return (
     <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}
@@ -94,11 +93,11 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-full flex-col md:flex-row">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-[3000] focus:m-2 focus:rounded-lg focus:bg-surface focus:p-2">Skip to content</a>
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-[3000] focus:m-2 focus:rounded-lg focus:bg-surface focus:p-2">{t('a11y.skip')}</a>
 
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-line bg-surface p-4 md:flex">
         <Link to="/" aria-label="LUDI home"><Logo size={34} /></Link>
-        <nav className="mt-6 flex flex-col gap-1" aria-label="Primary">
+        <nav className="mt-6 flex flex-col gap-1" aria-label={t('nav.primary')}>
           {NAV.map(({ to, key, Icon }) => (
             <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => cn('flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition', isActive ? 'bg-ink/[0.07] text-ink' : 'text-muted hover:bg-ink/5 hover:text-ink')}>
               <Icon className="h-5 w-5" /> {t(key)}
@@ -151,7 +150,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </main>
       </div>
 
-      <nav className="fixed inset-x-0 bottom-0 z-[950] border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden" aria-label="Primary">
+      <nav className="fixed inset-x-0 bottom-0 z-[950] border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden" aria-label={t('nav.primary')}>
         <div className="grid grid-cols-4">
           {NAV.map(({ to, key, Icon }) => (
             <NavLink key={to} to={to} end={to === '/'} className="flex flex-col items-center gap-1 pb-2 pt-2.5 text-[11px] font-semibold">

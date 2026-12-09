@@ -31,15 +31,15 @@ function Demo() {
   const genGame = () => {
     const f = allFacilities[Math.floor(Math.random() * allFacilities.length)]
     const start = new Date(); start.setDate(start.getDate() + 1 + Math.floor(Math.random() * 5)); start.setHours(17 + Math.floor(Math.random() * 4), 0, 0, 0)
-    useStore.setState((st) => ({ games: [{ id: uid('g'), hostId: 'u-eetu', sport: f.sports[0], title: `${f.sports[0]}`, description: 'Generated in developer mode (demo).', facilityId: f.id, start: start.toISOString(), durationMin: 60, minPlayers: 4, maxPlayers: 10, ageMin: 18, ageMax: 99, skill: 3, competitiveness: 'casual', intensity: 'moderate', visibility: 'public', price: 0, paymentMethod: 'free', participants: ['u-eetu', 'u-ville'], waitlist: [], joinRequests: [], teams: [], recurringWeekly: false, status: 'open', bookingStatus: f.booking === 'ludi' ? 'none' : 'external', isDemo: true }, ...st.games] }))
+    useStore.setState((st) => ({ games: [{ id: uid('g'), hostId: 'u-eetu', sport: f.sports[0], title: t(`sport.${f.sports[0]}` as never), description: 'Avoin peli kaikille.', facilityId: f.id, start: start.toISOString(), durationMin: 60, minPlayers: 4, maxPlayers: 10, ageMin: 18, ageMax: 99, skill: 3, competitiveness: 'casual', intensity: 'moderate', visibility: 'public', price: 0, paymentMethod: 'free', participants: ['u-eetu', 'u-ville'], waitlist: [], joinRequests: [], teams: [], recurringWeekly: false, status: 'open', bookingStatus: f.booking === 'ludi' ? 'none' : 'external', isDemo: true }, ...st.games] }))
     s.log('demo.game', f.id); toast(t('dev.genGame'))
   }
   const genApp = () => {
-    useStore.setState((st) => ({ applications: [{ id: uid('ap'), kind: 'coach', applicantId: 'u-leo', status: 'submitted', isDemo: true, createdAt: new Date().toISOString(), docs: [{ name: 'leo_cv_demo.pdf', size: 120000, kind: 'cv', storage: 'private' }], data: { name: 'Leo A. (demo)', email: 'leo@example.com', sports: 'football', intro: 'Generated demo application.', pitch: 'Demo pitch.', experience: '2 years', area: 'Nokia', price: '35 €' }, privateNotes: [], history: [{ at: new Date().toISOString(), reviewer: 'system', status: 'submitted', note: 'Simulated' }] }, ...st.applications] }))
+    useStore.setState((st) => ({ applications: [{ id: uid('ap'), kind: 'coach', applicantId: 'u-leo', status: 'submitted', isDemo: true, createdAt: new Date().toISOString(), docs: [{ name: 'leo_cv_demo.pdf', size: 120000, kind: 'cv', storage: 'private' }], data: { name: 'Leo A.', email: 'leo@example.com', sports: 'football', intro: 'Jalkapallovalmentaja Nokialta.', pitch: 'Tekniikkatreenejä junioreille.', experience: '2 vuotta', area: 'Nokia', price: '35 €' }, privateNotes: [], history: [{ at: new Date().toISOString(), reviewer: 'system', status: 'submitted', note: 'Hakemus lähetetty' }] }, ...st.applications] }))
     toast(t('dev.genApplication'))
   }
   const genRefund = () => {
-    useStore.setState((st) => ({ payments: [{ id: uid('pay'), userId: currentUserId(), kind: 'refund', amount: -5, description: 'Simulated refund (dev)', createdAt: new Date().toISOString(), simulated: true }, ...st.payments] }))
+    useStore.setState((st) => ({ payments: [{ id: uid('pay'), userId: currentUserId(), kind: 'refund', amount: -5, description: 'Hyvitys', createdAt: new Date().toISOString(), simulated: true }, ...st.payments] }))
     toast(t('dev.genRefund'))
   }
   return (
@@ -151,7 +151,7 @@ export default function DevPage() {
       setChecking(true)
       const { data, error } = await supabase.rpc('is_developer')
       setChecking(false)
-      if (error || data !== true) { toast('Access denied'); return }
+      if (error || data !== true) { toast(t('dev.denied')); return }
     }
     s.enterDevMode()
   }

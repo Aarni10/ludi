@@ -103,7 +103,7 @@ export default function SettingsPage() {
       </Card>
 
       <SectionTitle>{t('settings.security')}</SectionTitle>
-      <Card className="p-4 text-sm text-muted">{t('settings.securityNote')} {isSupabaseConfigured ? '✓ Supabase' : '(local demo)'}</Card>
+      <Card className="p-4 text-sm text-muted">{t('settings.securityNote')} {isSupabaseConfigured ? '✓ Supabase' : ''}</Card>
 
       <SectionTitle>{t('settings.payments')}</SectionTitle>
       <Card className="p-4 text-sm text-muted">{t('settings.paymentsNote')} <Link to="/profile/payments" className="text-link">{t('profile.payments')}</Link></Card>

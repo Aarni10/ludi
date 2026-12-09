@@ -37,10 +37,10 @@ export const demoUsers: DemoUser[] = makeDemoUsers()
 
 export const demoFacilities: Facility[] = [
   ['demo-b1', 'Volt Padel Club', 'padel_hall', ['padel'], 61.4875, 23.775, 'b-volt'],
-  ['demo-b2', 'Northfield Racket Hall', 'racket_centre', ['tennis', 'badminton'], 61.512, 23.74, 'b-northfield'],
-  ['demo-b3', 'Pulse Gym Collective', 'gym', ['gym', 'group_training'], 61.497, 23.762, 'b-pulse'],
-  ['demo-b4', 'Lakeside Sports Hall', 'sports_hall', ['basketball', 'floorball', 'futsal', 'volleyball'], 61.476, 23.81, 'b-lakeside'],
-  ['demo-b5', 'Arena Five Football Hall', 'football_hall', ['football', 'futsal'], 61.46, 23.76, 'b-arena5'],
+  ['demo-b2', 'Pohjolan Mailahalli', 'racket_centre', ['tennis', 'badminton'], 61.512, 23.74, 'b-northfield'],
+  ['demo-b3', 'Pulssi Kuntokeskus', 'gym', ['gym', 'group_training'], 61.497, 23.762, 'b-pulse'],
+  ['demo-b4', 'Rantasalin Liikuntahalli', 'sports_hall', ['basketball', 'floorball', 'futsal', 'volleyball'], 61.476, 23.81, 'b-lakeside'],
+  ['demo-b5', 'Areena 5 Jalkapallohalli', 'football_hall', ['football', 'futsal'], 61.46, 23.76, 'b-arena5'],
 ].map(([id, name, type, sports, lat, lng, businessId]) => ({
   id: id as string,
   name: name as string,
@@ -182,7 +182,7 @@ function makePastGames(): Game[] {
 export function makeDemoEvents(): SportEvent[] {
   return [
     { id: 'e-1', organiser: { kind: 'club', id: 'cl-3' }, kind: 'tournament', title: 'Talven Padel Cup', description: 'Cup-kaavio, 8 paria.', sport: 'padel', facilityId: 'demo-b1', start: day(6, 10), durationMin: 360, capacity: 8, fee: 30, registered: [], sponsored: true, isDemo: true,
-      teams: [ 'Smash Bros', 'Net Ninjas', 'Glass Walls', 'Vibora', 'Bandeja Boys', 'Lob Squad', 'Chiquita', 'Por Tres' ].map((name, i) => ({ id: `t${i + 1}`, name })), matches: [] },
+      teams: [ 'Lasiseinä', 'Verkkovelhot', 'Smassarit', 'Kulmapallo', 'Bandejaveljet', 'Lobbaajat', 'Hervannan Haukat', 'Kalevan Kärjet' ].map((name, i) => ({ id: `t${i + 1}`, name })), matches: [] },
     { id: 'e-2', organiser: { kind: 'club', id: 'cl-2' }, kind: 'group_session', title: 'Lauantain yhteislenkki', description: '8-10 km, rauhallinen vauhti.', sport: 'running', facilityId: 'lipas-522417', start: day(3, 9), durationMin: 75, capacity: 40, fee: 0, registered: ['u-helmi', 'u-aino'], teams: [], matches: [], isDemo: true },
     { id: 'e-3', organiser: { kind: 'business', id: 'b-pulse' }, kind: 'course', title: 'Kahvakuulakurssi, 4 viikkoa', description: 'Perustekniikat ja ohjelma kotiin.', sport: 'group_training', facilityId: 'demo-b3', start: day(0, 17, 30), durationMin: 60, capacity: 12, fee: 79, registered: ['u-iida'], teams: [], matches: [], isDemo: true },
     { id: 'e-4', organiser: { kind: 'club', id: 'cl-1' }, kind: 'group_session', title: 'Avoimet koriskokeilut', description: 'Kaikille avoin harjoitus aikuisille. Pallot löytyvät seuralta.', sport: 'basketball', facilityId: 'demo-b4', start: day(5, 19), durationMin: 90, capacity: 20, fee: 5, registered: ['u-leo', 'u-joel', 'u-mikko'], teams: [], matches: [], isDemo: true },
@@ -253,18 +253,18 @@ export function makeDemoApplications(): Application[] {
   const at = (d: number) => day(d, 10)
   return [
     { id: 'ap-1', kind: 'coach', applicantId: 'u-iida', status: 'submitted', isDemo: true, createdAt: at(-2), docs: [{ name: 'iida_cv.pdf', size: 182000, kind: 'cv', storage: 'private' }, { name: 'sulkapallo_valmentaja.pdf', size: 95000, kind: 'certificate', storage: 'private' }],
-      data: { name: 'Iida P.', email: 'iida@example.com', sports: 'badminton', intro: 'Former junior player, coaching beginners.', pitch: 'I make badminton fun for first-timers.', experience: '3 years', languages: 'fi, en', area: 'Tampere', price: '40 € / 60 min' },
-      privateNotes: [], history: [{ at: at(-2), reviewer: 'system', status: 'submitted', note: 'Application submitted' }] },
+      data: { name: 'Iida P.', email: 'iida@example.com', sports: 'badminton', intro: 'Entinen junioripelaaja, valmennan aloittelijoita.', pitch: 'Teen sulkapallosta hauskaa ensikertalaisille.', experience: '3 vuotta', languages: 'fi, en', area: 'Tampere', price: '40 € / 60 min' },
+      privateNotes: [], history: [{ at: at(-2), reviewer: 'system', status: 'submitted', note: 'Hakemus lähetetty' }] },
     { id: 'ap-2', kind: 'business', applicantId: 'u-mikko', status: 'under_review', isDemo: true, createdAt: at(-5), docs: [{ name: 'logo.png', size: 42000, kind: 'logo', storage: 'private' }],
-      data: { businessName: 'Lielahden Futsal Oy', businessId: '0000000-0', email: 'hello@example.com', sports: 'futsal, football', description: 'Futsalhalli Lielahdessa.', pitch: 'Two new indoor pitches, flexible evening slots.', bookingSystem: 'Own calendar', website: 'https://example.com' },
-      privateNotes: ['Check business ID from YTJ before approval.'], history: [
-        { at: at(-5), reviewer: 'system', status: 'submitted', note: 'Application submitted' },
-        { at: at(-4), reviewer: 'Kehittäjä', status: 'under_review', note: 'Started review' } ] },
+      data: { businessName: 'Lielahden Futsal Oy', businessId: '0000000-0', email: 'hello@example.com', sports: 'futsal, football', description: 'Futsalhalli Lielahdessa.', pitch: 'Kaksi uutta sisäkenttää ja joustavia iltavuoroja.', bookingSystem: 'Oma kalenteri', website: 'https://example.com' },
+      privateNotes: ['Tarkista Y-tunnus YTJ:stä ennen hyväksyntää.'], history: [
+        { at: at(-5), reviewer: 'system', status: 'submitted', note: 'Hakemus lähetetty' },
+        { at: at(-4), reviewer: 'Kehittäjä', status: 'under_review', note: 'Käsittely aloitettu' } ] },
     { id: 'ap-3', kind: 'club', applicantId: 'u-venla', status: 'info_requested', isDemo: true, createdAt: at(-9), docs: [],
-      data: { clubName: 'Tampereen Beach Volley', email: 'club@example.com', sports: 'beach volley', description: 'Beach volleyta aikuisille.', pitch: 'Year-round beach volley for adults.', contact: 'Venla E.' },
+      data: { clubName: 'Tampereen Beach Volley', email: 'club@example.com', sports: 'beach volley', description: 'Beach volleyta aikuisille.', pitch: 'Beach volleyta aikuisille ympäri vuoden.', contact: 'Venla E.' },
       privateNotes: [], history: [
-        { at: at(-9), reviewer: 'system', status: 'submitted', note: 'Application submitted' },
-        { at: at(-7), reviewer: 'Kehittäjä', status: 'info_requested', note: 'Please add the club registration number.' } ] },
+        { at: at(-9), reviewer: 'system', status: 'submitted', note: 'Hakemus lähetetty' },
+        { at: at(-7), reviewer: 'Kehittäjä', status: 'info_requested', note: 'Lisää yhdistysrekisterinumero.' } ] },
   ]
 }
 

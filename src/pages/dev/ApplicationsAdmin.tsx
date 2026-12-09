@@ -58,7 +58,7 @@ export function ApplicationsAdmin() {
             <p className="mb-1 text-xs font-semibold text-muted">{t('apply.cv')} / {t('apply.certs')} / {t('apply.photos')}</p>
             <div className="flex flex-wrap gap-2">
               {a.docs.map((d, i) => (
-                <span key={i} className="inline-flex items-center gap-2 rounded-xl border border-line px-3 py-2 text-xs"><FileText className="h-4 w-4" />{d.name}<Badge><Lock className="h-3 w-3" />{d.storage}</Badge></span>
+                <span key={i} className="inline-flex items-center gap-2 rounded-xl border border-line px-3 py-2 text-xs"><FileText className="h-4 w-4" />{d.name}<Badge><Lock className="h-3 w-3" />{t('dev.privateFile')}</Badge></span>
               ))}
               {!a.docs.length && <span className="text-xs text-muted">-</span>}
             </div>
@@ -80,8 +80,8 @@ export function ApplicationsAdmin() {
           <div>
             <p className="text-xs font-semibold text-muted">{t('dev.history')}</p>
             <table className="mt-1 w-full text-left text-xs">
-              <thead className="text-muted"><tr><th className="py-1">{t('common.date')}</th><th>Reviewer</th><th>{t('common.status')}</th><th>{t('dev.note')}</th></tr></thead>
-              <tbody>{a.history.map((h, i) => <tr key={i} className="border-t border-line"><td className="py-1">{fmtDateTime(h.at, lang)}</td><td>{h.reviewer}</td><td>{t(`status.${h.status}`)}</td><td>{h.note}</td></tr>)}</tbody>
+              <thead className="text-muted"><tr><th className="py-1">{t('common.date')}</th><th>{t('dev.reviewer')}</th><th>{t('common.status')}</th><th>{t('dev.note')}</th></tr></thead>
+              <tbody>{a.history.map((h, i) => <tr key={i} className="border-t border-line"><td className="py-1">{fmtDateTime(h.at, lang)}</td><td>{h.reviewer === 'system' || h.reviewer === 'applicant' ? t(`reviewer.${h.reviewer}`) : h.reviewer}</td><td>{t(`status.${h.status}`)}</td><td>{h.note}</td></tr>)}</tbody>
             </table>
           </div>
         </Card>

@@ -176,7 +176,7 @@ const seed = (): DataState => {
     applications: makeDemoApplications(),
     affiliations: demoAffiliations,
     reviews: demoReviews,
-    reports: [{ id: 'rep-1', reporterId: 'u-aino', targetKind: 'review', targetId: 'r-2', reason: 'Demo report: suspected spam', at: new Date().toISOString(), resolved: false }],
+    reports: [{ id: 'rep-1', reporterId: 'u-aino', targetKind: 'review', targetId: 'r-2', reason: 'Epäilty roskaposti', at: new Date().toISOString(), resolved: false }],
     consents: [],
     audit: [],
   }
@@ -672,8 +672,8 @@ export const useStore = create<State>()(
           const existing = existingId ? s.applications.find((a) => a.id === existingId) : undefined
           const status: ApplicationStatus = submit ? 'submitted' : 'draft'
           const app: Application = existing
-            ? { ...existing, data, docs, status, history: submit ? [...existing.history, { at: now(), reviewer: 'applicant', status, note: 'Submitted' }] : existing.history }
-            : { id: uid('ap'), kind, applicantId: me(), status, data, docs, privateNotes: [], createdAt: now(), isDemo: false, history: [{ at: now(), reviewer: 'applicant', status, note: submit ? 'Submitted' : 'Draft saved' }] }
+            ? { ...existing, data, docs, status, history: submit ? [...existing.history, { at: now(), reviewer: 'applicant', status, note: 'Hakemus lähetetty' }] : existing.history }
+            : { id: uid('ap'), kind, applicantId: me(), status, data, docs, privateNotes: [], createdAt: now(), isDemo: false, history: [{ at: now(), reviewer: 'applicant', status, note: submit ? 'Hakemus lähetetty' : 'Luonnos tallennettu' }] }
           set((st) => ({ applications: existing ? st.applications.map((a) => (a.id === app.id ? app : a)) : [app, ...st.applications] }))
           return app
         },
@@ -732,7 +732,7 @@ export const useStore = create<State>()(
     },
     {
       name: 'ludi-demo-v1',
-      version: 5,
+      version: 6,
 
       partialize: (s) => { const { sessionUserId: _omit, ...rest } = s; return rest as State },
       merge: (persisted, current) => {
@@ -756,6 +756,7 @@ export const useStore = create<State>()(
           p = { ...p, events: [...events, ...makeDemoEvents().filter((e) => !events.some((x) => x.id === e.id))] }
         }
         if (version < 5) p = { ...p, brand: DEFAULT_BRAND }
+        if (version < 6) { const fresh = seed(); p = { ...p, events: fresh.events, applications: fresh.applications, reports: fresh.reports } }
         return p as unknown as State
       },
     },
