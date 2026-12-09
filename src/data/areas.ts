@@ -88,5 +88,11 @@ export function buildAreas(list: Facility[]): { areas: Facility[]; areaOf: Map<s
     })
     for (const u of units) areaOf.set(u.id, id)
   }
+  const seen = new Map<string, Facility>()
+  for (const a of [...areas].sort((x, y) => y.units!.length - x.units!.length)) {
+    const k = `${a.name}|${a.city}`
+    if (seen.has(k)) a.name = a.units!.find((u) => u.name !== a.name)?.name ?? a.name
+    seen.set(k, a)
+  }
   return { areas, areaOf }
 }

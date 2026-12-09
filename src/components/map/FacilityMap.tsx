@@ -53,9 +53,21 @@ const gameIcon = L.divIcon({
 
 const CLUSTER_PX = 72
 const CLUSTER_BELOW_ZOOM = 15
+const TOWN_BELOW_ZOOM = 11
+const EXPAND_AREAS_ZOOM = 16
+
+const townCache = new Map<string, L.DivIcon>()
+function townIcon(name: string, n: number) {
+  const key = `${name}|${n}`
+  if (townCache.has(key)) return townCache.get(key)!
+  const html = `<div style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transform:translate(-50%,-50%);padding:5px 10px 5px 5px;border-radius:99px;background:#fff;color:#141414;box-shadow:0 0 0 2px ${PRIVATE_FILL},0 3px 10px rgba(0,0,0,.3);font:700 12px/1 Figtree,sans-serif"><span style="min-width:22px;height:22px;padding:0 5px;border-radius:99px;background:${PRIVATE_FILL};display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:11px">${n}</span>${name}</div>`
+  const icon = L.divIcon({ html, className: 'ludi-marker', iconSize: [0, 0], iconAnchor: [0, 0] })
+  townCache.set(key, icon)
+  return icon
+}
 
 type View = { bounds: L.LatLngBounds; zoom: number; map: L.Map }
-type Item = { kind: 'one'; f: Facility } | { kind: 'many'; id: string; lat: number; lng: number; n: number }
+type Item = { kind: 'one'; f: Facility } | { kind: 'many'; id: string; lat: number; lng: number; n: number } | { kind: 'town'; id: string; name: string; lat: number; lng: number; n: number }
 
 function Viewport({ onChange }: { onChange: (v: View) => void }) {
   const map = useMapEvents({ moveend: () => onChange({ bounds: map.getBounds().pad(0.2), zoom: map.getZoom(), map }) })
@@ -83,7 +95,23 @@ export function FacilityMap({ facilities, games = [], events = [], userPos, focu
   const [view, setView] = useState<View | null>(null)
   const items = useMemo<Item[]>(() => {
     if (!view) return []
-    const inView = facilities.filter((f) => view.bounds.contains([f.lat, f.lng]))
+    const count = (f: Facility) => f.units?.length ?? 1
+    if (view.zoom < TOWN_BELOW_ZOOM) {
+      const towns = new Map<string, Facility[]>()
+      for (const f of facilities) towns.set(f.city, [...(towns.get(f.city) ?? []), f])
+      const all = [...towns].map(([name, fs]) => ({ kind: 'town' as const, id: `town-${name}`, name, n: fs.reduce((a, x) => a + count(x), 0), lat: fs.reduce((a, x) => a + x.lat, 0) / fs.length, lng: fs.reduce((a, x) => a + x.lng, 0) / fs.length }))
+        .sort((a, b) => b.n - a.n)
+      const placed: (typeof all[number] & { p: L.Point })[] = []
+      for (const tw of all) {
+        const p = view.map.project([tw.lat, tw.lng], view.zoom)
+        const hit = placed.find((x) => Math.abs(x.p.x - p.x) < 110 && Math.abs(x.p.y - p.y) < 34)
+        if (hit) hit.n += tw.n
+        else placed.push({ ...tw, p })
+      }
+      return placed.map(({ p: _p, ...tw }) => tw)
+    }
+    const expanded = view.zoom >= EXPAND_AREAS_ZOOM ? facilities.flatMap((f) => f.units ?? [f]) : facilities
+    const inView = expanded.filter((f) => view.bounds.contains([f.lat, f.lng]))
     if (view.zoom >= CLUSTER_BELOW_ZOOM || inView.length < 40) return inView.map((f) => ({ kind: 'one', f }))
     const cells = new Map<string, Facility[]>()
     for (const f of inView) {
@@ -95,7 +123,7 @@ export function FacilityMap({ facilities, games = [], events = [], userPos, focu
     const out: Item[] = []
     for (const [k, fs] of cells) {
       if (fs.length === 1) out.push({ kind: 'one', f: fs[0] })
-      else out.push({ kind: 'many', id: k, n: fs.length, lat: fs.reduce((a, x) => a + x.lat, 0) / fs.length, lng: fs.reduce((a, x) => a + x.lng, 0) / fs.length })
+      else out.push({ kind: 'many', id: k, n: fs.reduce((a, x) => a + count(x), 0), lat: fs.reduce((a, x) => a + x.lat, 0) / fs.length, lng: fs.reduce((a, x) => a + x.lng, 0) / fs.length })
     }
     const sel = inView.find((f) => f.id === selectedId)
     if (sel) out.push({ kind: 'one', f: sel })
@@ -115,7 +143,10 @@ export function FacilityMap({ facilities, games = [], events = [], userPos, focu
       <Recenter center={focus} />
       <Viewport onChange={setView} />
       {userPos && <CircleMarker center={[userPos.lat, userPos.lng]} radius={8} pathOptions={{ color: '#fff', weight: 3, fillColor: '#3b82f6', fillOpacity: 1 }} />}
-      {items.map((it) => it.kind === 'one' ? (
+      {items.map((it) => it.kind === 'town' ? (
+        <Marker key={it.id} position={[it.lat, it.lng]} icon={townIcon(it.name, it.n)} title={t('map.clusterTitle', { n: it.n })}
+          eventHandlers={{ click: () => view?.map.flyTo([it.lat, it.lng], 13, { duration: 0.7 }) }} />
+      ) : it.kind === 'one' ? (
         <Marker key={it.f.id} position={[it.f.lat, it.f.lng]} icon={facilityIcon(it.f, it.f.id === selectedId)} title={it.f.name} alt={it.f.name}
           eventHandlers={{ click: () => onSelect?.(it.f), keypress: () => onSelect?.(it.f) }} keyboard zIndexOffset={it.f.id === selectedId ? 1000 : 0} />
       ) : (
