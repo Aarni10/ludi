@@ -110,22 +110,22 @@ export default function MapPage() {
 
       <div className="absolute inset-x-0 top-0 z-[800] space-y-2 p-3 md:left-0 md:right-auto md:w-[440px] md:pt-4">
         <div className="flex gap-2">
-          <label className="glass flex h-12 flex-1 items-center gap-2 rounded-2xl border border-line/70 px-3.5 shadow-[0_10px_30px_-12px_rgba(0,0,0,0.35)]">
-            <Search className="h-5 w-5 text-muted" aria-hidden />
+          <label className="map-ctl flex h-12 flex-1 items-center gap-2 rounded-2xl px-3.5">
+            <Search className="h-5 w-5 text-white/70" aria-hidden />
             <span className="sr-only">{t('common.search')}</span>
-            <input value={filters.query} onChange={(e) => set({ query: e.target.value })} placeholder={t('map.title')} className="h-full min-w-0 flex-1 bg-transparent text-sm outline-none" />
-            {filters.query && <button onClick={() => set({ query: '' })} aria-label={t('common.clear')}><X className="h-4 w-4 text-muted" /></button>}
+            <input value={filters.query} onChange={(e) => set({ query: e.target.value })} placeholder={t('map.title')} className="h-full min-w-0 flex-1 bg-transparent text-[15px] text-white outline-none placeholder:text-white/60" />
+            {filters.query && <button onClick={() => set({ query: '' })} aria-label={t('common.clear')}><X className="h-4 w-4 text-white/70" /></button>}
           </label>
-          <Button variant="outline" className="relative h-12 w-12 rounded-2xl p-0 shadow-lg" onClick={() => setFilterOpen(true)} aria-label={t('common.filters')}>
+          <Button variant="ghost" className="map-ctl relative h-12 w-12 rounded-2xl p-0" onClick={() => setFilterOpen(true)} aria-label={t('common.filters')}>
             <SlidersHorizontal className="h-5 w-5" />
             {nFilters > 0 && <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-fg">{nFilters}</span>}
           </Button>
         </div>
         <div className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-1 scrollbar-none">
-          <Chip active={filters.ownership === 'public'} onClick={() => set({ ownership: filters.ownership === 'public' ? 'all' : 'public' })} className="shadow">{t('common.public')}</Chip>
-          <Chip active={filters.ownership === 'private'} onClick={() => set({ ownership: filters.ownership === 'private' ? 'all' : 'private' })} className="shadow">{t('common.private')}</Chip>
+          <Chip active={filters.ownership === 'public'} onClick={() => set({ ownership: filters.ownership === 'public' ? 'all' : 'public' })} className={cn(filters.ownership === 'public' ? '!bg-primary !text-primary-fg' : 'map-ctl')}>{t('common.public')}</Chip>
+          <Chip active={filters.ownership === 'private'} onClick={() => set({ ownership: filters.ownership === 'private' ? 'all' : 'private' })} className={cn(filters.ownership === 'private' ? '!bg-primary !text-primary-fg' : 'map-ctl')}>{t('common.private')}</Chip>
           {QUICK.map((s) => (
-            <Chip key={s} className="shadow" active={filters.sports.includes(s)} onClick={() => set({ sports: filters.sports.includes(s) ? filters.sports.filter((x) => x !== s) : [...filters.sports, s] })}>{t(`sport.${s}` as never)}</Chip>
+            <Chip key={s} className={cn(filters.sports.includes(s) ? '!bg-primary !text-primary-fg' : 'map-ctl')} active={filters.sports.includes(s)} onClick={() => set({ sports: filters.sports.includes(s) ? filters.sports.filter((x) => x !== s) : [...filters.sports, s] })}>{t(`sport.${s}` as never)}</Chip>
           ))}
         </div>
       </div>
@@ -144,16 +144,16 @@ export default function MapPage() {
       )}
 
       <div className="absolute right-3 top-[124px] z-[800] flex flex-col gap-2 md:top-20">
-        <Button variant="outline" size="icon" className="rounded-xl shadow-lg" onClick={() => setView(view === 'map' ? 'list' : 'map')} aria-label={view === 'map' ? t('common.list') : t('common.map')}>
+        <Button variant="ghost" size="icon" className="map-ctl rounded-xl" onClick={() => setView(view === 'map' ? 'list' : 'map')} aria-label={view === 'map' ? t('common.list') : t('common.map')}>
           {view === 'map' ? <List className="h-5 w-5" /> : <MapIcon className="h-5 w-5" />}
         </Button>
-        <Button variant="outline" size="icon" className="rounded-xl shadow-lg" onClick={locate} aria-label={t('map.myLocation')}>
-          <Crosshair className={cn('h-5 w-5', loc.status === 'granted' && 'text-blue-600')} />
+        <Button variant="ghost" size="icon" className="map-ctl rounded-xl" onClick={locate} aria-label={t('map.myLocation')}>
+          <Crosshair className={cn('h-5 w-5', loc.status === 'granted' && 'text-sky-400')} />
         </Button>
-        <Button variant="outline" size="icon" className={cn('rounded-xl shadow-lg', showEvents && 'text-link')} onClick={() => setShowEvents((v) => !v)} aria-pressed={showEvents} aria-label={t('map.showGames')}>
+        <Button variant="ghost" size="icon" className={cn('map-ctl rounded-xl', showEvents && '!text-[#3ccf87]')} onClick={() => setShowEvents((v) => !v)} aria-pressed={showEvents} aria-label={t('map.showGames')}>
           <Swords className="h-5 w-5" />
         </Button>
-        <Button variant="outline" size="icon" className="rounded-xl shadow-lg" onClick={() => setLegendOpen((v) => !v)} aria-expanded={legendOpen} aria-label={t('map.legend')}>
+        <Button variant="ghost" size="icon" className="map-ctl rounded-xl" onClick={() => setLegendOpen((v) => !v)} aria-expanded={legendOpen} aria-label={t('map.legend')}>
           <Layers className="h-5 w-5" />
         </Button>
       </div>
