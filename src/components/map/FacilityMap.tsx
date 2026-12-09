@@ -1,0 +1,93 @@
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
+import { MapContainer, Marker, Popup, TileLayer, useMap, CircleMarker } from 'react-leaflet'
+import L from 'leaflet'
+import { Link } from 'react-router-dom'
+import type { Facility, Game, SportEvent } from '@/types'
+import { baseMap } from '@/lib/mapProvider'
+import { useI18n, useIsDark } from '@/hooks'
+import { openState } from '@/lib/hours'
+import { TAMPERE, type LatLng } from '@/lib/geo'
+import { getFacility } from '@/data'
+import { useStore } from '@/store/useStore'
+import { cn, fmtTime } from '@/lib/utils'
+
+// MapLibre GL (~1 MB) is loaded only when a map is shown.
+const VectorBaseLayer = lazy(() => import('./VectorBaseLayer').then((m) => ({ default: m.VectorBaseLayer })))
+
+const iconCache = new Map<string, L.DivIcon>()
+export function facilityIcon(f: Facility, selected = false) {
+  const state = openState(f)
+  const key = `${f.ownership}|${state}|${f.epassi}|${selected}`
+  if (iconCache.has(key)) return iconCache.get(key)!
+  const fill = f.ownership === 'public' ? '#2563eb' : '#7c3aed'
+  const ring = state === 'open' ? '#22c55e' : state === 'closed' ? '#ef4444' : '#ffffff'
+  const size = selected ? 34 : 26
+  const epassi = f.epassi === true
+    ? '<span style="position:absolute;right:-6px;top:-6px;width:16px;height:16px;border-radius:999px;background:#facc15;color:#111;font:700 10px/16px sans-serif;text-align:center;box-shadow:0 0 0 2px #fff">E</span>'
+    : ''
+  const html = `<div style="position:relative;width:${size}px;height:${size}px;border-radius:999px;background:${fill};border:3px solid ${ring};box-shadow:0 2px 8px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center">
+      <span style="width:6px;height:6px;border-radius:99px;background:#fff"></span>${epassi}</div>`
+  const icon = L.divIcon({ html, className: 'ludi-marker', iconSize: [size, size], iconAnchor: [size / 2, size / 2] })
+  iconCache.set(key, icon)
+  return icon
+}
+
+const gameIcon = L.divIcon({
+  html: '<div style="width:22px;height:22px;border-radius:7px;background:#0a0a0a;border:3px solid #ffd000;transform:rotate(45deg);box-shadow:0 2px 6px rgba(0,0,0,.35)"></div>',
+  className: 'ludi-marker', iconSize: [22, 22], iconAnchor: [11, 11],
+})
+
+function Recenter({ center }: { center: LatLng | null }) {
+  const map = useMap()
+  useEffect(() => { if (center) map.flyTo([center.lat, center.lng], Math.max(map.getZoom(), 13), { duration: 0.8 }) }, [center, map])
+  return null
+}
+
+export function FacilityMap({ facilities, games = [], events = [], userPos, focus, onSelect, selectedId }: {
+  facilities: Facility[]; games?: Game[]; events?: SportEvent[]; userPos: LatLng | null; focus: LatLng | null
+  onSelect?: (f: Facility) => void; selectedId?: string | null
+}) {
+  const dark = useIsDark()
+  const { t, lang } = useI18n()
+  const mapLook = useStore((s) => s.mapLook)
+  const darkMap = dark && mapLook === 'theme'
+  const base = useMemo(() => baseMap(darkMap), [darkMap])
+  const [tilesOk, setTilesOk] = useState(true)
+  const onStatus = useCallback((ok: boolean) => setTilesOk(ok), [])
+  return (
+    <div className="relative h-full w-full">
+    {!tilesOk && (
+      <p role="status" className="pointer-events-none absolute left-1/2 top-1/2 z-[810] w-[min(86%,340px)] -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-surface/95 px-4 py-3 text-center text-sm font-medium text-ink shadow-lg">
+        {t('map.tilesFailed')}
+      </p>
+    )}
+    <MapContainer center={[TAMPERE.lat, TAMPERE.lng]} zoom={12} maxZoom={19} className={cn('ludi-map h-full w-full', !darkMap && 'ludi-map-bright')} zoomControl={false} attributionControl>
+      {base.kind === 'vector'
+        ? <Suspense fallback={null}><VectorBaseLayer style={base.style} attribution={base.attribution} dark={darkMap} onStatus={onStatus} /></Suspense>
+        : <TileLayer url={base.url} attribution={base.attribution} maxZoom={base.maxZoom} tileSize={base.tileSize ?? 256} zoomOffset={base.zoomOffset ?? 0} className={darkMap ? 'ludi-raster-tiles ludi-raster-dark' : 'ludi-raster-tiles'} />}
+      <Recenter center={focus} />
+      {userPos && <CircleMarker center={[userPos.lat, userPos.lng]} radius={8} pathOptions={{ color: '#fff', weight: 3, fillColor: '#3b82f6', fillOpacity: 1 }} />}
+      {facilities.map((f) => (
+        <Marker key={f.id} position={[f.lat, f.lng]} icon={facilityIcon(f, f.id === selectedId)} title={f.name} alt={f.name}
+          eventHandlers={{ click: () => onSelect?.(f), keypress: () => onSelect?.(f) }} keyboard />
+      ))}
+      {[...games.map((g) => ({ id: g.id, title: g.title, start: g.start, facilityId: g.facilityId, link: `/games/${g.id}` })),
+        ...events.map((e) => ({ id: e.id, title: e.title, start: e.start, facilityId: e.facilityId, link: `/events/${e.id}` }))].map((item) => {
+        const f = getFacility(item.facilityId)
+        if (!f) return null
+        return (
+          <Marker key={item.id} position={[f.lat + 0.0012, f.lng + 0.0018]} icon={gameIcon} title={item.title}>
+            <Popup>
+              <div className="text-sm">
+                <p className="font-semibold">{item.title}</p>
+                <p className="text-xs opacity-70">{f.name} · {fmtTime(item.start, lang)}</p>
+                <Link to={item.link} className="mt-1 inline-block text-xs font-semibold text-[var(--c-primary)]">{t('common.details')} →</Link>
+              </div>
+            </Popup>
+          </Marker>
+        )
+      })}
+    </MapContainer>
+    </div>
+  )
+}

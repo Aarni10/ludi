@@ -1,0 +1,23 @@
+{
+  "id": "./",
+  "name": "LUDI – Kaikki urheilu samassa apissa",
+  "short_name": "LUDI",
+  "description": "Löydä liikuntapaikka, varaa vuoro, liity peliin tai löydä valmentaja Pirkanmaalla.",
+  "lang": "fi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
+  "categories": ["sports", "lifestyle", "health"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "screenshots/pelit.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "Pelit" },
+    { "src": "screenshots/paikka.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "Liikuntapaikka" }
+  ]
+}
