@@ -10,7 +10,7 @@ import {
   makeDemoGameBookings, makeDemoGameInvites, makeDemoGames, makeDemoMessages, makeDemoNotifications, makeDemoThreads, makeDemoUsers,
 } from '@/data/demo'
 import { demoFacilities } from '@/data/demo'
-import { getFacility } from '@/data'
+import { applyPriceOverrides, getFacility } from '@/data'
 import { DEFAULT_PLATFORM, priceBreakdown, priceForDuration, refundFor } from '@/lib/pricing'
 import { uid } from '@/lib/utils'
 import { detectLang } from '@/i18n'
@@ -30,6 +30,8 @@ interface DataState {
   bookings: Booking[]
   payments: Payment[]
   favourites: string[]
+  myClubs: string[]
+  priceOverrides: Record<string, number>
   friendRequests: FriendRequest[]
   blocks: Block[]
   gameInvites: GameInvite[]
@@ -82,6 +84,8 @@ interface State extends DataState {
   updateProfile: (p: Partial<Profile>) => void
   updateMyUser: (p: Partial<Pick<DemoUser, 'username' | 'bio' | 'photo' | 'isPublic' | 'showRealName' | 'showActivity' | 'showStats' | 'sports'>>) => 'ok' | 'usernameTaken' | 'usernameInvalid'
   toggleFavourite: (facilityId: string) => void
+  toggleClub: (clubId: string) => void
+  setServicePrice: (serviceId: string, price: number) => void
 
   book: (args: { slot: Slot; serviceName: string; participants: number; recurringWeeks: number; discount?: number }) => Booking[]
   saveExternalBooking: (facilityId: string, name: string, sport: Booking['sport']) => void
@@ -152,13 +156,16 @@ interface State extends DataState {
 
 const seed = (): DataState => {
   const games = makeDemoGames()
+  const bookings = makeDemoGameBookings(games)
   return {
     users: makeDemoUsers(),
     games,
     events: makeDemoEvents(),
-    bookings: makeDemoGameBookings(games),
-    payments: [],
+    bookings,
+    payments: bookings.map((b): Payment => ({ id: `pay-${b.id}`, userId: b.userId, kind: 'booking', amount: b.price.total, description: b.serviceName, createdAt: b.createdAt, simulated: true, relatedId: b.id })),
     favourites: ['demo-b1', 'lipas-505972'],
+    myClubs: ['cl-2'],
+    priceOverrides: {},
     friendRequests: makeDemoFriendRequests(),
     blocks: [],
     gameInvites: makeDemoGameInvites(),
@@ -252,6 +259,10 @@ export const useStore = create<State>()(
         login: (p) => {
           set((s) => ({ sessionUserId: ME, profile: { ...s.profile, ...p } }))
           if (p) get().updateProfile(p)
+          if (p?.name) {
+            const base = (p.email ?? '').split('@')[0].toLowerCase().replace(/[^a-z0-9._]/g, '').slice(0, 20).padEnd(3, '0')
+            set((s) => ({ users: s.users.map((u) => (u.id === ME ? { ...u, name: p.name!, username: s.users.some((x) => x.id !== ME && x.username === base) ? `${base.slice(0, 17)}${Math.floor(Math.random() * 900 + 100)}` : base } : u)) }))
+          }
           writeSession(ME)
           touch(ME)
           get().log('login', ME)
@@ -283,6 +294,8 @@ export const useStore = create<State>()(
           }
           return 'ok'
         },
+        setServicePrice: (id, price) => { const priceOverrides = { ...get().priceOverrides, [id]: price }; applyPriceOverrides(priceOverrides); set({ priceOverrides }) },
+        toggleClub: (id) => set((s) => ({ myClubs: s.myClubs.includes(id) ? s.myClubs.filter((c) => c !== id) : [...s.myClubs, id] })),
         toggleFavourite: (id) => set((s) => ({ favourites: s.favourites.includes(id) ? s.favourites.filter((f) => f !== id) : [...s.favourites, id] })),
 
         book: ({ slot, serviceName, participants, recurringWeeks, discount = 0 }) => {
@@ -328,7 +341,7 @@ export const useStore = create<State>()(
           const refund = refundFor(b.price.total, b.start, new Date(), s.platform)
           set((st) => ({
             bookings: st.bookings.map((x) => (x.id === id ? { ...x, status: 'cancelled' } : x)),
-            payments: refund > 0 ? [{ id: uid('pay'), userId: b.userId, kind: 'refund', amount: -refund, description: `Refund: ${b.serviceName}`, createdAt: now(), simulated: true, relatedId: b.id }, ...st.payments] : st.payments,
+            payments: refund > 0 ? [{ id: uid('pay'), userId: b.userId, kind: 'refund', amount: -refund, description: b.serviceName, createdAt: now(), simulated: true, relatedId: b.id }, ...st.payments] : st.payments,
           }))
 
           set((st) => ({ games: st.games.map((g) => (g.bookingId === id ? { ...g, bookingStatus: 'external' as const, bookingId: undefined } : g)) }))
@@ -430,7 +443,7 @@ export const useStore = create<State>()(
           const paid = s.payments.find((p) => p.userId === uidMe && p.kind === 'game_fee' && p.relatedId === id)
           if (wasPlayer && paid && !s.payments.some((p) => p.kind === 'refund' && p.userId === uidMe && p.relatedId === id)) {
             refund = refundFor(paid.amount, g.start, new Date(), s.platform)
-            if (refund > 0) set((st) => ({ payments: [{ id: uid('pay'), userId: uidMe, kind: 'refund', amount: -refund, description: `Refund: ${g.title}`, createdAt: now(), simulated: true, relatedId: id }, ...st.payments] }))
+            if (refund > 0) set((st) => ({ payments: [{ id: uid('pay'), userId: uidMe, kind: 'refund', amount: -refund, description: g.title, createdAt: now(), simulated: true, relatedId: id }, ...st.payments] }))
           }
           if (promoted) get().notify('game_update', 'notif.promoted', g.title, `/games/${id}`, { userId: promoted })
           get().notify('game_update', 'notif.playerLeft', g.title, `/games/${id}`, { userId: g.hostId, actorId: uidMe })
@@ -505,7 +518,7 @@ export const useStore = create<State>()(
 
           const st = get()
           const refunds = st.payments.filter((p) => p.kind === 'game_fee' && p.relatedId === id && !st.payments.some((r) => r.kind === 'refund' && r.relatedId === id && r.userId === p.userId))
-          if (refunds.length) set((x) => ({ payments: [...refunds.map((p): Payment => ({ id: uid('pay'), userId: p.userId, kind: 'refund', amount: -p.amount, description: `Refund: ${g.title}`, createdAt: now(), simulated: true, relatedId: id })), ...x.payments] }))
+          if (refunds.length) set((x) => ({ payments: [...refunds.map((p): Payment => ({ id: uid('pay'), userId: p.userId, kind: 'refund', amount: -p.amount, description: g.title, createdAt: now(), simulated: true, relatedId: id })), ...x.payments] }))
           if (g.bookingId) get().cancelBooking(g.bookingId)
           notifyPlayers(g, 'notif.gameCancelled', g.title, g.hostId)
           get().log('game.cancel', id)
@@ -708,22 +721,24 @@ export const useStore = create<State>()(
         previewRole: (r) => set((s) => ({ roles: s.roles.includes(r) ? s.roles.filter((x) => x !== r || r === 'developer') : [...s.roles, r], myBusinessIds: r === 'business' && !s.roles.includes(r) ? ['b-volt'] : s.myBusinessIds })),
         recordConsent: (doc, accepted) => set((s) => ({ consents: [{ id: uid('cons'), doc, version: 'draft-0.1', at: now(), accepted }, ...s.consents] })),
         log: (action, target) => set((s) => ({ audit: [{ id: uid('au'), at: now(), actor: nameOf(s.users.find((u) => u.id === (s.sessionUserId ?? ME))) || s.profile.name || ME, action, target }, ...s.audit].slice(0, 200) })),
-        resetDemo: () => { set({ ...seed() }); get().log('demo.reset', 'all') },
+        resetDemo: () => { applyPriceOverrides({}); set({ ...seed() }); get().log('demo.reset', 'all') },
         deleteAccount: () => {
           localStorage.removeItem('ludi-demo-v1')
           writeSession(null)
+          applyPriceOverrides({})
           set({ ...seed(), sessionUserId: null, profile: DEFAULT_PROFILE, roles: ['participant', 'host'], devMode: false, myBusinessIds: [], consents: [] })
         },
       }
     },
     {
       name: 'ludi-demo-v1',
-      version: 3,
+      version: 4,
 
       partialize: (s) => { const { sessionUserId: _omit, ...rest } = s; return rest as State },
       merge: (persisted, current) => {
         const { sessionUserId: legacy, ...rest } = (persisted ?? {}) as Partial<State>
         const session = readSession()
+        applyPriceOverrides(rest.priceOverrides ?? {})
         return { ...current, ...rest, sessionUserId: session === undefined ? legacy ?? current.sessionUserId : session }
       },
       migrate: (persisted, version) => {
@@ -735,6 +750,10 @@ export const useStore = create<State>()(
           const { friends: _f, blocked: _b, ...rest } = p
           const fresh = seed()
           p = { ...rest, users: fresh.users, games: fresh.games, friendRequests: fresh.friendRequests, blocks: [], gameInvites: fresh.gameInvites, threads: fresh.threads, messages: fresh.messages, notifications: fresh.notifications, squads: fresh.squads, reports: fresh.reports, bookings: [...fresh.bookings, ...((rest.bookings as Booking[] | undefined) ?? [])] }
+        }
+        if (version < 4) {
+          const events = (p.events as SportEvent[] | undefined) ?? []
+          p = { ...p, events: [...events, ...makeDemoEvents().filter((e) => !events.some((x) => x.id === e.id))] }
         }
         return p as unknown as State
       },

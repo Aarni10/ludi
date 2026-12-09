@@ -45,7 +45,7 @@ export default function BusinessPage() {
             <div key={sv.id} className="flex flex-wrap items-center gap-3 p-3 text-sm">
               <span className="flex-1">{sv.name}<span className="block text-xs text-muted">{sv.durations.join('/')} min · {sv.capacity}</span></span>
               <label className="flex items-center gap-1 text-xs">€/h <Input type="number" className="h-8 w-20" value={prices[sv.id] ?? sv.pricePerHour} onChange={(e) => setPrices({ ...prices, [sv.id]: Number(e.target.value) })} /></label>
-              <Button size="sm" variant="outline" onClick={() => toast('Demo: price changes require Supabase (see README)')}>{t('common.save')}</Button>
+              <Button size="sm" variant="outline" disabled={prices[sv.id] === undefined || !(prices[sv.id] > 0)} onClick={() => { s.setServicePrice(sv.id, prices[sv.id]); setPrices(({ [sv.id]: _, ...rest }) => rest); toast(t('business.priceSaved')) }}>{t('common.save')}</Button>
             </div>
           ))}
         </Card>

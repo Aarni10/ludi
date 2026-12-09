@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useParams, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Calendar, MapPin, Megaphone, Trophy, Users } from 'lucide-react'
-import { PageHeader, Card, Badge, Button, Empty, SectionTitle, Tabs, Input } from '@/components/ui'
+import { PageHeader, Card, Badge, Button, Empty, SectionTitle, Tabs, Input, Avatar } from '@/components/ui'
 import { PriceTable } from '@/components/booking/BookingSheet'
 import { useI18n, toast } from '@/hooks'
 import { useStore, useMe } from '@/store/useStore'
@@ -80,7 +80,7 @@ export function EventDetailPage() {
                   <div className="flex gap-4 overflow-x-auto pb-2">
                     {rounds.map((r) => (
                       <div key={r} className="min-w-56 space-y-3">
-                        <p className="text-xs font-bold uppercase text-muted">Round {r}</p>
+                        <p className="text-xs font-bold uppercase text-muted">{t('events.round', { n: r })}</p>
                         {e.matches.filter((m) => m.round === r).map((m) => (
                           <Card key={m.id} className="p-3 text-sm">
                             {[['a', m.a, m.scoreA], ['b', m.b, m.scoreB]].map(([k, tid, sc]) => (
@@ -112,7 +112,13 @@ export function EventDetailPage() {
         </>
       )}
       <SectionTitle>{t('common.participants')}</SectionTitle>
-      <p className="text-sm text-muted">{e.registered.map((u) => s.users.find((x) => x.id === u)?.name).join(', ') || '-'}</p>
+      {e.registered.length ? (
+        <div className="flex flex-wrap gap-2">
+          {e.registered.map((id) => s.users.find((x) => x.id === id)).filter((u) => !!u).map((u) => (
+            <Link key={u.id} to={`/u/${u.id}`} className="flex items-center gap-2 rounded-full border border-line bg-surface py-1 pl-1 pr-3 text-sm hover:border-primary"><Avatar name={u.name} color={u.avatarColor} size={24} />{u.name}</Link>
+          ))}
+        </div>
+      ) : <Empty>{t('events.noParticipants')}</Empty>}
     </div>
   )
 }

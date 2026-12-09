@@ -86,7 +86,7 @@ function ApplyForm({ kind }: { kind: ApplicationKind }) {
 
   return (
     <div>
-      <PageHeader title={t(`apply.${kind}`)} subtitle={t('apply.subtitle')} />
+      <PageHeader title={t(`apply.${kind}`)} />
       {existing?.status === 'info_requested' && <Card className="mb-3 border-amber-400 bg-amber-400/10 p-3 text-sm">{existing.history.at(-1)?.note}</Card>}
       <Card className="space-y-4 p-4">
         <div className="grid gap-3 sm:grid-cols-2">
@@ -136,7 +136,7 @@ export default function ApplyPage() {
   ]
   return (
     <div>
-      <PageHeader title={t('apply.title')} subtitle={t('apply.subtitle')} />
+      <PageHeader title={t('apply.title')} />
       <div className="grid gap-3 sm:grid-cols-3">
         {items.map(({ k, Icon, label }) => (
           <Link key={k} to={`/apply/${k}`}>

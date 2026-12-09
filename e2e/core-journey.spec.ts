@@ -57,7 +57,7 @@ test('demo booking with simulated payment is saved to profile', async ({ page })
   }
   await expect(dialog.getByText('LUDI-palvelumaksu')).toBeVisible()
   await dialog.getByRole('button', { name: 'Maksa simuloidulla maksulla' }).click()
-  await expect(dialog.getByText('Varaus vahvistettu (demo)')).toBeVisible()
+  await expect(dialog.getByText('Varaus vahvistettu')).toBeVisible()
   await dialog.getByRole('link', { name: 'Näytä varaukseni' }).click()
   await expect(page.getByText('Padelkenttä').first()).toBeVisible()
 })
@@ -90,7 +90,7 @@ test('language can be switched and persists', async ({ page }) => {
 test('developer mode shows applications and records decisions', async ({ page }) => {
   await skipSplash(page)
   await page.goto('/dev')
-  await page.getByRole('button', { name: 'Siirry kehittäjätilaan (demo)' }).click()
+  await page.getByRole('button', { name: 'Siirry kehittäjätilaan' }).click()
   await expect(page.getByRole('tab', { name: 'Hakemukset ja hyväksynnät' })).toBeVisible()
   await page.getByRole('button', { name: 'Hyväksy', exact: true }).click()
   await expect(page.getByRole('cell', { name: 'Hyväksytty' }).first()).toBeVisible()

@@ -32,7 +32,7 @@ export default function LoginPage() {
   const validate = () => {
     const e: Record<string, string> = {}
     if (!isEmail(email)) e.email = t('auth.invalid')
-    if (password.length < 8) e.password = '≥ 8'
+    if (password.length < 8) e.password = t('auth.passwordShort')
     if (mode === 'register') {
       if (name.trim().length < 2) e.name = t('common.required')
       const y = Number(birthYear)

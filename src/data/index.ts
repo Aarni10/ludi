@@ -9,6 +9,8 @@ export const facilityById = new Map(allFacilities.map((f) => [f.id, f]))
 export const getFacility = (id: string) => facilityById.get(id)
 export const servicesFor = (facilityId: string) => demoServices.filter((s) => s.facilityId === facilityId)
 export const getService = (id: string) => demoServices.find((s) => s.id === id)
+const basePrices = new Map(demoServices.map((s) => [s.id, s.pricePerHour]))
+export const applyPriceOverrides = (o: Record<string, number>) => demoServices.forEach((s) => { s.pricePerHour = o[s.id] ?? basePrices.get(s.id)! })
 export const getCoach = (id: string) => demoCoaches.find((c) => c.id === id)
 export const getClub = (id: string) => demoClubs.find((c) => c.id === id)
 

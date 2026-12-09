@@ -27,11 +27,7 @@ function PersonRow({ u, children, me, sub }: { u: DemoUser; children?: React.Rea
         <span className="min-w-0">
           <span className="block truncate text-sm font-bold">{displayName(u, me?.id)}</span>
           <span className="block truncate text-xs text-muted">@{u.username}{u.showActivity && u.lastActiveAt ? ` · ${t('friends.active', { when: relTime(u.lastActiveAt, lang) })}` : ''}</span>
-          {u.bio && <span className="mt-0.5 block truncate text-xs">{u.bio}</span>}
-          <span className="mt-1 flex flex-wrap gap-1">
-            {u.sports.slice(0, 3).map((sp) => <Badge key={sp} tone={common.includes(sp) ? 'primary' : 'neutral'}>{t(`sport.${sp}` as TKey)}</Badge>)}
-            {common.length > 0 && <span className="text-[11px] text-muted">{t('friends.commonSport')}</span>}
-          </span>
+          {u.sports.length > 0 && <span className="block truncate text-xs">{u.sports.slice(0, 3).map((sp) => <span key={sp} className={common.includes(sp) ? 'font-semibold' : 'text-muted'}>{t(`sport.${sp}` as TKey)}</span>).reduce<React.ReactNode[]>((a, el, i) => (i ? [...a, ', ', el] : [el]), [])}</span>}
           {sub}
         </span>
       </Link>
@@ -117,7 +113,7 @@ export default function FriendsPage() {
         <Card className="divide-y divide-line">
           {suggestions.filter((x) => matches(x.user, q)).map(({ user: u, reasons }) => (
             <PersonRow key={u.id} u={u} me={me} sub={<span className="mt-1 block text-[11px] text-muted">{reasons.map((r) => t(`friends.reason.${r.kind}` as TKey, { n: r.n })).join(' · ')}</span>}>
-              <Button size="sm" variant="outline" onClick={() => add(u.id)}><UserPlus className="h-4 w-4" />{t('social.addFriend')}</Button>
+              <Button size="sm" variant="outline" aria-label={t('social.addFriend')} onClick={() => add(u.id)}><UserPlus className="h-4 w-4" /><span className="hidden sm:inline">{t('social.addFriend')}</span></Button>
             </PersonRow>
           ))}
         </Card>
@@ -132,7 +128,7 @@ export default function FriendsPage() {
               return (
                 <PersonRow key={u.id} u={u} me={me}>
                   {pending ? <Badge>{pending.fromId === meId ? t('social.pending') : t('friends.incoming')}</Badge>
-                    : <Button size="sm" variant="outline" onClick={() => add(u.id)}><UserPlus className="h-4 w-4" />{t('social.addFriend')}</Button>}
+                    : <Button size="sm" variant="outline" aria-label={t('social.addFriend')} onClick={() => add(u.id)}><UserPlus className="h-4 w-4" /><span className="hidden sm:inline">{t('social.addFriend')}</span></Button>}
                 </PersonRow>
               )
             })}

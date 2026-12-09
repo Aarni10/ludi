@@ -183,8 +183,9 @@ export function makeDemoEvents(): SportEvent[] {
   return [
     { id: 'e-1', organiser: { kind: 'club', id: 'cl-3' }, kind: 'tournament', title: 'Talven Padel Cup', description: 'Cup-kaavio, 8 paria.', sport: 'padel', facilityId: 'demo-b1', start: day(6, 10), durationMin: 360, capacity: 8, fee: 30, registered: [], sponsored: true, isDemo: true,
       teams: [ 'Smash Bros', 'Net Ninjas', 'Glass Walls', 'Vibora', 'Bandeja Boys', 'Lob Squad', 'Chiquita', 'Por Tres' ].map((name, i) => ({ id: `t${i + 1}`, name })), matches: [] },
-    { id: 'e-2', organiser: { kind: 'club', id: 'cl-2' }, kind: 'group_session', title: 'Lauantain yhteislenkki', description: '8 to 10 km, rauhallinen vauhti.', sport: 'running', facilityId: 'lipas-522417', start: day(3, 9), durationMin: 75, capacity: 40, fee: 0, registered: ['u-helmi', 'u-aino'], teams: [], matches: [], isDemo: true },
+    { id: 'e-2', organiser: { kind: 'club', id: 'cl-2' }, kind: 'group_session', title: 'Lauantain yhteislenkki', description: '8-10 km, rauhallinen vauhti.', sport: 'running', facilityId: 'lipas-522417', start: day(3, 9), durationMin: 75, capacity: 40, fee: 0, registered: ['u-helmi', 'u-aino'], teams: [], matches: [], isDemo: true },
     { id: 'e-3', organiser: { kind: 'business', id: 'b-pulse' }, kind: 'course', title: 'Kahvakuulakurssi, 4 viikkoa', description: 'Perustekniikat ja ohjelma kotiin.', sport: 'group_training', facilityId: 'demo-b3', start: day(0, 17, 30), durationMin: 60, capacity: 12, fee: 79, registered: ['u-iida'], teams: [], matches: [], isDemo: true },
+    { id: 'e-4', organiser: { kind: 'club', id: 'cl-1' }, kind: 'group_session', title: 'Avoimet koriskokeilut', description: 'Kaikille avoin harjoitus aikuisille. Pallot löytyvät seuralta.', sport: 'basketball', facilityId: 'demo-b4', start: day(5, 19), durationMin: 90, capacity: 20, fee: 5, registered: ['u-leo', 'u-joel', 'u-mikko'], teams: [], matches: [], isDemo: true },
   ]
 }
 

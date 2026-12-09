@@ -103,16 +103,16 @@ function Bookings({ coaching }: { coaching?: boolean }) {
             const past = new Date(b.start) < now
             return (
               <Card key={b.id} className="p-4">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
                     <p className="font-semibold">{b.serviceName}</p>
                     {!b.external && <p className="text-sm text-muted">{fmtDate(b.start, lang)} {fmtTime(b.start, lang)} · {b.durationMin} min · {b.participants} {t('common.participants').toLowerCase()}</p>}
                     {f && <Link to={`/venues/${f.id}`} className="text-xs text-link">{f.name}</Link>}
                   </div>
-                  <div className="text-right">
+                  <div className="shrink-0 text-right">
                     {b.external ? <DataLabel label="external" /> : <p className="font-semibold">{eur(b.price.total, lang)}</p>}
                     <div className="mt-1">
-                      {b.status === 'cancelled' ? <Badge tone="red">{t('booking.cancelled')}</Badge> : b.external ? <Badge tone="amber">{t('booking.external')}</Badge> : past ? <Badge tone="green">{t('booking.completed')}</Badge> : <Badge tone="primary">{t('booking.confirmed')}</Badge>}
+                      {b.status === 'cancelled' ? <Badge tone="red">{t('booking.cancelled')}</Badge> : b.external ? <Badge tone="amber">{t('booking.external')}</Badge> : past ? <Badge tone="green">{t('booking.completed')}</Badge> : <Badge tone="primary">{t('booking.statusConfirmed')}</Badge>}
                     </div>
                   </div>
                 </div>
@@ -131,7 +131,7 @@ function Bookings({ coaching }: { coaching?: boolean }) {
             )
           })}
         </div>
-      ) : <Empty>{t('common.none')}</Empty>}
+      ) : coaching ? <Empty>{t('coaching.empty')} <Link to="/coaches" className="text-link">{t('coaching.find')}</Link></Empty> : <Empty>{t('common.none')} <Link to="/venues" className="text-link">{t('nav.venues')}</Link></Empty>}
       {review && <ReviewSheet open onClose={() => setReview(null)} target={review.coachId ? { kind: 'coach', id: review.coachId } : { kind: 'facility', id: review.facilityId }} bookingId={review.id} />}
     </div>
   )
@@ -146,13 +146,11 @@ function Payments() {
   const r = payments.find((p) => p.id === receipt)
   return (
     <div>
-      <p className="mb-3 text-xs text-muted">{t('settings.paymentsNote')}</p>
       {payments.length ? (
         <Card className="divide-y divide-line">
           {payments.map((p) => (
             <button key={p.id} onClick={() => setReceipt(p.id)} className="flex w-full items-center gap-3 p-3 text-left text-sm hover:bg-ink/5">
-              <span className="flex-1"><span className="block font-medium">{p.description}</span><span className="text-xs text-muted">{fmtDateTime(p.createdAt, lang)} · {p.kind}</span></span>
-              <Badge tone="purple">{t('profile.simulated')}</Badge>
+              <span className="flex-1"><span className="block font-medium">{p.description}</span><span className="text-xs text-muted">{fmtDateTime(p.createdAt, lang)} · {t(`payKind.${p.kind}` as TKey)}</span></span>
               <span className={cn('font-semibold', p.amount < 0 && 'text-emerald-600')}>{eur(p.amount, lang)}</span>
             </button>
           ))}
@@ -165,7 +163,7 @@ function Payments() {
             <p>{fmtDateTime(r.createdAt, lang)}</p>
             <p>{r.description}</p>
             <p className="text-lg font-bold">{eur(r.amount, lang)}</p>
-            <p className="text-xs text-purple-600">{t('booking.paySub')}</p>
+            <p className="text-xs text-muted">{t(`payKind.${r.kind}` as TKey)}</p>
           </div>
         )}
       </Sheet>
@@ -264,7 +262,6 @@ function Notifications() {
       <Card className="px-4">
         {Object.entries(s.notifPrefs).map(([k, v]) => <Switch key={k} id={`np-${k}`} checked={v} onChange={(x) => s.setNotifPref(k, x)} label={t(`notifPref.${k}` as TKey)} />)}
       </Card>
-      <p className="text-xs text-muted">{t('notif.pushNote')}</p>
     </div>
   )
 }
@@ -326,7 +323,7 @@ export default function ProfilePage() {
           {section === 'notifications' && <Notifications />}
           {section === 'applications' && <Applications />}
           {section === 'businesses' && (s.roles.includes('business') ? <Link to="/business"><Card className="p-4 font-semibold hover:border-primary">{t('business.title')}</Card></Link> : <Empty>{t('business.noAccess')} <Link to="/apply/business" className="text-link">{t('nav.apply')}</Link></Empty>)}
-          {section === 'clubs' && (s.roles.includes('club') ? <div className="space-y-2">{demoClubs.slice(0, 1).map((c) => <Link key={c.id} to={`/clubs/${c.id}`}><Card className="p-4 font-semibold">{c.name}</Card></Link>)}</div> : <Empty><Link to="/clubs" className="text-link">{t('clubs.title')}</Link> · <Link to="/apply/club" className="text-link">{t('clubs.apply')}</Link></Empty>)}
+          {section === 'clubs' && (s.myClubs.length ? <Card className="divide-y divide-line">{demoClubs.filter((c) => s.myClubs.includes(c.id)).map((c) => <Link key={c.id} to={`/clubs/${c.id}`} className="flex items-center gap-3 p-3 hover:bg-ink/5"><span className="flex h-9 w-9 items-center justify-center rounded-xl font-bold text-white" style={{ background: c.color }}>{c.name[0]}</span><span><span className="block text-sm font-semibold">{c.name}</span><span className="text-xs text-muted">{c.city}</span></span></Link>)}</Card> : <Empty>{t('clubs.noneJoined')} <Link to="/clubs" className="text-link">{t('clubs.title')}</Link></Empty>)}
           {section === 'favourites' && <div className="rounded-2xl border border-line bg-surface px-4">{allFacilities.filter((f) => s.favourites.includes(f.id)).map((f) => <FacilityCard key={f.id} f={f} />)}</div>}
         </div>
       </div>

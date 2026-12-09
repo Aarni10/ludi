@@ -17,7 +17,7 @@ export function PriceTable({ base, discount = 0 }: { base: number; discount?: nu
     <dl className="space-y-1 rounded-xl bg-ink/5 p-3 text-sm">
       <div className="flex justify-between"><dt>{t('booking.base')}</dt><dd>{eur(p.base, lang)}</dd></div>
       <div className="flex justify-between"><dt>{t('booking.fee')} ({platform.serviceFeePercent} %)</dt><dd>{eur(p.serviceFee, lang)}</dd></div>
-      <div className="flex justify-between"><dt>{t('booking.discount')}</dt><dd>−{eur(p.discount, lang)}</dd></div>
+      {p.discount > 0 && <div className="flex justify-between"><dt>{t('booking.discount')}</dt><dd>−{eur(p.discount, lang)}</dd></div>}
       <div className="flex justify-between border-t border-line pt-1 text-base font-bold"><dt>{t('booking.total')}</dt><dd>{eur(p.total, lang)}</dd></div>
     </dl>
   )

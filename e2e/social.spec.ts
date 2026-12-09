@@ -1,6 +1,6 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 
-const SEED = JSON.stringify({ state: { splashSeen: true, langChosen: true, lang: 'fi' }, version: 3 })
+const SEED = JSON.stringify({ state: { splashSeen: true, langChosen: true, lang: 'fi' }, version: 4 })
 
 async function freshData(page: Page) {
   await page.goto('/')

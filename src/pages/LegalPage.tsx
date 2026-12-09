@@ -1,21 +1,22 @@
 import { Link, useParams } from 'react-router-dom'
-import { AlertTriangle, FileText } from 'lucide-react'
+import { FileText } from 'lucide-react'
 import { PageHeader, Card, Empty } from '@/components/ui'
 import { useI18n } from '@/hooks'
-import { LEGAL_CONTENT, LEGAL_DOCS, type LegalDoc } from '@/data/legal'
+import { LEGAL_CONTENT, LEGAL_CONTENT_FI, LEGAL_DOCS, type LegalDoc } from '@/data/legal'
 
 export default function LegalPage() {
   const { doc } = useParams()
-  const { t } = useI18n()
-  const banner = <div className="mb-4 flex gap-2 rounded-xl border border-red-300 bg-red-500/10 p-3 text-sm font-semibold text-red-700 dark:text-red-300"><AlertTriangle className="h-5 w-5 shrink-0" />{t('legal.draft')}</div>
+  const { t, lang } = useI18n()
+  const content = lang === 'fi' ? LEGAL_CONTENT_FI : LEGAL_CONTENT
+  const banner = <p className="mb-4 text-xs text-muted">{t('legal.draft')}</p>
   if (doc) {
     if (!LEGAL_DOCS.includes(doc as LegalDoc)) return <Empty>404</Empty>
     return (
       <article className="mx-auto max-w-2xl">
-        <PageHeader title={t(`legal.${doc}` as never)} subtitle="Version draft-0.1 · 2026-12-09" />
+        <PageHeader title={t(`legal.${doc}` as never)} subtitle={t('legal.version')} />
         {banner}
         <Card className="space-y-3 p-5 text-sm leading-relaxed">
-          {LEGAL_CONTENT[doc as LegalDoc].map((p, i) => <p key={i}>{p}</p>)}
+          {content[doc as LegalDoc].map((p, i) => <p key={i}>{p}</p>)}
         </Card>
         <Link to="/legal" className="mt-4 inline-block text-sm text-link">← {t('nav.legal')}</Link>
       </article>
