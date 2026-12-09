@@ -106,9 +106,9 @@ e2e/               Playwright tests
 
 ## Data rules
 
-* **Real facilities:** 47 in Pirkanmaa from LIPAS (`api.lipas.fi`), fetched 2026-12-09. Name, owner category, address, coordinates, website, phone. Hours, prices, Epassi, accessibility and reviews show *Awaiting verification*.
-* **Demo content:** 15 users, 5 businesses, 5 coaches, 3 clubs, games and events. All fictional, all labelled *Demo*. Demo businesses have no street address.
-* **Availability:** demo partners only, labelled *Simulated demo availability*.
+* **Real facilities:** 47 in Pirkanmaa from LIPAS (`api.lipas.fi`), fetched 2026-12-09. Name, owner category, address, coordinates, website, phone. Unknown hours and prices point to the operator's site.
+* **Demo content:** 15 users, 5 businesses, 5 coaches, 3 clubs, games and events. All fictional. A note in the sidebar marks demo mode. Demo businesses have no street address.
+* **Availability:** demo partners only.
 * **External bookings:** open the operator's site in the in-app browser, labelled *External – not confirmed by LUDI*.
 * **Payments:** simulated. No card details collected. Price breakdown comes before confirmation.
 * **Weather:** live from Open-Meteo. On failure the app shows "Weather unavailable".
