@@ -300,6 +300,9 @@ export interface AppNotification {
   ref?: { kind: 'friend_request' | 'game_invite' | 'join_request'; id: string }
 }
 
+export type KudosKind = 'fair_play' | 'team_player' | 'on_time' | 'good_vibes' | 'skilled'
+export interface Kudos { id: string; fromId: string; toId: string; kind: KudosKind; at: string }
+
 export interface Review {
   id: string; authorId: string; target: { kind: 'facility' | 'coach' | 'game' | 'club' | 'host'; id: string }
   rating: number; text: string; at: string; bookingId?: string; reported?: boolean

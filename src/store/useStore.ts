@@ -3,10 +3,10 @@ import { persist } from 'zustand/middleware'
 import type {
   Affiliation, AppNotification, Application, ApplicationKind, ApplicationStatus, AuditEntry, Block, Booking, BrandSettings,
   ChatMessage, ChatThread, ConsentRecord, DemoUser, FriendRequest, Game, GameInvite, Lang, Payment, PlatformSettings, Report,
-  Review, Role, Slot, SportEvent, Squad, Team, ThemeMode, UploadedDoc, NotificationKind,
+  Kudos, KudosKind, Review, Role, Slot, SportEvent, Squad, Team, ThemeMode, UploadedDoc, NotificationKind,
 } from '@/types'
 import {
-  ME, demoAffiliations, demoReviews, demoSquads, demoServices, makeDemoApplications, makeDemoEvents, makeDemoFriendRequests,
+  ME, demoAffiliations, makeDemoKudos, demoReviews, demoSquads, demoServices, makeDemoApplications, makeDemoEvents, makeDemoFriendRequests,
   makeDemoGameBookings, makeDemoGameInvites, makeDemoGames, makeDemoMessages, makeDemoNotifications, makeDemoThreads, makeDemoUsers,
 } from '@/data/demo'
 import { demoFacilities } from '@/data/demo'
@@ -42,6 +42,7 @@ interface DataState {
   applications: Application[]
   affiliations: Affiliation[]
   reviews: Review[]
+  kudos: Kudos[]
   reports: Report[]
   consents: ConsentRecord[]
   audit: AuditEntry[]
@@ -141,6 +142,7 @@ interface State extends DataState {
   recordEventResult: (eventId: string, matchId: string, a: number, b: number) => void
 
   addReview: (r: Omit<Review, 'id' | 'at' | 'authorId'>) => void
+  toggleKudos: (toId: string, kind: KudosKind) => void
 
   setBrand: (b: Partial<BrandSettings>) => void
   resetBrand: () => void
@@ -176,6 +178,7 @@ const seed = (): DataState => {
     applications: makeDemoApplications(),
     affiliations: demoAffiliations,
     reviews: demoReviews,
+    kudos: makeDemoKudos(),
     reports: [{ id: 'rep-1', reporterId: 'u-aino', targetKind: 'review', targetId: 'r-2', reason: 'Epäilty roskaposti', at: new Date().toISOString(), resolved: false }],
     consents: [],
     audit: [],
@@ -711,6 +714,7 @@ export const useStore = create<State>()(
         generateBracket: (id) => set((s) => ({ events: s.events.map((e) => (e.id === id ? { ...e, matches: createBracket(e.teams.map((t) => t.id)) } : e)) })),
         recordEventResult: (eventId, matchId, a, b) => set((s) => ({ events: s.events.map((e) => (e.id === eventId ? { ...e, matches: recordResult(e.matches, matchId, a, b) } : e)) })),
 
+        toggleKudos: (toId, kind) => set((s) => { const mine = s.kudos.find((k) => k.fromId === me() && k.toId === toId && k.kind === kind); return { kudos: mine ? s.kudos.filter((k) => k !== mine) : [{ id: uid('k'), fromId: me(), toId, kind, at: now() }, ...s.kudos] } }),
         addReview: (r) => set((s) => ({ reviews: [{ ...r, id: uid('r'), at: now(), authorId: me() }, ...s.reviews] })),
 
         setBrand: (b) => { set((s) => ({ brand: { ...s.brand, ...b } })); get().log('brand.update', Object.keys(b).join(',')) },
@@ -732,7 +736,7 @@ export const useStore = create<State>()(
     },
     {
       name: 'ludi-demo-v1',
-      version: 7,
+      version: 8,
 
       partialize: (s) => { const { sessionUserId: _omit, ...rest } = s; return rest as State },
       merge: (persisted, current) => {
@@ -757,6 +761,7 @@ export const useStore = create<State>()(
         }
         if (version < 5) p = { ...p, brand: DEFAULT_BRAND }
         if (version < 7) p = { ...p, brand: DEFAULT_BRAND }
+        if (version < 8) p = { ...p, kudos: seed().kudos }
         if (version < 6) { const fresh = seed(); p = { ...p, events: fresh.events, applications: fresh.applications, reports: fresh.reports } }
         return p as unknown as State
       },

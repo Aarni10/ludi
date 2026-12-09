@@ -1,6 +1,6 @@
 import type {
   AppNotification, Application, Booking, ChatMessage, ChatThread, Club, Coach, Affiliation, DemoUser,
-  Facility, FriendRequest, Game, GameInvite, Review, Service, SportEvent, SportId, Squad,
+  Facility, FriendRequest, Game, GameInvite, Kudos, KudosKind, Review, Service, SportEvent, SportId, Squad,
 } from '@/types'
 import { DEFAULT_PLATFORM, priceBreakdown, priceForDuration } from '@/lib/pricing'
 
@@ -273,3 +273,16 @@ export const demoReviews: Review[] = [
   { id: 'r-2', authorId: 'u-eetu', target: { kind: 'coach', id: 'c-juho' }, rating: 4, text: 'Käytännöllisiä harjoitteita.', at: day(-14, 12), bookingId: 'demo' },
   { id: 'r-3', authorId: 'u-iida', target: { kind: 'coach', id: 'c-anna' }, rating: 5, text: 'Selkeä ohjelma.', at: day(-20, 12), bookingId: 'demo' },
 ]
+
+const KUDOS: [string, string, KudosKind, number][] = [
+  ['u-eetu', 'u-aino', 'fair_play', 3], ['u-sara', 'u-aino', 'good_vibes', 5], ['u-emma', 'u-aino', 'skilled', 8], ['u-leo', 'u-aino', 'fair_play', 12],
+  ['u-aino', 'u-eetu', 'team_player', 2], ['u-mikko', 'u-eetu', 'on_time', 9], ['u-joel', 'u-eetu', 'team_player', 15],
+  ['u-aino', ME, 'good_vibes', 4], ['u-emma', ME, 'on_time', 6], ['u-leo', ME, 'fair_play', 10], ['u-sara', ME, 'good_vibes', 20],
+  ['u-aino', 'u-emma', 'skilled', 1], ['u-ville', 'u-emma', 'skilled', 7], ['u-onni', 'u-emma', 'team_player', 11],
+  ['u-eetu', 'u-mikko', 'on_time', 4], ['u-iida', 'u-sara', 'good_vibes', 3], ['u-helmi', 'u-sara', 'fair_play', 14],
+  ['u-niko', 'u-leo', 'skilled', 5], ['u-venla', 'u-leo', 'team_player', 9], ['u-linnea', 'u-joel', 'on_time', 6],
+  ['u-joel', 'u-linnea', 'good_vibes', 8], ['u-sara', 'u-iida', 'fair_play', 2], ['u-onni', 'u-ville', 'team_player', 13],
+]
+export function makeDemoKudos(): Kudos[] {
+  return KUDOS.map(([fromId, toId, kind, daysAgo], i) => ({ id: `k-${i}`, fromId, toId, kind, at: new Date(Date.now() - daysAgo * 86_400_000).toISOString() }))
+}

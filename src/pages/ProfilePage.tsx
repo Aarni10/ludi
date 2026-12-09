@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, Navigate, NavLink, useParams } from 'react-router-dom'
-import { BarChart3, Bell, Camera, Building2, CalendarCheck, ChevronRight, CreditCard, Heart, Settings, Swords, User, Users, UsersRound, Dumbbell, ClipboardList, Shield } from 'lucide-react'
+import { Bell, Building2, CalendarCheck, QrCode, RotateCcw, CreditCard, Heart, Settings, Swords, User, Users, UsersRound, Dumbbell, ClipboardList, Shield } from 'lucide-react'
 import { Badge, Button, Card, Empty, PageHeader, SectionTitle, Tabs, Input, Sheet, Field, Textarea, Switch } from '@/components/ui'
 import { FacilityCard } from '@/components/facility/FacilityCard'
 import { GameCard } from '@/components/games/GameCard'
@@ -11,17 +11,18 @@ import { useI18n, toast } from '@/hooks'
 import { useStore, useMe } from '@/store/useStore'
 import { allFacilities, getFacility, demoClubs } from '@/data'
 import { refundFor } from '@/lib/pricing'
-import { computeStats } from '@/lib/stats'
-import { displayName, friendIdsOf, incomingRequests } from '@/lib/social'
-import { cn, eur, fmtDate, fmtDateTime, fmtNum, fmtTime } from '@/lib/utils'
+import { displayName, friendIdsOf } from '@/lib/social'
+import { cn, eur, fmtDate, fmtDateTime, fmtTime } from '@/lib/utils'
 import type { TKey } from '@/i18n'
 import type { Booking } from '@/types'
-import { shrinkImage } from '@/lib/image'
+import { ProfileHeader, ShareProfileSheet } from '@/components/social/ProfileHeader'
+import { SportIcon } from '@/lib/sportIcons'
+import { attendees, playedGames } from '@/lib/stats'
 
 const SECTIONS: { id: string; key: TKey; Icon: typeof User }[] = [
   { id: '', key: 'profile.title', Icon: User },
-  { id: 'games', key: 'profile.games', Icon: Swords },
-  { id: 'bookings', key: 'profile.bookings', Icon: CalendarCheck },
+  { id: 'games', key: 'profile.myGames', Icon: Swords },
+  { id: 'bookings', key: 'profile.myGames', Icon: CalendarCheck },
   { id: 'notifications', key: 'profile.notifications', Icon: Bell },
   { id: 'coaching', key: 'profile.coaching', Icon: Dumbbell },
   { id: 'payments', key: 'profile.payments', Icon: CreditCard },
@@ -36,49 +37,55 @@ function Overview() {
   const { t, lang } = useI18n()
   const s = useStore()
   const me = useMe()
+  const [share, setShare] = useState(false)
   const u = s.users.find((x) => x.id === me)
-  const st = computeStats(me, s.games)
-  const friends = friendIdsOf(s.friendRequests, me)
-  const incoming = incomingRequests(s.friendRequests, me).length
-  const links: { to: string; key: TKey; sub: string; Icon: typeof User; badge?: number; testId: string }[] = [
-    { to: '/friends', key: 'friends.title', sub: t('profile.friendsSub', { n: friends.length }), Icon: Users, badge: incoming, testId: 'link-friends' },
-    { to: '/stats', key: 'stats.title', sub: t('profile.statsSub', { n: st.played }), Icon: BarChart3, testId: 'link-stats' },
-  ]
+  const now = new Date()
+  const next = s.games.filter((g) => g.status === 'open' && new Date(g.start) > now && (g.participants.includes(me) || g.hostId === me)).sort((a, b) => a.start.localeCompare(b.start))[0]
+  const again = useMemo(() => {
+    const seen = new Set<string>()
+    return playedGames(me, s.games).reverse().filter((g) => { const k = `${g.facilityId}|${g.sport}`; if (seen.has(k)) return false; seen.add(k); return true }).slice(0, 3)
+  }, [me, s.games])
+  const favs = allFacilities.filter((f) => s.favourites.includes(f.id))
+  if (!u) return null
+  const pill = 'inline-flex h-10 items-center justify-center gap-2 rounded-2xl bg-ink/[0.07] text-sm font-semibold hover:bg-ink/10'
   return (
     <div className="space-y-4">
-      <Card className="flex items-center gap-4 p-5">
-        <label className="relative shrink-0 cursor-pointer" data-testid="profile-photo">
-          <UserAvatar user={u} size={72} />
-          <span className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full bg-primary text-primary-fg ring-2 ring-surface"><Camera className="h-3.5 w-3.5" /></span>
-          <span className="sr-only">{t('settings.photo')}</span>
-          <input type="file" accept="image/*" className="sr-only" onChange={async (e) => { const file = e.target.files?.[0]; if (file) { s.updateMyUser({ photo: await shrinkImage(file) }); toast(t('profile.photoSaved')) } }} />
-        </label>
-        <div className="min-w-0">
-          <h2 className="truncate text-xl font-bold">{displayName(u, me)}</h2>
-          <p className="text-sm text-muted">@{u?.username} · {u?.isPublic ? t('settings.publicProfile') : t('common.private')}</p>
-          {u?.bio && <p className="mt-1 text-sm">{u.bio}</p>}
+      <ProfileHeader user={u} own actions={
+        <div className="grid grid-cols-2 gap-2">
+          <Link to="/settings" className={pill}><Settings className="h-4 w-4" />{t('profile.edit')}</Link>
+          <button type="button" onClick={() => setShare(true)} className={pill}><QrCode className="h-4 w-4" />{t('profile.share')}</button>
         </div>
-        <Link to="/settings" className="ml-auto"><Button variant="outline" size="icon" aria-label={t('nav.settings')}><Settings className="h-5 w-5" /></Button></Link>
-      </Card>
-      <div className="grid gap-2 sm:grid-cols-2">
-        {links.map(({ to, key, sub, Icon, badge, testId }) => (
-          <Link key={to} to={to} data-testid={testId}>
-            <Card className="flex items-center gap-3 p-4 transition hover:border-primary">
-              <span className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-primary text-primary-fg"><Icon className="h-5 w-5" />{!!badge && <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">{badge}</span>}</span>
-              <span className="min-w-0 flex-1"><span className="block font-bold">{t(key)}</span><span className="block truncate text-xs text-muted">{sub}</span></span>
-              <ChevronRight className="h-4 w-4 text-muted" />
-            </Card>
-          </Link>
-        ))}
-      </div>
-      <div className="grid grid-cols-3 gap-2">
-        {([[t('stats.played'), st.played], [t('stats.hosted'), st.hosted], [t('stats.hours'), fmtNum(Math.round(st.minutes / 6) / 10, lang)]] as [string, number | string][]).map(([l, v]) => (
-          <Card key={l} className="p-4 text-center"><p className="font-display text-2xl font-bold">{v}</p><p className="text-xs text-muted">{l}</p></Card>
-        ))}
-      </div>
-      {st.partners.length > 0 && (
-        <Link to="/stats"><Card className="flex items-center gap-3 p-4 hover:border-primary"><span className="text-sm font-semibold">{t('stats.partners')}</span><AvatarStack ids={st.partners.slice(0, 6).map((p) => p.userId)} max={6} /><ChevronRight className="ml-auto h-4 w-4 text-muted" /></Card></Link>
+      } />
+      <SectionTitle>{t('profile.nextGame')}</SectionTitle>
+      {next ? <GameCard g={next} /> : <Empty>{t('profile.noNext')} <Link to="/" className="text-link">{t('nav.games')}</Link></Empty>}
+      {again.length > 0 && (
+        <>
+          <SectionTitle>{t('profile.playAgain')}</SectionTitle>
+          <Card className="divide-y divide-line" data-testid="play-again">
+            {again.map((g) => {
+              const others = attendees(g).filter((x) => x !== me)
+              return (
+                <div key={g.id} className="flex items-center gap-3 p-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-fg"><SportIcon sport={g.sport} className="h-5 w-5" /></span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-semibold">{t(`sport.${g.sport}` as TKey)} · {getFacility(g.facilityId)?.name}</span>
+                    <span className="flex items-center gap-2 text-xs text-muted">{fmtDate(g.start, lang)}<AvatarStack ids={others} max={4} size={18} /></span>
+                  </span>
+                  <Link to={`/games/new?venue=${encodeURIComponent(g.facilityId)}&sport=${g.sport}&invite=${others.join(',')}`} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-btn px-3 text-xs font-semibold text-btn-fg"><RotateCcw className="h-3.5 w-3.5" />{t('profile.playAgain')}</Link>
+                </div>
+              )
+            })}
+          </Card>
+          <p className="-mt-2 text-xs text-muted">{t('profile.playAgainSub')}</p>
+        </>
       )}
+      {favs.length > 0 && (
+        <>
+          <SectionTitle action={favs.length > 3 ? <Link to="/profile/favourites" className="text-sm font-semibold text-link">{t('common.viewAll')}</Link> : undefined}>{t('profile.favVenues')}</SectionTitle>
+          <div className="rounded-2xl border border-line bg-surface px-4">{favs.slice(0, 3).map((f) => <FacilityCard key={f.id} f={f} />)}</div>
+        </>
+      )}
+      <ShareProfileSheet user={u} open={share} onClose={() => setShare(false)} />
     </div>
   )
 }
@@ -90,7 +97,7 @@ function Bookings({ coaching }: { coaching?: boolean }) {
   const [tab, setTab] = useState<'upcoming' | 'past'>('upcoming')
   const [review, setReview] = useState<Booking | null>(null)
   const now = new Date()
-  const mine = s.bookings.filter((b) => b.userId === me && (coaching ? !!b.coachId : !b.coachId))
+  const mine = s.bookings.filter((b) => b.userId === me && (coaching === undefined || (coaching ? !!b.coachId : !b.coachId)))
   const list = mine.filter((b) => (tab === 'upcoming' ? (new Date(b.start) >= now || b.external) && b.status !== 'cancelled' : (new Date(b.start) < now && !b.external) || b.status === 'cancelled'))
   return (
     <div>
@@ -303,17 +310,21 @@ export default function ProfilePage() {
       <PageHeader title={t(SECTIONS.find((x) => x.id === section)?.key ?? 'profile.title')} />
       <div className="grid gap-4 md:grid-cols-[200px_1fr]">
         <nav className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-2 scrollbar-none md:mx-0 md:flex-col md:px-0" aria-label={t('profile.title')}>
-          {SECTIONS.slice(0, 4).map(({ id, key, Icon }) => (
-            <NavLink key={id} to={`/profile${id ? `/${id}` : ''}`} end className={({ isActive }) => cn('flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium', isActive ? 'bg-btn text-btn-fg' : 'text-muted hover:bg-ink/5')}>
+          {SECTIONS.filter((x) => ['', 'games', 'notifications'].includes(x.id)).map(({ id, key, Icon }) => (
+            <NavLink key={id} to={`/profile${id ? `/${id}` : ''}`} end className={({ isActive }) => cn('flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium', isActive || (id === 'games' && ['bookings', 'coaching'].includes(section)) ? 'bg-btn text-btn-fg' : 'text-muted hover:bg-ink/5')}>
               <Icon className="h-4 w-4" />{t(key)}
             </NavLink>
           ))}
         </nav>
         <div className="min-w-0">
           {section === '' && <Overview />}
-          {section === 'bookings' && <Bookings />}
-          {section === 'coaching' && <Bookings coaching />}
-          {section === 'games' && (games.length ? <div className="grid gap-3 md:grid-cols-2">{games.map((g) => <GameCard key={g.id} g={g} />)}</div> : <Empty>{t('common.none')}</Empty>)}
+          {['games', 'bookings', 'coaching'].includes(section) && (
+            <div className="space-y-4">
+              {games.length ? <div className="grid gap-3 md:grid-cols-2">{games.map((g) => <GameCard key={g.id} g={g} />)}</div> : <Empty>{t('common.none')}</Empty>}
+              <SectionTitle>{t('profile.bookings')}</SectionTitle>
+              <Bookings />
+            </div>
+          )}
           {section === 'payments' && <Payments />}
           {section === 'friends' && <Navigate to="/friends" replace />}
           {section === 'squads' && <Navigate to="/squads" replace />}

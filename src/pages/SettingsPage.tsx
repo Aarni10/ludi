@@ -41,10 +41,8 @@ export default function SettingsPage() {
     URL.revokeObjectURL(a.href)
   }
   const MORE: { to: string; key: TKey; show?: boolean }[] = [
-    { to: '/stats', key: 'stats.title' },
     { to: '/events', key: 'nav.events' },
     { to: '/clubs', key: 'nav.clubs' },
-    { to: '/profile/favourites', key: 'profile.favVenues' },
     { to: '/profile/payments', key: 'profile.payments' },
     { to: '/apply', key: 'nav.apply' },
     { to: '/business', key: 'nav.business', show: s.roles.includes('business') },

@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { MessageCircle, Search, UserPlus, X } from 'lucide-react'
+import { SocialSwitch } from '@/components/social/SocialSwitch'
 import { Badge, Button, Card, Empty, Input, PageHeader, SectionTitle, Tabs } from '@/components/ui'
 import { UserAvatar, relTime } from '@/components/social/People'
 import { LoginGate } from '@/components/social/LoginGate'
@@ -64,6 +65,7 @@ export default function FriendsPage() {
   return (
     <LoginGate>
       <PageHeader title={t('friends.title')} />
+      <SocialSwitch />
       <div className="relative mb-3">
         <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
         <Input value={q} onChange={(e) => update('q', e.target.value)} placeholder={t('friends.search')} aria-label={t('friends.search')} className="pl-10" />

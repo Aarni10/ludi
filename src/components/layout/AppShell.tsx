@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation as useRoute, useNavigate } from 'react-route
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   Bell, LogIn, LogOut, Map as MapIcon, MessageCircle,
-  Settings, Shield, Trophy, User, Swords, Smartphone, UserRound, UsersRound, Repeat2,
+  Settings, Shield, Trophy, User, Swords, Smartphone, UsersRound, Repeat2,
 } from 'lucide-react'
 import { STANDALONE, EMBEDDED } from '@/lib/env'
 import { Logo } from './Logo'
@@ -28,11 +28,9 @@ function ProfileMenu({ onClose }: { onClose: () => void }) {
   const s = useStore()
   const me = useMe()
   const nav = useNavigate()
-  const requests = incomingRequests(s.friendRequests, me).length
   const user = s.users.find((u) => u.id === me)
   const items: { to: string; key: TKey; Icon: typeof MapIcon; show?: boolean; badge?: number }[] = [
     { to: '/profile', key: 'nav.profile', Icon: User },
-    { to: '/friends', key: 'friends.title', Icon: UserRound, badge: requests },
     { to: '/events', key: 'nav.events', Icon: Trophy },
     { to: '/settings', key: 'nav.settings', Icon: Settings },
   ]
@@ -81,6 +79,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const session = useStore((s) => s.sessionUserId)
   const user = useStore((s) => s.users.find((u) => u.id === me))
   const route = useRoute()
+  const friendRequests = useStore((st) => incomingRequests(st.friendRequests, st.sessionUserId ?? '').length)
+  const on = (to: string, a: boolean) => a || (to === '/squads' && route.pathname.startsWith('/friends'))
+  const badgeOf = (to: string) => (to === '/messages' ? unreadMessages : to === '/squads' ? friendRequests : 0)
   const isMap = route.pathname === '/map'
   const toasts = useToasts((s) => s.toasts)
 
@@ -92,8 +93,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Link to="/" aria-label="LUDI home"><Logo size={34} /></Link>
         <nav className="mt-6 flex flex-col gap-1" aria-label={t('nav.primary')}>
           {NAV.map(({ to, key, Icon }) => (
-            <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => cn('flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition', isActive ? 'bg-ink/[0.07] text-ink' : 'text-muted hover:bg-ink/5 hover:text-ink')}>
-              <Icon className="h-5 w-5" /> <span className="flex-1">{t(key)}</span>{to === '/messages' && unreadMessages > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1.5 text-[10px] font-bold text-white">{unreadMessages}</span>}
+            <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => cn('flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition', on(to, isActive) ? 'bg-ink/[0.07] text-ink' : 'text-muted hover:bg-ink/5 hover:text-ink')}>
+              <Icon className="h-5 w-5" /> <span className="flex-1">{t(key)}</span>{badgeOf(to) > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1.5 text-[10px] font-bold text-white">{badgeOf(to)}</span>}
             </NavLink>
           ))}
         </nav>
@@ -138,8 +139,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           {NAV.map(({ to, key, Icon }) => (
             <NavLink key={to} to={to} end={to === '/'} className="flex flex-col items-center gap-1 pb-2 pt-2.5 text-[11px] font-semibold">
               {({ isActive }) => (<>
-                <span className="relative"><Icon className={cn('h-6 w-6', isActive ? 'text-ink' : 'text-muted')} strokeWidth={isActive ? 2.3 : 1.8} />{to === '/messages' && unreadMessages > 0 && <span className="absolute -right-2 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">{unreadMessages}</span>}</span>
-                <span className={cn('whitespace-nowrap leading-none', isActive ? 'text-ink' : 'text-muted')}>{t(key)}</span>
+                <span className="relative"><Icon className={cn('h-6 w-6', on(to, isActive) ? 'text-ink' : 'text-muted')} strokeWidth={on(to, isActive) ? 2.3 : 1.8} />{badgeOf(to) > 0 && <span className="absolute -right-2 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">{badgeOf(to)}</span>}</span>
+                <span className={cn('whitespace-nowrap leading-none', on(to, isActive) ? 'text-ink' : 'text-muted')}>{t(key)}</span>
               </>)}
             </NavLink>
           ))}
