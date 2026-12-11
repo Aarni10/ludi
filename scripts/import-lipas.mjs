@@ -66,6 +66,21 @@ function season(s) {
   return ''
 }
 
+const MIN_AREA = { 1120: 4000, 1310: 390, 1340: 4000, 1520: 3000, 1530: 1200 }
+
+function area(p) {
+  return p['area-m2'] ?? (p['field-length-m'] ?? 0) * (p['field-width-m'] ?? 0)
+}
+
+function bigEnough(s) {
+  const code = s.type['type-code']
+  const p = s.properties ?? {}
+  if (MIN_AREA[code] && area(p) < MIN_AREA[code]) return false
+  if (code === 1340) return (p['surface-material'] ?? []).some((m) => /turf|grass/.test(m))
+  if (code === 1310) return !/yhden|mini|pieni/i.test(p['basketball-field-type'] ?? '')
+  return true
+}
+
 const PRO_ONLY = /Ratinan stadion|Tampereen stadion|Tammelan stadion|Monitoimiareena|Nokia Arena|messukeskuksen A-halli/i
 
 const CITY = { '020': 'Akaa', '108': 'Hämeenkyrö', '143': 'Ikaalinen', '177': 'Juupajoki', '211': 'Kangasala', '250': 'Kihniö', '418': 'Lempäälä', '508': 'Mänttä-Vilppula', '536': 'Nokia', '562': 'Orivesi', '581': 'Parkano', '604': 'Pirkkala', '619': 'Punkalaidun', '635': 'Pälkäne', '702': 'Ruovesi', '790': 'Sastamala', '837': 'Tampere', '887': 'Urjala', '908': 'Valkeakoski', '922': 'Vesilahti', '936': 'Virrat', '980': 'Ylöjärvi' }
@@ -96,7 +111,7 @@ const sites = process.argv[2] ? JSON.parse(readFileSync(process.argv[2], 'utf8')
 const rows = []
 for (const s of sites) {
   const m = TYPES[s.type['type-code']]
-  if (!m || s.status !== 'active' || PRO_ONLY.test(s.name)) continue
+  if (!m || s.status !== 'active' || PRO_ONLY.test(s.name) || !bigEnough(s)) continue
   const p = point(s)
   if (!p) continue
   const code = String(s.location.city['city-code']).padStart(3, '0')

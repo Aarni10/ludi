@@ -21,7 +21,8 @@ describe('seasonal places', () => {
     expect(applySeason(find('S'), summer).closedNow).toBeUndefined()
   })
   it('turns fields that are frozen in winter into rinks', () => {
-    const f = applySeason(find('F'), winter)
+    const field = realFacilities.find((f) => f.type === 'ball_field')!
+    const f = applySeason({ ...field, seasonFlag: 'F' }, winter)
     expect(f.type).toBe('outdoor_rink')
     expect(f.sports).toContain('ice_hockey')
   })
