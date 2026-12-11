@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 
 const out = new URL('../supabase/email-templates/', import.meta.url).pathname
 const font = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
-const link = (type) => `{{ .SiteURL }}/?token_hash={{ .TokenHash }}&type=${type}`
+const link = () => "{{ .ConfirmationURL }}"
 
 const layout = ({ preheader, title, body, cta, note }) => `<!DOCTYPE html>
 <html lang="fi">
@@ -20,7 +20,7 @@ const layout = ({ preheader, title, body, cta, note }) => `<!DOCTYPE html>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
 <tr><td style="padding:0 4px 20px;">
 <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-<td style="vertical-align:middle;"><img src="{{ .SiteURL }}/email/logo.png" width="36" height="36" alt="LUDI" style="display:block;border:0;border-radius:9px;"></td>
+<td style="vertical-align:middle;"><img src="https://raw.githubusercontent.com/Aarni10/ludi/main/public/email/logo.png" width="36" height="36" alt="LUDI" style="display:block;border:0;border-radius:9px;"></td>
 <td style="vertical-align:middle;padding-left:10px;font-family:${font};font-size:22px;font-weight:800;letter-spacing:-0.5px;color:#141414;">ludi</td>
 </tr></table>
 </td></tr>

@@ -2,7 +2,7 @@
 
 Pohjat ovat kansiossa `supabase/email-templates/`. Ne tehdään uudelleen komennolla `node scripts/build-email-templates.mjs`.
 
-Linkit vievät nyt osoitteeseen `ludisports.fi` eivätkä Supabasen osoitteeseen. Lähettäjä ja linkit ovat samassa domainissa, mikä vähentää roskapostiriskiä. Sovellus vahvistaa linkin itse.
+Linkit käyttävät Supabasen omaa vahvistuslinkkiä. Logo ladataan GitHubista, koska ludisports.fi ei päivity automaattisesti tästä reposta.
 
 ## 1. Tarkista Site URL
 
@@ -62,7 +62,7 @@ Uusi domain tarvitsee mainetta. Kun viesti tulee roskapostiin, merkitse se **Ei 
 1. Mene osoitteeseen accounts.google.com/signup.
 2. Valitse **Käytä nykyistä sähköpostiosoitettasi** ja kirjoita `noreply@ludisports.fi`.
 3. Google lähettää vahvistuskoodin tähän osoitteeseen. Tarvitset siis postilaatikon tai edelleenlähetyksen osoitteelle (esim. Hostinger-sähköposti tai ImprovMX).
-4. Lisää tilin profiilikuvaksi `https://ludisports.fi/email/avatar.png`.
+4. Lisää tilin profiilikuvaksi `https://raw.githubusercontent.com/Aarni10/ludi/main/public/email/avatar.png`.
 
 Kuva voi näkyä vasta päivien päästä, eikä Google takaa sitä kaikille.
 
